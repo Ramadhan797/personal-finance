@@ -13,3 +13,12 @@ Berlaku untuk seluruh repositori dan setiap fase pengembangan.
 - Pisahkan data contoh dari kode rilis dan basis data pengguna. Jangan melakukan seed transaksi produksi.
 - Tambahkan fitur secara bertahap sesuai fase. Gunakan komponen dan repositori yang ada. Lakukan migrasi berversi secara transaksional dan pertahankan data pengguna, termasuk saat percobaan gagal atau aplikasi lama membuka skema lebih baru.
 - Perbarui dokumentasi dan changelog ketika perilaku berubah. Jalankan typecheck, lint, tes, Expo Doctor, dan ekspor web. Tambahkan uji regresi untuk perhitungan, migrasi, serta perubahan yang dapat memengaruhi data. Validasi native di iPhone sebelum menyatakan siap rilis.
+
+## Checkpoint dan pemulihan
+
+- Batasi pekerjaan pada tugas aktif. Bagi perubahan menjadi bagian kecil yang dapat diuji sendiri. Buat commit setelah setiap fitur atau perbaikan bermakna terverifikasi, lalu segera push ke cabang pengembangan bila diizinkan. Pastikan SHA checkpoint tersedia di GitHub agar pekerjaan dapat dipulihkan sebelum fase selesai.
+- Pada setiap tonggak utama, perbarui `docs/PROGRESS.md` dengan pekerjaan yang selesai dan tersisa, hasil pemeriksaan, bug atau hambatan yang diketahui, keputusan teknis, nama cabang, serta SHA commit implementasi yang dirujuk.
+- Saat melanjutkan pekerjaan yang terputus, periksa status Git, cabang, commit terakhir, perubahan staged dan unstaged, berkas baru, serta catatan progres yang relevan. Pertahankan pekerjaan lokal yang belum tersimpan. Hindari perintah Git destruktif dan inisialisasi ulang proyek yang sudah ada.
+- Gunakan dokumentasi, implementasi, dan hasil verifikasi yang masih berlaku. Batasi pemindaian repositori dan pemanggilan alat sesuai kebutuhan tugas. Ulangi analisis Figma, instalasi dependensi atau pemeriksaan mahal hanya ketika masukan berubah atau hasil sebelumnya belum memadai.
+- Jika terhambat, simpan bagian yang sudah selesai dan catat kondisi terakhir sebelum mencoba pendekatan lain yang besar. Bila push terhalang, pertahankan commit lokal dan catat SHA serta penyebabnya.
+- Periksa diff yang akan di-commit. Kecualikan rahasia, catatan keuangan pribadi, dan aset pihak ketiga yang belum mendapat izin distribusi.
