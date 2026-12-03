@@ -1,0 +1,15 @@
+node_modules/
+.expo/
+dist/
+coverage/
+ios/
+android/
+*.log
+*.fig
+*.db*
+*.sqlite*
+.env*
+*.p8
+*.p12
+*.mobileprovision
+.DS_Store

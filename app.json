@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Keuangan Pribadi",
+    "slug": "personal-finance",
+    "scheme": "keuanganpribadi",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "platforms": [
+      "ios",
+      "web"
+    ],
+    "ios": {
+      "supportsTablet": false,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "id",
+        "CFBundleLocalizations": [
+          "id"
+        ]
+      },
+      "bundleIdentifier": "com.ramadhan797.personalfinance"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Izinkan Keuangan Pribadi memakai Face ID untuk membuka aplikasi."
+        }
+      ]
+    ],
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
+  }
+}
