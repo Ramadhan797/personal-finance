@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { migrate } from '../src/database/migrate.ts';
 
-import {database} from './sqlite-adapter.mjs';
+import { database } from './sqlite-adapter.mjs';
 test('instalasi kosong, arsip dan migrasi ulang mempertahankan riwayat', async () => {
   const { sqlite, adapter } = database();
   try {
@@ -11,7 +11,9 @@ test('instalasi kosong, arsip dan migrasi ulang mempertahankan riwayat', async (
     sqlite.exec(
       "INSERT INTO wallets(id,name) VALUES('w','Tunai'); INSERT INTO categories(id,kind,name) VALUES('c','expense','Kopi')",
     );
-    const insert = sqlite.prepare("INSERT INTO entries(id,wallet_id,category_id,kind,title,amount,occurred_at) VALUES(?, 'w', 'c', ?, 'Kopi pagi', ?, 0)");
+    const insert = sqlite.prepare(
+      "INSERT INTO entries(id,wallet_id,category_id,kind,title,amount,occurred_at) VALUES(?, 'w', 'c', ?, 'Kopi pagi', ?, 0)",
+    );
     insert.run('t', 'expense', 25000);
     for (const amount of [0, -1, 1.5, 2 ** 53])
       assert.throws(() => insert.run('u', 'expense', amount));

@@ -17,9 +17,11 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="light" />
-      <LedgerProvider><Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.backdrop } }}
-      /></LedgerProvider>
+      <LedgerProvider>
+        <Stack
+          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.backdrop } }}
+        />
+      </LedgerProvider>
     </>
   );
 }

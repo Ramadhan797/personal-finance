@@ -14,9 +14,9 @@ import { formatRupiah } from '@/utils/rupiah';
 import { useHome } from '@/hooks/useHome';
 
 export default function Home() {
-  const {book, summary, demo} = useHome();
-  const {entries}=summary;
-  const insets=useSafeAreaInsets();
+  const { book, summary, demo } = useHome();
+  const { entries } = summary;
+  const insets = useSafeAreaInsets();
   const rings = summary.categories.slice(0, 3);
   if (summary.categories.length > 3)
     rings[2] = {
@@ -51,7 +51,9 @@ export default function Home() {
               <Text accessibilityRole="header" style={s.welcome}>
                 {copy.greeting}
               </Text>
-              <View style={s.headerEnd}><Text style={s.demo}>{demo?copy.demo:'Mode lokal'}</Text></View>
+              <View style={s.headerEnd}>
+                <Text style={s.demo}>{demo ? copy.demo : 'Mode lokal'}</Text>
+              </View>
             </View>
             <View style={s.balanceBlock}>
               <Text style={s.balanceLabel}>{copy.balance}</Text>
@@ -104,19 +106,35 @@ export default function Home() {
             </View>
             {entries.length === 0 && <Text style={s.empty}>{copy.empty}</Text>}
             {entries.slice(0, 5).map((entry) => {
-              const color = book.categories.find(c=>c.id===entry.categoryId)?.color;
+              const color = book.categories.find((c) => c.id === entry.categoryId)?.color;
               return (
                 <TransactionRow
                   entry={entry}
                   key={entry.id}
-                  accent={color??colors.positive}
-                  onPress={() => router.push({pathname:'/detail',params:{id:entry.id}})}
+                  accent={color ?? colors.positive}
+                  onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
                 />
               );
             })}
-            <Button label="Lihat riwayat" onPress={()=>router.push('/riwayat')}/>
-            <View style={s.section}><Text style={s.sectionTitle}>Dompet saya</Text><Button label="Kelola" onPress={()=>router.push('/dompet')}/></View>
-            {book.wallets.map(w=><Pressable key={w.id} accessibilityRole="button" onPress={()=>router.push({pathname:'/riwayat',params:{wallet:w.id}})} style={[ui.card,ui.row]}><Text style={ui.text}>{w.icon}　{w.name}{w.archived?' · Arsip':''}</Text><Text style={ui.text}>{formatRupiah(summary.balances.get(w.id)??0)}</Text></Pressable>)}
+            <Button label="Lihat riwayat" onPress={() => router.push('/riwayat')} />
+            <View style={s.section}>
+              <Text style={s.sectionTitle}>Dompet saya</Text>
+              <Button label="Kelola" onPress={() => router.push('/dompet')} />
+            </View>
+            {book.wallets.map((w) => (
+              <Pressable
+                key={w.id}
+                accessibilityRole="button"
+                onPress={() => router.push({ pathname: '/riwayat', params: { wallet: w.id } })}
+                style={[ui.card, ui.row]}
+              >
+                <Text style={ui.text}>
+                  {w.icon}　{w.name}
+                  {w.archived ? ' · Arsip' : ''}
+                </Text>
+                <Text style={ui.text}>{formatRupiah(summary.balances.get(w.id) ?? 0)}</Text>
+              </Pressable>
+            ))}
           </View>
         </ScrollView>
         <View style={[s.nav, { bottom }]}>
@@ -125,7 +143,14 @@ export default function Home() {
               key={key}
               accessibilityRole="button"
               accessibilityState={{ selected: key === 'home' }}
-              onPress={() => {if(key!=='home')router.push(({wallet:'/dompet',insight:'/statistik',profile:'/profil'} as const)[key])}}
+              onPress={() => {
+                if (key !== 'home')
+                  router.push(
+                    ({ wallet: '/dompet', insight: '/statistik', profile: '/profil' } as const)[
+                      key
+                    ],
+                  );
+              }}
               style={s.tab}
             >
               <Glyph name={key} color={key === 'home' ? colors.gold : colors.muted} />

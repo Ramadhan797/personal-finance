@@ -33,4 +33,3 @@ CREATE INDEX entries_category ON entries(category_id);
 CREATE TABLE settings (id INTEGER PRIMARY KEY CHECK(id=1),onboarded INTEGER NOT NULL CHECK(onboarded IN(0,1)),revision INTEGER NOT NULL) STRICT;
 INSERT INTO settings VALUES(1,EXISTS(SELECT 1 FROM wallets),0);
 `;
-
