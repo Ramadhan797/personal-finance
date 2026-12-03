@@ -1,0 +1,34 @@
+import {atomic,type Connection} from '../database/connection.ts';
+import {applyCommand} from '../domain/commands.ts';
+import type {Book,Category,Command,Transaction,Wallet} from '../types/finance.ts';
+
+async function read(db:Connection):Promise<Book>{
+ const settings=await db.getFirstAsync<{onboarded:number;revision:number}>('SELECT * FROM settings WHERE id=1');
+ if(!settings)throw new Error('Pengaturan buku tidak tersedia.');
+ return {wallets:await db.getAllAsync<Wallet>('SELECT * FROM wallets'),categories:await db.getAllAsync<Category>('SELECT * FROM categories'),entries:await db.getAllAsync<Transaction>('SELECT * FROM entries'),onboarded:!!settings.onboarded,revision:settings.revision};
+}
+export function readBook(db:Connection){return atomic(db,()=>read(db),false)}
+const columns={
+ wallets:['id','name','type','opening','icon','color','archived','created_at','updated_at'],
+ categories:['id','name','kind','parent_id','position','icon','color','archived','created_at','updated_at'],
+ entries:['id','wallet_id','target_id','title','kind','category_id','amount','occurred_at','notes','archived','created_at','updated_at']
+} as const;
+export function commitBook(db:Connection,command:Command,revision:number){
+ return atomic(db,async()=>{
+  const old=await read(db), next=applyCommand(old,command,revision);
+  for(const table of ['wallets','categories','entries'] as const){
+   if(old[table]===next[table])continue;
+   const unchanged=new Set<Wallet|Category|Transaction>(old[table]);
+   const fields=columns[table];
+   // Nama tabel dan kolom hanya berasal dari daftar statis di atas.
+   const sql='INSERT INTO '+table+' ('+fields.join(',')+') VALUES ('+fields.map(()=>'?').join(',')+') ON CONFLICT(id) DO UPDATE SET '+fields.slice(1).map(f=>f+'=excluded.'+f).join(',');
+   for(const row of next[table])if(!unchanged.has(row)){
+    const values=fields.map(f=>row[f as keyof typeof row]);
+    await db.runAsync(sql,...values);
+   }
+  }
+  await db.runAsync('UPDATE settings SET onboarded=?,revision=? WHERE id=1',Number(next.onboarded),next.revision);
+  return next;
+ });
+}
+

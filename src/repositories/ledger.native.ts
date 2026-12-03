@@ -1,19 +1,22 @@
-import { openDatabaseAsync } from 'expo-sqlite';
-import { migrate } from '../database/migrate';
-import type { Entry } from '../types/finance';
+import {openDatabaseAsync} from 'expo-sqlite';
+import {migrate} from '../database/migrate';
+import {readBook,commitBook} from './sqlBook';
+import type {Command} from '../types/finance';
 
-export async function readEntries(): Promise<Entry[]> {
-  const db = await openDatabaseAsync('keuangan.db');
-  try {
-    await migrate(db);
-    return await db.getAllAsync<Entry>(`
-    SELECT e.id, e.kind, e.title, e.amount, e.occurred_at AS occurredAt,
-           c.id AS categoryId, c.name AS category, w.name AS wallet
-    FROM entries e JOIN categories c ON c.id = e.category_id
-    JOIN wallets w ON w.id = e.wallet_id
-    ORDER BY e.occurred_at DESC, e.id
-    `);
-  } finally {
-    await db.closeAsync();
-  }
+async function open(){
+ const db=await openDatabaseAsync('keuangan.db',{useNewConnection:true});
+ try{await migrate(db);return db}catch(error){await db.closeAsync();throw error}
 }
+let connection:ReturnType<typeof open>|undefined;
+let queue:Promise<unknown>=Promise.resolve();
+function serial<T>(work:(db:Awaited<ReturnType<typeof open>>)=>Promise<T>){
+ const result=queue.then(async()=>{
+   connection??=open().catch(error=>{connection=undefined;throw error});
+   return work(await connection);
+ });
+ queue=result.catch(()=>undefined);
+ return result;
+}
+export const loadBook=()=>serial(readBook);
+export const commit=(command:Command,revision:number)=>serial(db=>commitBook(db,command,revision));
+

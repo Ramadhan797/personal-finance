@@ -1,0 +1,8 @@
+const offset=7*3600000;
+export function jakartaInput(ms:number){return new Date(ms+offset).toISOString().slice(0,16).replace('T',' ')}
+export function parseJakarta(value:string){
+ if(!/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(value))return null;
+ const epoch=Date.parse(value.replace(' ','T')+':00+07:00');
+ return Number.isFinite(epoch)&&jakartaInput(epoch)===value?epoch:null;
+}
+

@@ -1,34 +1,22 @@
-import { useState } from 'react';
+import { router } from 'expo-router';
+import { ui, Button } from '../components/controls';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Glyph } from '@/components/Glyph';
-import { HomeSheet, type Sheet } from '@/components/HomeSheet';
+
 import { TransactionRow } from '@/components/TransactionRow';
 import { SpendingRing } from '@/components/SpendingRing';
 import { accents, colors, fonts } from '@/design/theme';
-import { summarize } from '@/domain/summary';
+
 import { copy } from '@/localization/id';
 import { formatRupiah } from '@/utils/rupiah';
 import { useHome } from '@/hooks/useHome';
 
 export default function Home() {
-  const { state, retry, addPreview } = useHome();
-  const insets = useSafeAreaInsets();
-  const [sheet, setSheet] = useState<Sheet | null>(null);
-  if (state.status !== 'ready')
-    return (
-      <View style={s.status}>
-        <Text style={s.label}>{state.status === 'error' ? copy.failed : copy.loading}</Text>
-        {state.status === 'error' && (
-          <Pressable accessibilityRole="button" onPress={retry} style={s.iconButton}>
-            <Text style={s.balanceLabel}>{copy.retry}</Text>
-          </Pressable>
-        )}
-      </View>
-    );
-  const { entries, demo } = state;
-  const summary = summarize(entries);
+  const {book, summary, demo} = useHome();
+  const {entries}=summary;
+  const insets=useSafeAreaInsets();
   const rings = summary.categories.slice(0, 3);
   if (summary.categories.length > 3)
     rings[2] = {
@@ -55,7 +43,7 @@ export default function Home() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={copy.menu}
-                onPress={() => setSheet('profile')}
+                onPress={() => router.push('/profil')}
                 style={s.iconButton}
               >
                 <Glyph name="menu" color={colors.text} />
@@ -63,7 +51,7 @@ export default function Home() {
               <Text accessibilityRole="header" style={s.welcome}>
                 {copy.greeting}
               </Text>
-              <View style={s.headerEnd}>{demo && <Text style={s.demo}>{copy.demo}</Text>}</View>
+              <View style={s.headerEnd}><Text style={s.demo}>{demo?copy.demo:'Mode lokal'}</Text></View>
             </View>
             <View style={s.balanceBlock}>
               <Text style={s.balanceLabel}>{copy.balance}</Text>
@@ -107,7 +95,7 @@ export default function Home() {
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={copy.add}
-                onPress={() => setSheet('add')}
+                onPress={() => router.push('/transaksi')}
               >
                 <LinearGradient colors={[colors.amber, colors.coral]} style={s.add}>
                   <Glyph name="plus" color={colors.text} />
@@ -115,17 +103,20 @@ export default function Home() {
               </Pressable>
             </View>
             {entries.length === 0 && <Text style={s.empty}>{copy.empty}</Text>}
-            {entries.slice(0, 10).map((entry) => {
-              const index = summary.categories.findIndex((c) => c.id === entry.categoryId);
+            {entries.slice(0, 5).map((entry) => {
+              const color = book.categories.find(c=>c.id===entry.categoryId)?.color;
               return (
                 <TransactionRow
                   entry={entry}
                   key={entry.id}
-                  accent={index < 0 ? colors.positive : accents[index % accents.length]}
-                  onPress={() => setSheet(entry)}
+                  accent={color??colors.positive}
+                  onPress={() => router.push({pathname:'/detail',params:{id:entry.id}})}
                 />
               );
             })}
+            <Button label="Lihat riwayat" onPress={()=>router.push('/riwayat')}/>
+            <View style={s.section}><Text style={s.sectionTitle}>Dompet saya</Text><Button label="Kelola" onPress={()=>router.push('/dompet')}/></View>
+            {book.wallets.map(w=><Pressable key={w.id} accessibilityRole="button" onPress={()=>router.push({pathname:'/riwayat',params:{wallet:w.id}})} style={[ui.card,ui.row]}><Text style={ui.text}>{w.icon}　{w.name}{w.archived?' · Arsip':''}</Text><Text style={ui.text}>{formatRupiah(summary.balances.get(w.id)??0)}</Text></Pressable>)}
           </View>
         </ScrollView>
         <View style={[s.nav, { bottom }]}>
@@ -134,7 +125,7 @@ export default function Home() {
               key={key}
               accessibilityRole="button"
               accessibilityState={{ selected: key === 'home' }}
-              onPress={() => setSheet(key === 'home' ? null : key)}
+              onPress={() => {if(key!=='home')router.push(({wallet:'/dompet',insight:'/statistik',profile:'/profil'} as const)[key])}}
               style={s.tab}
             >
               <Glyph name={key} color={key === 'home' ? colors.gold : colors.muted} />
@@ -142,16 +133,6 @@ export default function Home() {
             </Pressable>
           ))}
         </View>
-        {sheet !== null && (
-          <HomeSheet
-            sheet={sheet}
-            close={() => setSheet(null)}
-            demo={demo}
-            entries={entries}
-            summary={summary}
-            add={addPreview}
-          />
-        )}
       </View>
     </View>
   );

@@ -1,0 +1,5 @@
+import {router} from 'expo-router';
+import {Text} from 'react-native';
+import {Page,Button,ui} from '../components/controls';
+import {useHome} from '../hooks/useHome';
+export default function Profile(){const {demo}=useHome();return <Page title="Profil"><Text style={ui.muted}>{demo?'Mode demo · sementara':'Mode lokal · tersimpan di perangkat'} · Bahasa Indonesia · Rupiah · WIB</Text><Button label="Kelola kategori" onPress={()=>router.push('/kategori')}/><Button label="Kelola dompet" onPress={()=>router.push('/dompet')}/><Button label="Riwayat transaksi" onPress={()=>router.push('/riwayat')}/><Button label="Transfer antar-dompet" onPress={()=>router.push({pathname:'/transaksi',params:{kind:'transfer'}})}/></Page>}
