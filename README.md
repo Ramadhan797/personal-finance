@@ -1,8 +1,8 @@
 # Keuangan Pribadi
 
-Aplikasi iPhone berbahasa Indonesia untuk mencatat keuangan secara lokal. Fase 1 menyediakan fondasi Expo dan pratinjau Beranda berdasarkan file Expensify. Saldo, komposisi pengeluaran, dan daftar transaksi dihitung dari catatan yang sama.
+Buku keuangan lokal berbahasa Indonesia untuk iPhone, dengan pratinjau browser. Buat dompet pertama, catat pemasukan, pengeluaran, transfer atau koreksi, lalu periksa saldo dan riwayat. Kategori, subkategori dan dompet dapat disesuaikan, diarsipkan dan dipulihkan.
 
-![Beranda dengan data demonstrasi](docs/media/home-demo.png)
+![Beranda dari pengujian browser dengan data sintetis](docs/media/fase-2/beranda.png)
 
 ## Menjalankan pratinjau
 
@@ -13,7 +13,9 @@ npm ci
 npm run web
 ```
 
-Pada Mac dengan simulator yang sudah dikonfigurasi, gunakan `npm run ios` untuk membuka sesi pengembangan. Mode pengembangan menampilkan **Data demo**. Ketuk transaksi untuk melihat rinciannya, buka Statistik untuk melihat total per kategori, atau ketuk **+** untuk mencoba input. Muat ulang untuk mengatur ulang simulasi. Build rilis iOS membaca SQLite dan dimulai kosong pada instalasi baru. Web produksi menyediakan tampilan kosong untuk pemeriksaan UI.
+Pada browser, **Mode lokal** menyimpan buku di IndexedDB untuk origin ini. Gunakan data sintetis saat mencoba pratinjau cloud. Tekan **+** untuk mencatat transaksi, **Dompet** untuk mengelola dompet, atau **Profil → Kelola kategori** untuk mengelola kategori. Muat ulang untuk memeriksa persistensi.
+
+Pada iPhone, build pengembangan dan rilis memakai SQLite. Mode demo opsional pada build pengembangan dapat dijalankan dengan `EXPO_PUBLIC_MODE_DEMO=1 npm run web`; data contoh hanya disimpan di memori. Petunjuk kompilasi dan verifikasi perangkat tersedia di [Build iOS](docs/BUILD_IOS.md).
 
 ## Pemeriksaan
 
@@ -26,6 +28,8 @@ npm run export:web
 ```
 
 Pada cloud dengan proksi HTTP, jalankan `NODE_USE_ENV_PROXY=1 npx expo-doctor` agar pemeriksaan daring dapat menjangkau server Expo.
+
+Uji UI produksi memakai Chromium dan Playwright Python dari lingkungan pengujian. Sajikan folder dist pada port 3000 dengan fallback rute aplikasi ke index.html, lalu jalankan `python tests/browser/core_finance.py --chromium /usr/bin/chromium`. Opsi `--screenshots docs/media/fase-2` merekam lima layar. Pengujian menggunakan konteks browser baru dan tidak menyentuh buku pengguna.
 
 ## Dokumentasi
 

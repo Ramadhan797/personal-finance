@@ -1,16 +1,31 @@
-# Progres Fase 1
+# Progres Fase 2
 
-Beranda interaktif dan fondasi data selesai pada cabang feat/fondasi-expo. Cabang berangkat dari commit f2b1c30 yang berisi README awal. Semua implementasi fase ini tersedia untuk peninjauan melalui pull request.
+## Pemulihan
 
-| Pemeriksaan | Hasil di cloud Linux |
+PR #1 sudah digabung ke main pada 3922e21. Saat dilanjutkan, cabang feat/core-finance masih berada pada commit tersebut dengan 12 berkas terlacak yang berubah, dua penghapusan yang sudah di-stage, serta 33 berkas baru termasuk lima screenshot. Kode aplikasi, adapter, migrasi dan pengujian ditemukan di workspace. Checkpoint yang didorong sebelum perbaikan lanjutan adalah 3508edb4c1bc8af2c99dcf97e90e75a2e32a773d. Riwayat Git menyimpan inventaris lengkap melalui git show --name-status 3508edb.
+
+## Hasil implementasi
+
+- Onboarding menyimpan dompet dan saldo pembukaan secara atomik. Beranda menampilkan posisi seluruh dompet, arus kas, komposisi pengeluaran, dan transaksi terkini.
+- Pemasukan, pengeluaran, transfer, koreksi tambah/kurang, edit, hapus dengan konfirmasi, pencarian, dan filter tanggal WIB, jenis, kategori serta dompet tersedia.
+- Kategori pemasukan/pengeluaran dan subkategori mendukung ikon, warna, ganti nama, urutan, arsip dan pemulihan. Kategori juga dapat dibuat dari formulir transaksi. Dompet bisa ditambah, diubah, diarsipkan dan dipulihkan.
+- SQLite v2 pada iOS dan IndexedDB pada browser memakai aturan domain bersama. Simulasi pengembangan membutuhkan pilihan eksplisit. Data di screenshot berasal dari konteks browser pengujian yang terisolasi.
+
+## Bukti pengujian
+
+| Pemeriksaan | Hasil |
 | --- | --- |
-| Instalasi npm dan kompatibilitas | Expo 58.1.1, React Native 0.88.1, React 19.3.0; Node 24.22.3 memenuhi rentang engine |
-| TypeScript strict dan ESLint | Keduanya lulus |
-| node:test | 9 lulus. Mencakup format dan parsing IDR, batas integer, pergantian hari Jakarta, ringkasan kategori, migrasi ulang, versi masa depan dan rollback |
-| Expo Doctor | 20 dari 20 lulus memakai proksi lingkungan |
-| Ekspor web produksi | Berhasil. Chromium membuka kondisi kosong dan tidak menampilkan editor demo |
-| Pratinjau pengembangan | Chromium 390 × 844. Input pengeluaran 25.000 mengubah saldo Rp5.250.000 menjadi Rp5.225.000, Statistik menampilkan kategori baru, muat ulang mengembalikan saldo awal |
-| Bundel iOS | Metro menghasilkan bytecode Hermes dan aset lokal |
-| Native iPhone | Menunggu build Release, signing, instalasi, dan pengujian tanpa jaringan pada perangkat |
+| TypeScript strict dan ESLint | Lulus |
+| node:test | 24 lulus, 0 gagal. Termasuk tes unit, SQLite berbasis berkas, serta uji regresi konflik edit |
+| Penerimaan A–H | Saldo awal BCA Rp1.000.000 dengan pemasukan nol. Setelah dua pengeluaran dan satu pemasukan, transfer Rp100.000 menghasilkan BCA Rp1.175.000 dan DANA Rp100.000. Setelah edit Bensin serta hapus Makanan, saldo gabungan Rp1.290.000, pemasukan Rp350.000 dan pengeluaran Rp60.000. Riwayat Bensin tetap terbaca setelah arsip |
+| Penerimaan I–K | Tutup/buka kembali berkas SQLite mempertahankan isi buku. Migrasi v1 dengan data sintetis berhasil setelah simulasi interupsi. Batas integer, relasi kategori, transfer ke dompet yang sama, pengiriman ganda, konflik revisi dan rollback transfer teruji |
+| Ekspor | Web produksi dan bundel iOS Hermes berhasil. Expo Doctor lulus 20/20 |
+| Browser | Lulus pada 390 × 844 dan 375 × 812 menggunakan Chromium terhadap ekspor produksi. Pengujian mencakup onboarding, CRUD transaksi, transfer, kedua jenis koreksi, pembuatan kategori dari formulir, arsip, pemulihan dompet, persistensi setelah reload, dan konflik edit antartab. Lima screenshot tersedia di [media/fase-2](media/fase-2/) |
 
-Screenshot berasal dari web pada viewport iPhone. Pencatatan permanen, penguncian, asisten AI dan material kaca native menunggu fase lanjutan. Lisensi untuk redistribusi aset templat perlu dipastikan sebelum aset asli dapat dimasukkan.
+Regresi yang ditemukan saat pemulihan adalah pengiriman ulang draf lama setelah tab lain mengubah dompet. Versi baris sekarang dikunci saat formulir dibuka dan diperiksa sebelum commit. Perbaikan tercatat pada ba030af.
+
+## Batas verifikasi dan pekerjaan tersisa
+
+Browser menyimpan data per origin dan profil. Menghapus data situs menghapus buku browser. Belum tersedia backup atau sinkronisasi. Snapshot seluruh buku dibaca untuk penghitungan; kapasitas riwayat besar belum diukur.
+
+SQLite diuji melalui node:sqlite pada Linux. iOS masih memerlukan build Release bertanda tangan dan pengujian fisik untuk peluncuran pertama dalam mode pesawat, migrasi keuangan.db terisi dari v1, penulisan, tutup paksa, peluncuran ulang, dan verifikasi saldo. Pengujian VoiceOver dan ukuran teks besar juga menunggu perangkat. Fitur lanjutan tercantum di ROADMAP.md.

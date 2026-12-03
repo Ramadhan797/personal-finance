@@ -1,7 +1,6 @@
 """Uji penerimaan antarmuka dengan konteks browser baru dan data sintetis."""
 import argparse
 from pathlib import Path
-from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright, expect
 
 def exercise(page, url, shots):
@@ -19,14 +18,10 @@ def exercise(page, url, shots):
             page.evaluate("document.fonts.ready")
             page.screenshot(path=str(shots / (name + ".png")), animations="disabled")
     def home():
-        for _ in range(6):
-            if urlparse(page.url).path == "/":
-                expect(page.get_by_role("heading",name="Selamat datang")).to_be_visible()
-                return
-            previous=page.url
-            click("Kembali")
-            page.wait_for_function("(previous) => location.href !== previous", arg=previous)
-        expect(page.get_by_text("Selamat datang", exact=True).filter(visible=True)).to_be_visible()
+        # Buka ulang dari dokumen baru agar transisi layar sebelumnya selesai.
+        page.goto("about:blank")
+        page.goto(url)
+        expect(page.get_by_role("heading", name="Selamat datang")).to_be_visible()
     def add(title, amount, category, income=False):
         click("Tambah transaksi")
         if income:
@@ -37,6 +32,7 @@ def exercise(page, url, shots):
         if title == "Makan siang":
             snap("tambah-transaksi")
         click("Simpan transaksi")
+        page.wait_for_url("**/")
         expect(page.get_by_text(title, exact=True).filter(visible=True).first).to_be_visible()
     page.goto(url)
     box("Nama dompet").fill("BCA")
@@ -62,6 +58,7 @@ def exercise(page, url, shots):
     select("Jenis dompet", "Uang elektronik")
     click("Sian")
     click("Simpan dompet")
+    page.wait_for_url("**/dompet")
     expect(page.get_by_text("DANA", exact=False).filter(visible=True).last).to_be_visible()
     home()
     click("Tambah transaksi")
@@ -71,6 +68,8 @@ def exercise(page, url, shots):
     select("Dompet tujuan", "DANA")
     click("Simpan transaksi")
     expect(page.get_by_text("Rp1.275.000", exact=True).filter(visible=True).first).to_be_visible()
+    page.wait_for_url("**/")
+    expect(page.get_by_text("Isi saldo DANA", exact=True).filter(visible=True).first).to_be_visible()
     snap("beranda")
     click("Dompet")
     page.wait_for_url("**/dompet")
@@ -100,6 +99,8 @@ def exercise(page, url, shots):
     expect(page.get_by_text("Rp1.290.000",exact=True).filter(visible=True)).to_be_visible()
     click("Profil")
     click("Kelola kategori")
+    expect(box("Cari kategori")).to_be_visible()
+    expect(btn("Ubah").first).to_be_visible()
     snap("kategori")
     box("Cari kategori").fill("Bensin")
     click("Arsipkan")
@@ -115,7 +116,57 @@ def exercise(page, url, shots):
     click("Tutup")
     click("Kembali")
     page.get_by_text("Isi bensin",exact=True).filter(visible=True).click()
+    page.wait_for_url("**/detail?**")
+    expect(page.get_by_role("heading",name="Detail transaksi")).to_be_visible()
     expect(page.get_by_text("Bensin",exact=True).filter(visible=True)).to_be_visible()
+    home()
+    for kind, amount, total in [
+        ("Koreksi tambah", "15.000", "Rp1.305.000"),
+        ("Koreksi kurang", "15.000", "Rp1.290.000"),
+    ]:
+        click("Tambah transaksi")
+        select("Jenis transaksi", kind)
+        box("Nominal (Rp)").fill(amount)
+        box("Judul transaksi").fill(kind)
+        click("Simpan transaksi")
+        page.wait_for_url("**/")
+        expect(page.get_by_text(total, exact=True).filter(visible=True).first).to_be_visible()
+    click("Dompet")
+    page.wait_for_url("**/dompet")
+    box("Cari dompet").fill("DANA")
+    click("Arsipkan")
+    click("Diarsipkan")
+    click("Pulihkan")
+    click("Aktif")
+    click("Ubah")
+    box("Nama dompet").fill("DANA Harian")
+    click("Simpan dompet")
+    page.wait_for_url("**/dompet")
+    expect(page.get_by_text("◈　DANA Harian", exact=True).filter(visible=True)).to_be_visible()
+    home()
+    page.reload()
+    expect(page.get_by_text("Rp1.290.000", exact=True).filter(visible=True)).to_be_visible()
+    expect(page.get_by_text("Rp350.000", exact=True).filter(visible=True)).to_be_visible()
+    expect(page.get_by_text("Rp60.000", exact=True).filter(visible=True)).to_be_visible()
+
+    # Muat formulir yang sama pada dua tab dengan revisi awal yang sama.
+    click("Dompet")
+    box("Cari dompet").fill("DANA")
+    click("Ubah")
+    page.wait_for_url("**/dompet-form?**")
+    box("Nama dompet").fill("Draf lama")
+    second = page.context.new_page()
+    second.goto(page.url)
+    second.get_by_label("Nama dompet", exact=True).fill("Nama terbaru")
+    second.get_by_role("button", name="Simpan dompet", exact=True).click()
+    second.wait_for_url("**/")  # Tautan langsung kembali ke Beranda.
+    click("Simpan dompet")
+    expect(page.get_by_role("alert")).to_contain_text("Data berubah")
+    click("Simpan dompet")
+    expect(page.get_by_role("alert")).to_contain_text("sudah diubah")
+    page.reload()
+    expect(box("Nama dompet")).to_have_value("Nama terbaru")
+    second.close()
     assert not errors, errors
 
 if __name__ == "__main__":

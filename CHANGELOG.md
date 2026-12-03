@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## Fase 2 — Buku keuangan lokal
+
+- Menambahkan onboarding, pengelolaan beberapa dompet dan kategori bertingkat, pencatatan pemasukan/pengeluaran, transfer atomik, koreksi saldo dan riwayat dengan filter WIB.
+- Memigrasikan buku SQLite v1 ke v2 sambil mempertahankan hubungan historis. Menambahkan IndexedDB untuk pratinjau browser dan memisahkan mode demo eksplisit.
+- Mencegah pengiriman ulang formulir lama menimpa perubahan tab lain. Menambahkan uji penerimaan SQLite serta browser dan dokumentasi aturan saldo negatif, arsip, dan penamaan.
+
 ## 0.1.0 — Fondasi
 
 - Beranda berbahasa Indonesia dengan saldo, arus kas, komposisi pengeluaran, rincian dan navigasi bawah.
