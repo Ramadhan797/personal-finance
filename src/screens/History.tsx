@@ -7,15 +7,19 @@ import { parseJakarta } from '../utils/jakarta';
 import { Page, Field, Pick, Button, ui } from '../components/controls';
 import { TransactionRow } from '../components/TransactionRow';
 import { colors } from '../design/theme';
-export function History({ wallet: initial = '' }: { wallet?: string }) {
+export function History({
+  initial,
+}: {
+  initial: { wallet?: string; kind?: string; category?: string; from?: string; to?: string };
+}) {
   const { book, summary } = useHome();
   const [query, setQuery] = useState(''),
-    [wallet, setWallet] = useState(initial),
-    [kind, setKind] = useState(''),
-    [category, setCategory] = useState(''),
-    [from, setFrom] = useState(''),
-    [to, setTo] = useState(''),
-    [filters, setFilters] = useState(!!initial);
+    [wallet, setWallet] = useState(initial.wallet ?? ''),
+    [kind, setKind] = useState(initial.kind ?? ''),
+    [category, setCategory] = useState(initial.category ?? ''),
+    [from, setFrom] = useState(initial.from ?? ''),
+    [to, setTo] = useState(initial.to ?? ''),
+    [filters, setFilters] = useState(!!initial.wallet && !initial.from);
   const all = { value: '', label: 'Semua' },
     start = from ? parseJakarta(from + ' 00:00') : 0,
     end = to ? parseJakarta(to + ' 00:00') : 0;

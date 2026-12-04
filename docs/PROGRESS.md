@@ -33,3 +33,5 @@ SQLite diuji melalui node:sqlite pada Linux. iOS masih memerlukan build Release 
 ## Fase 3A — perhitungan analitik
 
 Cabang feat/analytics-planning berangkat dari merge 217eab8, termasuk kebijakan checkpoint 2f3de15. Statistik membaca snapshot transaksi aktif melalui overview dan summarize. Filter kategori menggunakan ID persis, termasuk kategori arsip; anak dan induk dihitung terpisah. Rentang memakai tengah malam WIB dan minggu dimulai Senin. Empat uji analitik dan pemeriksaan tipe lulus. Integrasi layar, riwayat dan uji browser menjadi langkah berikutnya.
+
+Checkpoint domain a215aaa sudah diverifikasi pada GitHub. Layar Statistik menyediakan enam periode, filter dompet/kategori, komposisi, tren dan riwayat terfilter. Pengujian antarmuka analitik pada ekspor produksi lulus di Chromium 390 × 844 dan 375 × 812. TypeScript, ESLint dan ekspor web lulus.
