@@ -127,19 +127,31 @@ test('SQLite A–I · batas kategori, koreksi, cakupan, perpanjangan dan buka ul
       [[start, clock, 2000000]],
     );
     assert.equal(performance(book, prev[0], clock).used, 1150000);
+    // Koreksi buku di bulan Maret untuk transaksi Februari, termasuk transaksi dalam kategori arsip.
+    const priorAlerts = book.budget_alerts.map((a) => a.id);
+    await transaction('bengkel', 60000, 'servis', { wallet_id: 'DANA', occurred_at: clock - 1 });
+    assert.equal(performance(book, prev[0], clock).used, 1160000);
+    await save({ type: 'archive', table: 'entries', id: 'siang', archived: true });
+    assert.equal(performance(book, prev[0], clock).used, 510000);
+    assert.equal(performance(book, prev[0], clock).amount, 2000000);
+    assert.equal(result('Semua').used, 0);
+    assert.deepEqual(
+      book.budget_alerts.map((a) => a.id),
+      priorAlerts,
+    );
     sqlite.close();
     ({ sqlite, adapter } = database(path));
     await migrate(adapter);
     const reopened = await readBook(adapter);
     assert.deepEqual(
-      reopened.budget_rules.map(r=>({...r})).toSorted((a, b) => a.id.localeCompare(b.id)),
-      book.budget_rules.map(r=>({...r})).toSorted((a, b) => a.id.localeCompare(b.id)),
+      reopened.budget_rules.map((r) => ({ ...r })).toSorted((a, b) => a.id.localeCompare(b.id)),
+      book.budget_rules.map((r) => ({ ...r })).toSorted((a, b) => a.id.localeCompare(b.id)),
     );
     assert.equal(currentPeriod(reopened, 'Semua', clock).rule.amount, 3000000);
     assert.deepEqual(reopened.budget_alerts, book.budget_alerts);
     assert.equal(
       performance(reopened, previousPeriods(reopened, 'Semua', clock)[0], clock).used,
-      1150000,
+      510000,
     );
   } finally {
     sqlite.close();
@@ -211,4 +223,79 @@ test('batas WIB, Senin, tahun kabisat, rentang khusus, arsip dan batas integer',
     occurred_at: clock,
   }));
   assert.throws(() => performance(book, p, clock), /aman/);
+});
+
+test('pulih pada hari pengarsipan mempertahankan periode dan identitas peringatan', () => {
+  const day = at('2024-02-15');
+  let book = freshBook();
+  const write = (cmd) => (book = applyCommand(book, cmd, book.revision, day));
+  write({ type: 'budget', value: input('bulanan', 500000) });
+  write({
+    type: 'wallet',
+    edit: false,
+    value: {
+      id: 'w',
+      name: 'Dompet uji',
+      type: 'bank',
+      opening: 1000000,
+      icon: '◆',
+      color: '#E3B53C',
+    },
+  });
+  write({
+    type: 'transaction',
+    edit: false,
+    value: {
+      id: 'e',
+      amount: 450000,
+      wallet_id: 'w',
+      target_id: null,
+      kind: 'expense',
+      notes: '',
+      title: 'Belanja uji',
+      category_id: book.categories.find((c) => c.name === 'Bensin').id,
+      occurred_at: at('2024-02-14'),
+    },
+  });
+  const before = currentPeriod(book, 'bulanan', day);
+  const alerts = book.budget_alerts;
+  for (const archived of [true, false])
+    write({
+      type: 'budget-archive',
+      id: 'bulanan',
+      archived,
+      expectedUpdatedAt: book.budgets[0].updated_at,
+    });
+  const after = currentPeriod(book, 'bulanan', day);
+  assert.equal(after.start, before.start);
+  assert.equal(after.end, before.end);
+  assert.equal(performance(book, after, day).used, 450000);
+  assert.deepEqual(book.budget_alerts, alerts);
+});
+
+test('riwayat perpanjangan melewati dua Februari dan paginasi tanpa periode ganda', () => {
+  const original = freshBook();
+  const book = applyCommand(
+    original,
+    { type: 'budget', value: input('bulan', 1000000) },
+    original.revision,
+    at('2023-01-31'),
+  );
+  const before = at('2024-03-03');
+  const first = previousPeriods(book, 'bulan', before, 6);
+  const second = previousPeriods(book, 'bulan', first.at(-1).start, 12);
+  const periods = [...first, ...second];
+  assert.equal(periods.length, 14);
+  assert.equal(new Set(periods.map((p) => p.start)).size, 14);
+  assert.equal(currentPeriod(book, 'bulan', before).start, at('2024-03-01'));
+  for (let i = 1; i < periods.length; i++) assert.equal(periods[i].end, periods[i - 1].start);
+  for (const [date, length] of [
+    ['2023-02-01', 28],
+    ['2024-02-01', 29],
+  ]) {
+    const period = periods.find((p) => p.start === at(date));
+    assert.equal((period.end - period.start) / 86400000, length);
+  }
+  assert.equal(book.entries.length, 0);
+  assert.equal(book.budget_rules.length, 1);
 });

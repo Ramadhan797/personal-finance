@@ -165,8 +165,13 @@ export function changeBudget(
   if (cmd.type === 'budget-archive') {
     check(old && !!old.archived !== cmd.archived, 'Status anggaran telah berubah.');
     const last = latestRule(book, id);
-    cut(book, id, cmd.archived ? today + DAY : today);
-    if (!cmd.archived) putRule(book, { ...last, start: today, until: null });
+    if (cmd.archived) {
+      cut(book, id, today + DAY);
+    } else {
+      // Arsip berlaku hingga akhir hari WIB. Pulih sebelum batas itu membuka aturan yang sama.
+      const resumeCurrent = last.until === today + DAY && periodOf(last, today) !== null;
+      putRule(book, { ...last, start: resumeCurrent ? last.start : today, until: null });
+    }
     book.budgets = book.budgets.map((b) =>
       b.id === id ? { ...b, updated_at: stamp, archived: Number(cmd.archived) } : b,
     );
