@@ -36,3 +36,16 @@ Layar editor dan pemilih yang belum memiliki frame khusus memakai permukaan gela
 ## Statistik Fase 3A
 
 Rute /statistik memperluas tujuan Insight dengan kartu arus kas, komposisi dan peringkat kategori, pengeluaran per dompet, perbandingan arus, tren dan perbandingan antarbulan. Baris kategori/dompet serta grafik membuka /riwayat dengan tanggal WIB, jenis dan pilihan yang sesuai. [Tangkapan layar produksi](media/fase-3a/)
+
+## Anggaran Fase 3B
+
+| Layar | Rute | Fungsi |
+| --- | --- | --- |
+| Beranda | `/` | Ringkasan batas keseluruhan, peringatan dan pintasan **Lihat anggaran** |
+| Anggaran saya | `/anggaran` | Kartu penggunaan aktual, filter jenis periode dan akses arsip |
+| Tambah / Ubah anggaran | `/anggaran-form` | Nama, nominal, kategori dan dompet dari buku, kalender, perpanjangan serta empat pilihan ambang. Parameter `id` membuka editor |
+| Detail anggaran | `/anggaran-detail` | Sisa, kelebihan, jumlah hari, batas harian, arsip/pulih dan riwayat |
+| Riwayat anggaran | `/anggaran-riwayat` | Enam periode selesai per halaman dengan batas historis, pemakaian terkoreksi, dan peringatan tercatat |
+| Transaksi periode ini | `/riwayat` | Membuka pengeluaran periode terpilih, termasuk turunan kategori dan filter dompet dari aturan tersebut |
+
+Layar anggaran memperluas komponen Fase 2 dengan tipografi, palet dan kartu gelap yang sama. [Tangkapan layar pada kedua ukuran iPhone](media/fase-3b/)

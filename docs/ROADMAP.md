@@ -7,3 +7,7 @@
 4. **Keamanan dan portabilitas.** PIN, Face ID, kebijakan penguncian dan pemulihan, backup berversi, validasi restore, serta ekspor CSV/PDF yang dipicu pengguna.
 5. **Asisten lokal.** Ukur ukuran unduhan, lisensi, penggunaan memori, latensi dan kualitas Bahasa Indonesia pada iPhone terlama yang didukung. Hubungkan provider ke formulir usulan sebelum konfirmasi manual.
 6. **Penyempurnaan iOS.** Tambahkan Liquid Glass selektif dengan fallback dan Reduced Transparency, uji VoiceOver, penandatanganan, distribusi, serta peluncuran pertama tanpa jaringan.
+
+### Posisi setelah Fase 3B
+
+Analitik (3A) dan anggaran persisten (3B) tersedia di cabang `feat/analytics-planning`. Gerbang perangkat berikutnya adalah migrasi buku SQLite v2 ke v3 pada iPhone fisik, penutupan paksa dan buka ulang dalam mode pesawat, serta pergantian periode saat aplikasi kembali aktif. Fase 3C dapat melanjutkan dari skema v3 untuk target tabungan dan utang/piutang. Transaksi berulang dijadwalkan untuk 3D.

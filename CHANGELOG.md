@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## Fase 3B — Anggaran
+
+- Tambah, ubah, arsipkan dan pulihkan batas keseluruhan, batas kategori bertingkat dan batas per dompet. Pilih periode harian, mingguan, bulanan, tahunan atau khusus dan aktifkan perpanjangan sesuai kebutuhan.
+- Periksa pemakaian, sisa, perkiraan batas harian, ambang peringatan dan pengeluaran yang membentuk setiap angka. Riwayat mempertahankan batas periode lama dan mencerminkan transaksi yang dikoreksi.
+- SQLite v3 dan IndexedDB v2 menambahkan penyimpanan anggaran dengan perlindungan konflik edit dan peringatan unik per periode. Memulihkan anggaran pada hari pengarsipan mempertahankan periode berjalan.
+
 ## Fase 3A — Statistik keuangan
 
 - Menambahkan ringkasan arus kas, rasio tabungan, peringkat kategori dan dompet, tren serta perbandingan bulan pada buku lokal.

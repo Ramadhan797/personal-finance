@@ -34,13 +34,16 @@ def exercise(context, url, shots, width):
         if shots:
             page.evaluate("document.fonts.ready")
             page.screenshot(path=str(shots/f"{name}-{width}.png"), animations="disabled")
-    def create(name, amount, cat=None, capture=False):
+    def create(name, amount, cat=None, capture=False, wallet=None):
         btn("Tambah anggaran").click()
         field("Nama anggaran").fill(name)
         field("Batas anggaran (Rp)").fill(amount)
         if cat:
             btn("Kategori pengeluaran").click()
             btn(cat).click()
+        if wallet:
+            btn("Cakupan dompet").click()
+            btn(wallet).click()
         if capture: shot("tambah")
         btn("Simpan anggaran").click()
         page.wait_for_url("**/anggaran")
@@ -48,7 +51,16 @@ def exercise(context, url, shots, width):
     btn("Lihat anggaran").click()
     create("Makan bulanan","1.000.000","Makanan",True)
     create("Bahan bakar","500.000","Bensin")
+    create("Servis","200.000","Bensin › Servis Motor")
+    create("Dompet belanja","2.000.000",wallet="Dompet contoh")
     create("Belanja bulanan","1.600.000")
+    expect(btn("Detail Servis")).to_contain_text("Rp50.000")
+    expect(btn("Detail Dompet belanja")).to_contain_text("Rp1.100.000")
+    page.goto(url)
+    expect(text("dari Rp1.600.000")).to_be_visible()
+    expect(text("Sisa Rp500.000")).to_be_visible()
+    btn("Lihat anggaran").click()
+    page.wait_for_url("**/anggaran")
     expect(text("Bahan bakar sudah mencapai ambang 90%.")).to_be_visible()
     page.reload()
     page.get_by_role("heading",name="Anggaran saya").wait_for()

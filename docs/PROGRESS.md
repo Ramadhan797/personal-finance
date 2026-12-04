@@ -53,3 +53,17 @@ Checkpoint domain `ce0e9375bb427de48f9d211a1ff499cd9ee30f6b` terverifikasi di Gi
 Workspace dan GitHub sama-sama berada pada checkpoint layar `f2085647ece5474c7e251bdf4121a990d877fed1`. Layar riwayat, pengujian browser dan sepuluh tangkapan layar sintetis sesudah checkpoint tersebut ditemukan utuh. Riwayat menampilkan batas yang berlaku saat itu, pemakaian dari buku terbaru dan tautan ke transaksi yang membentuk angka tersebut. Pembaruan ini lulus TypeScript, ESLint, 31 tes Node/SQLite, Expo Doctor 20/20 dan ekspor web. Log pengujian produksi pada kedua ukuran layar menunjukkan migrasi IndexedDB lama, penolakan edit antartab, perpanjangan, arsip dan muat ulang berhasil. Verifikasi koreksi transaksi pada periode lampau dan bundel Hermes dilanjutkan pada cabang yang sama.
 
 Riwayat dan bukti browser tersimpan pada `bed42685c21cd48383294752d6ad50a1f2a42d6f`, terverifikasi di GitHub. Uji regresi menemukan bahwa pulih pada hari pengarsipan dapat memotong pengeluaran bulan berjalan. Perbaikan membuka kembali aturan yang sama hingga periode itu berakhir. Uji SQLite juga mengoreksi dan menghapus transaksi Februari setelah batas Maret diubah, lalu memeriksa ulang nilai Februari setelah membuka basis data. Paginasi selama 14 bulan melewati Februari 28 dan 29 hari tanpa duplikasi. Seluruh 33 tes Node/SQLite lulus.
+
+### Verifikasi akhir Fase 3B
+
+Perbaikan periode `4d22c2d873f51ddf48088678b8869b90ad358fc1` terverifikasi di GitHub. Uji browser akhir juga mencakup batas keseluruhan, induk, kategori khusus dan dompet yang tumpang tindih. Dasbor tetap memakai satu batas Rp1.600.000 dengan pemakaian Rp1.100.000 dan sisa Rp500.000.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Penerimaan anggaran | Makanan memakai Rp650.000 dari Rp1.000.000, sisa Rp350.000 (65%). Bensin memakai Rp450.000 dari Rp500.000, sisa Rp50.000 (90%). Tambahan Rp100.000 menghasilkan pemakaian Rp550.000 (110%), melewati batas sebesar Rp50.000 |
+| Unit, SQLite dan regresi | 33 lulus, 0 gagal. Transfer dikecualikan. Kategori khusus dan arsip, batas historis, rollback migrasi v2 → v3, buka ulang berkas, koreksi/hapus transaksi lampau, tahun kabisat dan duplikasi peringatan tercakup |
+| Browser produksi | Suite buku transaksi, analitik dan anggaran lulus di Chromium 390 × 844 dan 375 × 812. Suite anggaran memigrasikan buku sintetis IndexedDB v1, menolak draf lama dari tab lain, menguji arsip/pulih, pembaruan bulan dan persistensi sesudah reload |
+| Pemeriksaan proyek | TypeScript dan ESLint lulus. Expo Doctor lulus 20/20. Ekspor web produksi dan ekspor bundel bytecode Hermes iOS berhasil |
+| Bukti visual | [Sepuluh tangkapan layar dengan data sintetis](media/fase-3b/), mencakup daftar, tambah, detail, ubah dan riwayat pada kedua ukuran |
+
+Cabang `feat/analytics-planning` siap menjadi dasar 3C. Pemasangan Release di iPhone fisik, migrasi dan persistensi dalam mode pesawat, serta perilaku setelah aplikasi kembali aktif masih memerlukan pengujian perangkat. Peringatan fase ini tampil di dalam aplikasi.
