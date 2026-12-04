@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
+import { categoryScope } from '../domain/budgets';
 import { movementLabels } from '../domain/catalog';
 import { parseJakarta } from '../utils/jakarta';
 import { Page, Field, Pick, Button, ui } from '../components/controls';
@@ -10,7 +11,14 @@ import { colors } from '../design/theme';
 export function History({
   initial,
 }: {
-  initial: { wallet?: string; kind?: string; category?: string; from?: string; to?: string };
+  initial: {
+    tree?: string;
+    wallet?: string;
+    kind?: string;
+    category?: string;
+    from?: string;
+    to?: string;
+  };
 }) {
   const { book, summary } = useHome();
   const [query, setQuery] = useState(''),
@@ -25,13 +33,16 @@ export function History({
     end = to ? parseJakarta(to + ' 00:00') : 0;
   const valid = start !== null && end !== null && (!from || !to || start <= end);
   const records = new Map(book.entries.map((t) => [t.id, t]));
+  const descendants = initial.tree && category ? categoryScope(book, category) : null;
   const entries = summary.entries.filter((e) => {
     const row = records.get(e.id)!;
     return (
       valid &&
       (!kind || row.kind === kind) &&
       (!wallet || [row.wallet_id, row.target_id].includes(wallet)) &&
-      (!category || row.category_id === category) &&
+      (!category ||
+        row.category_id === category ||
+        (row.category_id && descendants?.has(row.category_id))) &&
       (!from || row.occurred_at >= start) &&
       (!to || row.occurred_at < end + 86400000) &&
       [row.title, row.notes, e.category, e.wallet]

@@ -45,3 +45,5 @@ TypeScript dan ESLint lulus. Seluruh 28 tes Node/SQLite lulus; Expo Doctor lulus
 ## Fase 3B · fondasi anggaran
 
 Cabang `feat/analytics-planning` melanjutkan 94c3583. SQLite v3 dan upgrade IndexedDB mempertahankan buku lama. Aturan bertanggal menyimpan batas tiap periode, sementara pemakaian dibaca dari transaksi. Uji Makanan 65%, Bensin 90% lalu 110%, perubahan transaksi, migrasi gagal dan pembukaan ulang SQLite lulus. Total 31 tes lulus, termasuk regresi Fase 2 dan 3A. TypeScript dan ESLint lulus. Layar pengelolaan, uji browser dan ekspor masih dalam pengerjaan.
+
+Checkpoint domain `ce0e9375bb427de48f9d211a1ff499cd9ee30f6b` terverifikasi di GitHub. Daftar, tambah, detail dan ubah anggaran terhubung ke buku lokal, termasuk filter, ambang, arsip, ringkasan Beranda dan riwayat transaksi turunan. TypeScript, ESLint, 31 tes dan ekspor web lulus. Chromium 390 × 844 berhasil membuat, memuat ulang, mengubah, mengarsipkan dan memulihkan anggaran kategori. Layar riwayat periode dan verifikasi akhir menyusul.

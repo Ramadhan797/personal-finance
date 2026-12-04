@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Glyph } from '@/components/Glyph';
 
+import { BudgetSummary } from '@/components/BudgetCard';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SpendingRing } from '@/components/SpendingRing';
 import { accents, colors, fonts } from '@/design/theme';
@@ -135,6 +136,7 @@ export default function Home() {
                 <Text style={ui.text}>{formatRupiah(summary.balances.get(w.id) ?? 0)}</Text>
               </Pressable>
             ))}
+            <BudgetSummary compact />
           </View>
         </ScrollView>
         <View style={[s.nav, { bottom }]}>

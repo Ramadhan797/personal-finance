@@ -8,8 +8,12 @@ import { LedgerContext } from '../hooks/useHome';
 import { WalletForm } from '../screens/WalletForm';
 import { ui } from '../components/controls';
 
+import { useJakartaDay } from '../hooks/useJakartaDay';
+import { newAlerts } from '../domain/budgets';
+
 const demo = __DEV__ && process.env.EXPO_PUBLIC_MODE_DEMO === '1';
 export function LedgerProvider({ children }: { children: ReactNode }) {
+  const today = useJakartaDay();
   const [book, setBook] = useState<Book | null>(null),
     [error, setError] = useState(false),
     [attempt, setAttempt] = useState(0);
@@ -36,7 +40,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
         const updated = demo
           ? applyCommand(book, command, book.revision)
           : await commit(command, book.revision);
-        setBook(updated);
+        setBook((current) => (current && current.revision > updated.revision ? current : updated));
       } catch (e) {
         if (!demo) setBook(await loadBook());
         throw e;
@@ -44,7 +48,36 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     },
     [book],
   );
-  if (!book || !summary)
+  // Periksa transaksi bertanggal mendatang saat buku dibuka atau hari WIB berganti.
+  useEffect(() => {
+    if (!book || !newAlerts(book, today).length) return;
+    let active = true;
+    const cmd = { type: 'budget-alerts' } as const;
+    const sync = demo
+      ? Promise.resolve(applyCommand(book, cmd, book.revision))
+      : commit(cmd, book.revision);
+    sync
+      .then((updated) => {
+        if (active)
+          setBook((current) =>
+            current && current.revision > updated.revision ? current : updated,
+          );
+      })
+      .catch(async () => {
+        if (!active || demo) return;
+        try {
+          const latest = await loadBook();
+          if (active && latest.revision !== book.revision) setBook(latest);
+          else if (active) setError(true);
+        } catch {
+          if (active) setError(true);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [book, today]);
+  if (!book || !summary || error)
     return (
       <View style={ui.center}>
         <Text style={ui.text}>
@@ -63,7 +96,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       </View>
     );
   return (
-    <LedgerContext.Provider value={{ book, summary, demo, save }}>
+    <LedgerContext.Provider value={{ book, today, summary, demo, save }}>
       {book.onboarded ? children : <WalletForm first />}
     </LedgerContext.Provider>
   );
