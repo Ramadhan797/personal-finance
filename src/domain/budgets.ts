@@ -124,7 +124,7 @@ export function performance(book: Book, p: BudgetPeriod, now: number) {
     reached,
     over: Math.max(0, -remaining),
     percent: Number((total * 1000n) / BigInt(amount)) / 10,
-    daily: days ? Math.floor(Math.max(0, remaining) / days) : 0,
+    daily: days ? Number(BigInt(Math.max(0, remaining)) / BigInt(days)) : 0,
     status:
       remaining < 0
         ? 'Melebihi anggaran'

@@ -120,7 +120,7 @@ export function BudgetSummary({ compact = false }: { compact?: boolean }) {
         {compact && <Button label="Lihat anggaran" onPress={() => router.push('/anggaran')} />}
       </View>
       {overall ? (
-        <BudgetCard {...overall} link />
+        <BudgetCard {...overall} link={compact} />
       ) : (
         <Text style={ui.muted}>
           {active.length

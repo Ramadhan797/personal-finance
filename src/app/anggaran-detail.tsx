@@ -4,7 +4,7 @@ import { useHome } from '../hooks/useHome';
 import { Button, Feedback, Page, ui, useAction } from '../components/controls';
 import { BudgetCard } from '../components/BudgetCard';
 import { currentPeriod, performance } from '../domain/budgets';
-import { dateKey, DAY } from '../domain/analytics';
+import { BudgetTransactions } from '../components/BudgetTransactions';
 import { formatRupiah } from '../utils/rupiah';
 export default function BudgetDetail() {
   const { id } = useLocalSearchParams<{ id: string }>(),
@@ -39,24 +39,13 @@ export default function BudgetDetail() {
               Ambang peringatan tercapai: {m.reached.map((t) => t + '%').join(', ')}.
             </Text>
           )}
-          <Button
-            label="Transaksi periode ini"
-            onPress={() =>
-              router.push({
-                pathname: '/riwayat',
-                params: {
-                  from: dateKey(p.start),
-                  to: dateKey(p.end - DAY),
-                  wallet: p.rule.wallet_id ?? '',
-                  category: p.rule.category_id ?? '',
-                  kind: 'expense',
-                  tree: '1',
-                },
-              })
-            }
-          />
+          <BudgetTransactions period={p} />
         </>
       )}
+      <Button
+        label="Riwayat anggaran"
+        onPress={() => router.push({ pathname: '/anggaran-riwayat', params: { id } })}
+      />
       {!b.archived && (
         <Button
           primary
