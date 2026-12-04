@@ -29,3 +29,7 @@ Regresi yang ditemukan saat pemulihan adalah pengiriman ulang draf lama setelah 
 Browser menyimpan data per origin dan profil. Menghapus data situs menghapus buku browser. Belum tersedia backup atau sinkronisasi. Snapshot seluruh buku dibaca untuk penghitungan; kapasitas riwayat besar belum diukur.
 
 SQLite diuji melalui node:sqlite pada Linux. iOS masih memerlukan build Release bertanda tangan dan pengujian fisik untuk peluncuran pertama dalam mode pesawat, migrasi keuangan.db terisi dari v1, penulisan, tutup paksa, peluncuran ulang, dan verifikasi saldo. Pengujian VoiceOver dan ukuran teks besar juga menunggu perangkat. Fitur lanjutan tercantum di ROADMAP.md.
+
+## Fase 3A — perhitungan analitik
+
+Cabang feat/analytics-planning berangkat dari merge 217eab8, termasuk kebijakan checkpoint 2f3de15. Statistik membaca snapshot transaksi aktif melalui overview dan summarize. Filter kategori menggunakan ID persis, termasuk kategori arsip; anak dan induk dihitung terpisah. Rentang memakai tengah malam WIB dan minggu dimulai Senin. Empat uji analitik dan pemeriksaan tipe lulus. Integrasi layar, riwayat dan uji browser menjadi langkah berikutnya.
