@@ -32,3 +32,7 @@ Halaman Design + Prototype memiliki 17 frame utama. Ukuran dasar 390 × 844. Var
 | Statistik dan profil | /statistik menampilkan pengeluaran per kategori; /profil menyediakan pengaturan lokal dan pintasan. |
 
 Layar editor dan pemilih yang belum memiliki frame khusus memakai permukaan gelap, radius kartu, sasaran sentuh dan aksen dari sistem desain. Efek yang tampil menggunakan komponen lintas platform. Tabel frame di atas mencatat pemetaan awal Fase 1.
+
+## Statistik Fase 3A
+
+Rute /statistik memperluas tujuan Insight dengan kartu arus kas, komposisi dan peringkat kategori, pengeluaran per dompet, perbandingan arus, tren dan perbandingan antarbulan. Baris kategori/dompet serta grafik membuka /riwayat dengan tanggal WIB, jenis dan pilihan yang sesuai. [Tangkapan layar produksi](media/fase-3a/)

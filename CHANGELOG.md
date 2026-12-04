@@ -1,5 +1,10 @@
 # Catatan perubahan
 
+## Fase 3A — Statistik keuangan
+
+- Menambahkan ringkasan arus kas, rasio tabungan, peringkat kategori dan dompet, tren serta perbandingan bulan pada buku lokal.
+- Menambahkan filter periode WIB, kategori dan dompet serta akses ke riwayat sesuai pilihan grafik.
+
 ## Fase 2 — Buku keuangan lokal
 
 - Menambahkan onboarding, pengelolaan beberapa dompet dan kategori bertingkat, pencatatan pemasukan/pengeluaran, transfer atomik, koreksi saldo dan riwayat dengan filter WIB.

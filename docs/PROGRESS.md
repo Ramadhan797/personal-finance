@@ -35,3 +35,9 @@ SQLite diuji melalui node:sqlite pada Linux. iOS masih memerlukan build Release 
 Cabang feat/analytics-planning berangkat dari merge 217eab8, termasuk kebijakan checkpoint 2f3de15. Statistik membaca snapshot transaksi aktif melalui overview dan summarize. Filter kategori menggunakan ID persis, termasuk kategori arsip; anak dan induk dihitung terpisah. Rentang memakai tengah malam WIB dan minggu dimulai Senin. Empat uji analitik dan pemeriksaan tipe lulus. Integrasi layar, riwayat dan uji browser menjadi langkah berikutnya.
 
 Checkpoint domain a215aaa sudah diverifikasi pada GitHub. Layar Statistik menyediakan enam periode, filter dompet/kategori, komposisi, tren dan riwayat terfilter. Pengujian antarmuka analitik pada ekspor produksi lulus di Chromium 390 × 844 dan 375 × 812. TypeScript, ESLint dan ekspor web lulus.
+
+### Verifikasi akhir Fase 3A
+
+Checkpoint layar 5280bb4 sudah tersedia di GitHub pada feat/analytics-planning. Skenario saldo pembukaan Rp1.000.000 dan transfer Rp100.000 menghasilkan saldo gabungan Rp1.250.000, pemasukan Rp350.000, pengeluaran Rp100.000 dan arus kas Rp250.000. Bensin menyumbang 50%, Makanan dan Nongkrong masing-masing 25%.
+
+TypeScript dan ESLint lulus. Seluruh 28 tes Node/SQLite lulus; Expo Doctor lulus 20/20. Ekspor web produksi dan bundel Hermes iOS berhasil. Uji browser analitik dan regresi buku keuangan Fase 2 lulus di 390 × 844 dan 375 × 812. Empat tangkapan layar tersedia di media/fase-3a. Belum ada pengujian fisik iPhone. Skema tetap v2 dan cabang siap menjadi dasar Fase 3B.

@@ -21,3 +21,11 @@ Expo Router menampilkan formulir dompet pertama ketika pengaturan onboarding bel
 Setiap formulir memakai ID stabil dan menahan aksi selama penyimpanan. Revisi buku menangkap penulisan dari snapshot lama. Untuk edit, versi baris saat formulir dibuka juga diverifikasi agar percobaan ulang dari tab lama tidak menimpa edit yang lebih baru. Validasi dan penghitungan saldo berlangsung sebelum commit. Jika validasi, SQL atau transaksi IndexedDB gagal, seluruh mutasi dibatalkan.
 
 Ringkasan dihitung dari satu snapshot. Implementasi ini membaca riwayat penuh untuk buku pribadi. Ukur biaya pemuatan sebelum optimasi daftar panjang atau agregasi SQL. Modul keamanan dan kontrak AI dari fase pertama tetap disiapkan untuk pengerjaan terpisah.
+
+## Statistik Fase 3A
+
+Layar /statistik menghitung laporan dari transaksi aktif hasil overview. Fungsi analyze menerapkan filter waktu, dompet dan ID kategori, kemudian memakai summarize untuk pemasukan, pengeluaran dan peringkat. Transfer, saldo pembukaan, koreksi dan transaksi terhapus dikecualikan. Kategori arsip tetap memiliki ID yang dapat difilter. Setiap pengeluaran hanya masuk ke kategori tempat transaksi itu dicatat.
+
+Rentang dihitung dalam WIB dengan awal inklusif dan akhir eksklusif. Periode berjalan berakhir setelah hari ini. Rata-rata membagi pengeluaran dengan seluruh hari kalender yang tercakup, termasuk hari tanpa pengeluaran, dan dibulatkan ke rupiah terdekat. Rasio tabungan adalah arus kas bersih dibagi pemasukan; tampilan memakai tanda pisah saat pemasukan nol.
+
+Perbandingan antarbulan mengambil bulan pada akhir pilihan tanggal. Bulan lengkap dibandingkan dengan seluruh bulan sebelumnya. Untuk bulan parsial, kedua sisi dimulai tanggal satu dan bulan sebelumnya dibatasi pada jumlah hari yang sama atau akhir bulan. Grafik tren menyajikan paling banyak 12 interval per halaman dan menyediakan riwayat transaksi sesuai batas interval yang diketuk. Statistik bersifat baca-saja pada kedua adapter.
