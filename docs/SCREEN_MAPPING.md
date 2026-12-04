@@ -18,4 +18,17 @@ Halaman Design + Prototype memiliki 17 frame utama. Ukuran dasar 390 × 844. Var
 | Insight - Savings (Edit Plan) | 3:610 | Ubah rencana. Ditunda. |
 | Insight - Savings (Delete Plan) | 3:733 | Hapus rencana. Ditunda. |
 
-Belum teridentifikasi sebagai frame utama tersendiri: editor kategori/subkategori, pengelolaan beberapa dompet dan transfer, formulir transaksi umum, anggaran, utang, transaksi berulang, asisten AI, pencadangan/pemulihan, dan ekspor. Rancang keadaan kosong, gagal, batal dan konfirmasi untuk fitur tersebut sebelum implementasi.
+## Layar yang tersedia pada Fase 2
+
+| Layar | Rute dan adaptasi |
+| --- | --- |
+| Penyiapan dompet pertama | Gerbang onboarding dengan kartu saldo awal, pilihan tipe, warna dan ikon. Setelah tersimpan, Beranda terbuka. |
+| Beranda | / mempertahankan tipografi, cincin, daftar, dan navigasi bawah. Saldo kini berasal dari buku persisten. |
+| Pemasukan, pengeluaran dan koreksi | /transaksi untuk tambah atau edit berdasarkan ID; pembuatan kategori di dalam formulir mempertahankan draf. |
+| Transfer antar-dompet | /transaksi?kind=transfer memakai pilihan dompet asal dan tujuan. |
+| Detail dan hapus | /detail menampilkan nominal, waktu, dompet, kategori dan catatan; hapus memerlukan konfirmasi. |
+| Riwayat | /riwayat mencari dan menyaring berdasarkan rentang tanggal WIB, jenis, kategori atau dompet. |
+| Dompet dan kategori | /dompet, /kategori dan formulir masing-masing menyediakan pengelolaan aktif/arsip. |
+| Statistik dan profil | /statistik menampilkan pengeluaran per kategori; /profil menyediakan pengaturan lokal dan pintasan. |
+
+Layar editor dan pemilih yang belum memiliki frame khusus memakai permukaan gelap, radius kartu, sasaran sentuh dan aksen dari sistem desain. Efek yang tampil menggunakan komponen lintas platform. Tabel frame di atas mencatat pemetaan awal Fase 1.

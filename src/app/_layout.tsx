@@ -4,6 +4,7 @@ import { useFonts } from 'expo-font';
 import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
 import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
 import { Syne_700Bold } from '@expo-google-fonts/syne/700Bold';
+import { LedgerProvider } from '../state/LedgerProvider';
 import { colors } from '@/design/theme';
 
 export default function Layout() {
@@ -16,9 +17,11 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="light" />
-      <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.backdrop } }}
-      />
+      <LedgerProvider>
+        <Stack
+          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.backdrop } }}
+        />
+      </LedgerProvider>
     </>
   );
 }

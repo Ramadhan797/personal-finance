@@ -13,7 +13,7 @@ export function TransactionRow({
   accent: string;
   onPress(): void;
 }) {
-  const positive = entry.kind === 'income';
+  const positive = entry.kind === 'income' || entry.kind === 'increase';
   return (
     <Pressable
       accessibilityRole="button"
@@ -32,7 +32,7 @@ export function TransactionRow({
         <Text style={s.date}>{formatDate(entry.occurredAt)}</Text>
       </View>
       <Text style={[s.amount, positive && { color: colors.positive }]}>
-        {positive ? '+' : '−'}
+        {entry.kind === 'transfer' ? '↔ ' : positive ? '+' : '−'}
         {formatRupiah(entry.amount)}
       </Text>
       <View style={[s.strip, { backgroundColor: accent }]} />

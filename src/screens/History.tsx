@@ -1,0 +1,117 @@
+import { useState } from 'react';
+import { Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { useHome } from '../hooks/useHome';
+import { movementLabels } from '../domain/catalog';
+import { parseJakarta } from '../utils/jakarta';
+import { Page, Field, Pick, Button, ui } from '../components/controls';
+import { TransactionRow } from '../components/TransactionRow';
+import { colors } from '../design/theme';
+export function History({ wallet: initial = '' }: { wallet?: string }) {
+  const { book, summary } = useHome();
+  const [query, setQuery] = useState(''),
+    [wallet, setWallet] = useState(initial),
+    [kind, setKind] = useState(''),
+    [category, setCategory] = useState(''),
+    [from, setFrom] = useState(''),
+    [to, setTo] = useState(''),
+    [filters, setFilters] = useState(!!initial);
+  const all = { value: '', label: 'Semua' },
+    start = from ? parseJakarta(from + ' 00:00') : 0,
+    end = to ? parseJakarta(to + ' 00:00') : 0;
+  const valid = start !== null && end !== null && (!from || !to || start <= end);
+  const records = new Map(book.entries.map((t) => [t.id, t]));
+  const entries = summary.entries.filter((e) => {
+    const row = records.get(e.id)!;
+    return (
+      valid &&
+      (!kind || row.kind === kind) &&
+      (!wallet || [row.wallet_id, row.target_id].includes(wallet)) &&
+      (!category || row.category_id === category) &&
+      (!from || row.occurred_at >= start) &&
+      (!to || row.occurred_at < end + 86400000) &&
+      [row.title, row.notes, e.category, e.wallet]
+        .join(' ')
+        .toLocaleLowerCase('id')
+        .includes(query.trim().toLocaleLowerCase('id'))
+    );
+  });
+  return (
+    <Page title="Riwayat transaksi">
+      <Field
+        label="Cari transaksi"
+        value={query}
+        onChange={setQuery}
+        placeholder="Judul, kategori, atau catatan"
+      />
+      <Button
+        label={filters ? 'Tutup filter' : 'Filter transaksi'}
+        onPress={() => setFilters(!filters)}
+      />
+      {filters && (
+        <View style={ui.card}>
+          <Pick
+            label="Jenis transaksi"
+            value={kind}
+            options={[
+              all,
+              ...Object.entries(movementLabels).map(([value, label]) => ({ value, label })),
+            ]}
+            onChange={setKind}
+          />
+          <Pick
+            label="Dompet"
+            value={wallet}
+            options={[all, ...book.wallets.map((w) => ({ value: w.id, label: w.name }))]}
+            onChange={setWallet}
+          />
+          <Pick
+            label="Kategori"
+            value={category}
+            options={[
+              all,
+              ...book.categories.map((c) => ({
+                value: c.id,
+                label: c.name + ' · ' + movementLabels[c.kind],
+              })),
+            ]}
+            onChange={setCategory}
+          />
+          <Field
+            label="Dari tanggal (WIB)"
+            value={from}
+            onChange={setFrom}
+            placeholder="YYYY-MM-DD"
+          />
+          <Field
+            label="Sampai tanggal (WIB)"
+            value={to}
+            onChange={setTo}
+            placeholder="YYYY-MM-DD"
+          />
+          {!valid && <Text style={ui.error}>Periksa rentang tanggal.</Text>}
+          <Button
+            label="Hapus filter"
+            onPress={() => {
+              setWallet('');
+              setCategory('');
+              setKind('');
+              setFrom('');
+              setTo('');
+            }}
+          />
+        </View>
+      )}
+      <Text style={ui.label}>{entries.length} transaksi</Text>
+      {entries.map((entry) => (
+        <TransactionRow
+          key={entry.id}
+          entry={entry}
+          accent={book.categories.find((c) => c.id === entry.categoryId)?.color ?? colors.teal}
+          onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
+        />
+      ))}
+      {!entries.length && <Text style={ui.muted}>Tidak ada transaksi yang sesuai.</Text>}
+    </Page>
+  );
+}
