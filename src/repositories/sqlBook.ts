@@ -8,6 +8,9 @@ async function read(db: Connection): Promise<Book> {
   );
   if (!settings) throw new Error('Pengaturan buku tidak tersedia.');
   return {
+    budgets: await db.getAllAsync('SELECT * FROM budgets'),
+    budget_rules: await db.getAllAsync('SELECT * FROM budget_rules'),
+    budget_alerts: await db.getAllAsync('SELECT * FROM budget_alerts'),
     wallets: await db.getAllAsync<Wallet>('SELECT * FROM wallets'),
     categories: await db.getAllAsync<Category>('SELECT * FROM categories'),
     entries: await db.getAllAsync<Transaction>('SELECT * FROM entries'),
@@ -19,6 +22,21 @@ export function readBook(db: Connection) {
   return atomic(db, () => read(db), false);
 }
 const columns = {
+  budgets: ['id', 'name', 'archived', 'updated_at'],
+  budget_rules: [
+    'id',
+    'budget_id',
+    'start',
+    'until',
+    'cadence',
+    'days',
+    'amount',
+    'category_id',
+    'wallet_id',
+    'renew',
+    'warnings',
+  ],
+  budget_alerts: ['id', 'budget_id', 'start', 'threshold'],
   wallets: [
     'id',
     'name',
@@ -61,9 +79,16 @@ export function commitBook(db: Connection, command: Command, revision: number) {
   return atomic(db, async () => {
     const old = await read(db),
       next = applyCommand(old, command, revision);
-    for (const table of ['wallets', 'categories', 'entries'] as const) {
+    for (const table of [
+      'wallets',
+      'categories',
+      'entries',
+      'budgets',
+      'budget_rules',
+      'budget_alerts',
+    ] as const) {
       if (old[table] === next[table]) continue;
-      const unchanged = new Set<Wallet | Category | Transaction>(old[table]);
+      const unchanged = new Set<Book[typeof table][number]>(old[table]);
       const fields = columns[table];
       // Nama tabel dan kolom hanya berasal dari daftar statis di atas.
       const sql =

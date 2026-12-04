@@ -8,6 +8,8 @@ import {
 } from './catalog.ts';
 import { overview } from './summary.ts';
 
+import { changeBudget, newAlerts } from './budgets.ts';
+
 function requireValue(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
@@ -58,7 +60,9 @@ export function applyCommand(
     'Data berubah. Buka kembali formulir untuk melanjutkan.',
   );
   const next = { ...book, revision: revision + 1 };
-  if (command.type === 'wallet') {
+  if (command.type === 'budget' || command.type === 'budget-archive') {
+    changeBudget(next, command, now);
+  } else if (command.type === 'wallet') {
     const v = { ...command.value, name: text(command.value.name, 80) };
     requireValue(
       Object.hasOwn(walletTypes, v.type) && Number.isSafeInteger(v.opening) && v.opening >= 0,
@@ -169,7 +173,7 @@ export function applyCommand(
         ? { ...x, position: order.get(x.id)!, updated_at: Math.max(now, x.updated_at + 1) }
         : x,
     );
-  } else {
+  } else if (command.type === 'archive') {
     const { id, table, archived } = command;
     requireValue(
       book[table].some((r) => r.id === id),
@@ -187,5 +191,7 @@ export function applyCommand(
     if (table === 'categories') next.categories = update(book.categories);
   }
   overview(next); // Batalkan seluruh perintah jika salah satu agregat melampaui batas aman.
+  const alerts = newAlerts(next, now);
+  if (alerts.length) next.budget_alerts = [...next.budget_alerts, ...alerts];
   return next;
 }

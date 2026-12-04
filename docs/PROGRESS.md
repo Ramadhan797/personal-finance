@@ -41,3 +41,7 @@ Checkpoint domain a215aaa sudah diverifikasi pada GitHub. Layar Statistik menyed
 Checkpoint layar 5280bb4 sudah tersedia di GitHub pada feat/analytics-planning. Skenario saldo pembukaan Rp1.000.000 dan transfer Rp100.000 menghasilkan saldo gabungan Rp1.250.000, pemasukan Rp350.000, pengeluaran Rp100.000 dan arus kas Rp250.000. Bensin menyumbang 50%, Makanan dan Nongkrong masing-masing 25%.
 
 TypeScript dan ESLint lulus. Seluruh 28 tes Node/SQLite lulus; Expo Doctor lulus 20/20. Ekspor web produksi dan bundel Hermes iOS berhasil. Uji browser analitik dan regresi buku keuangan Fase 2 lulus di 390 × 844 dan 375 × 812. Empat tangkapan layar tersedia di media/fase-3a. Belum ada pengujian fisik iPhone. Skema tetap v2 dan cabang siap menjadi dasar Fase 3B.
+
+## Fase 3B · fondasi anggaran
+
+Cabang `feat/analytics-planning` melanjutkan 94c3583. SQLite v3 dan upgrade IndexedDB mempertahankan buku lama. Aturan bertanggal menyimpan batas tiap periode, sementara pemakaian dibaca dari transaksi. Uji Makanan 65%, Bensin 90% lalu 110%, perubahan transaksi, migrasi gagal dan pembukaan ulang SQLite lulus. Total 31 tes lulus, termasuk regresi Fase 2 dan 3A. TypeScript dan ESLint lulus. Layar pengelolaan, uji browser dan ekspor masih dalam pengerjaan.
