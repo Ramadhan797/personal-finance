@@ -3,6 +3,7 @@ import type { Book, Command } from '../types/finance';
 import type { overview } from '../domain/summary';
 export interface LedgerState {
   book: Book;
+  today: number;
   summary: ReturnType<typeof overview>;
   demo: boolean;
   save(command: Command): Promise<void>;

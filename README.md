@@ -17,6 +17,12 @@ Pada browser, **Mode lokal** menyimpan buku di IndexedDB untuk origin ini. Gunak
 
 Pada iPhone, build pengembangan dan rilis memakai SQLite. Mode demo opsional pada build pengembangan dapat dijalankan dengan `EXPO_PUBLIC_MODE_DEMO=1 npm run web`; data contoh hanya disimpan di memori. Petunjuk kompilasi dan verifikasi perangkat tersedia di [Build iOS](docs/BUILD_IOS.md).
 
+## Mencoba jadwal keuangan
+
+Dari Beranda pilih **Transaksi berulang** untuk membuat jadwal dengan dompet dan kategori sendiri. Mode awal meminta konfirmasi. Mengaktifkan **Catat otomatis** mengizinkan aplikasi mencatat transaksi lokal yang sudah jatuh tempo ketika buku aktif. Untuk melihat tagihan sebelum dicatat, buka **Kalender keuangan** atau **Tagihan mendatang**. Cicilan tertaut memperbarui utang/piutang dan dompet dalam satu operasi. Halaman **Langganan saya** menampilkan tagihan berikutnya dan estimasi biaya bulanan serta tahunan.
+
+[Lihat kalender dengan contoh sintetis](docs/media/fase-3d/kalender-390.png)
+
 ## Pemeriksaan
 
 ```sh
@@ -30,6 +36,8 @@ npm run export:web
 Pada cloud dengan proksi HTTP, jalankan `NODE_USE_ENV_PROXY=1 npx expo-doctor` agar pemeriksaan daring dapat menjangkau server Expo.
 
 Uji UI produksi memakai Chromium dan Playwright Python dari lingkungan pengujian. Sajikan folder dist pada port 3000 dengan fallback rute aplikasi ke index.html, lalu jalankan `python tests/browser/core_finance.py --chromium /usr/bin/chromium`. Opsi `--screenshots docs/media/fase-2` merekam lima layar. Pengujian menggunakan konteks browser baru dan tidak menyentuh buku pengguna.
+
+Untuk menguji jadwal dan dua tab pada ekspor produksi yang sama, jalankan `python tests/browser/recurring.py`. Untuk mengukur buku SQLite sintetis berisi 10.000 transaksi dan 100 jadwal, jalankan `node scripts/measure-recurring.mjs`.
 
 ## Dokumentasi
 

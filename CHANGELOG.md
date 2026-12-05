@@ -1,5 +1,28 @@
 # Catatan perubahan
 
+## Fase 3D — Jadwal, langganan dan kalender
+
+- Jadwal berulang mendukung konfirmasi manual dan pilihan pencatatan otomatis. Setiap tanggal jatuh tempo memiliki identitas tetap. Jeda, arsip, pembatalan atau buka ulang mempertahankan riwayat.
+- Kalender dan pengingat di dalam aplikasi menyatukan pemasukan, tagihan, langganan dan cicilan. Pembayaran terjadwal memakai aturan pokok, bunga dan biaya pada buku kewajiban.
+- SQLite v5 dan IndexedDB v4 menambahkan jadwal, revisi serta kejadian tanpa mengubah data lama. Lihat [hasil regresi dan pengujian produksi](docs/PROGRESS.md).
+
+## Fase 3C — Tabungan, utang dan piutang
+
+- Target tabungan dapat menerima dan melepaskan alokasi dari beberapa dompet. Beranda membedakan saldo, cadangan, dana bebas dan kekurangan alokasi.
+- Utang/piutang mendukung pencatatan saldo lama, pencairan terkonfirmasi, cicilan manual, bunga, biaya, pembayaran sebagian/penuh, pembatalan, arsip dan jatuh tempo.
+- Riwayat dompet menunjukkan mutasi pokok. Analitik dan anggaran mengikuti bunga serta biaya melalui transaksi tertaut. SQLite v4 dan IndexedDB v3 mempertahankan buku dan anggaran lama.
+
+## Fase 3B — Anggaran
+
+- Tambah, ubah, arsipkan dan pulihkan batas keseluruhan, batas kategori bertingkat dan batas per dompet. Pilih periode harian, mingguan, bulanan, tahunan atau khusus dan aktifkan perpanjangan sesuai kebutuhan.
+- Periksa pemakaian, sisa, perkiraan batas harian, ambang peringatan dan pengeluaran yang membentuk setiap angka. Riwayat mempertahankan batas periode lama dan mencerminkan transaksi yang dikoreksi.
+- SQLite v3 dan IndexedDB v2 menambahkan penyimpanan anggaran dengan perlindungan konflik edit dan peringatan unik per periode. Memulihkan anggaran pada hari pengarsipan mempertahankan periode berjalan.
+
+## Fase 3A — Statistik keuangan
+
+- Menambahkan ringkasan arus kas, rasio tabungan, peringkat kategori dan dompet, tren serta perbandingan bulan pada buku lokal.
+- Menambahkan filter periode WIB, kategori dan dompet serta akses ke riwayat sesuai pilihan grafik.
+
 ## Fase 2 — Buku keuangan lokal
 
 - Menambahkan onboarding, pengelolaan beberapa dompet dan kategori bertingkat, pencatatan pemasukan/pengeluaran, transfer atomik, koreksi saldo dan riwayat dengan filter WIB.

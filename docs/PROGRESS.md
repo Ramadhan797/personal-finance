@@ -29,3 +29,119 @@ Regresi yang ditemukan saat pemulihan adalah pengiriman ulang draf lama setelah 
 Browser menyimpan data per origin dan profil. Menghapus data situs menghapus buku browser. Belum tersedia backup atau sinkronisasi. Snapshot seluruh buku dibaca untuk penghitungan; kapasitas riwayat besar belum diukur.
 
 SQLite diuji melalui node:sqlite pada Linux. iOS masih memerlukan build Release bertanda tangan dan pengujian fisik untuk peluncuran pertama dalam mode pesawat, migrasi keuangan.db terisi dari v1, penulisan, tutup paksa, peluncuran ulang, dan verifikasi saldo. Pengujian VoiceOver dan ukuran teks besar juga menunggu perangkat. Fitur lanjutan tercantum di ROADMAP.md.
+
+## Fase 3A — perhitungan analitik
+
+Cabang feat/analytics-planning berangkat dari merge 217eab8, termasuk kebijakan checkpoint 2f3de15. Statistik membaca snapshot transaksi aktif melalui overview dan summarize. Filter kategori menggunakan ID persis, termasuk kategori arsip; anak dan induk dihitung terpisah. Rentang memakai tengah malam WIB dan minggu dimulai Senin. Empat uji analitik dan pemeriksaan tipe lulus. Integrasi layar, riwayat dan uji browser menjadi langkah berikutnya.
+
+Checkpoint domain a215aaa sudah diverifikasi pada GitHub. Layar Statistik menyediakan enam periode, filter dompet/kategori, komposisi, tren dan riwayat terfilter. Pengujian antarmuka analitik pada ekspor produksi lulus di Chromium 390 × 844 dan 375 × 812. TypeScript, ESLint dan ekspor web lulus.
+
+### Verifikasi akhir Fase 3A
+
+Checkpoint layar 5280bb4 sudah tersedia di GitHub pada feat/analytics-planning. Skenario saldo pembukaan Rp1.000.000 dan transfer Rp100.000 menghasilkan saldo gabungan Rp1.250.000, pemasukan Rp350.000, pengeluaran Rp100.000 dan arus kas Rp250.000. Bensin menyumbang 50%, Makanan dan Nongkrong masing-masing 25%.
+
+TypeScript dan ESLint lulus. Seluruh 28 tes Node/SQLite lulus; Expo Doctor lulus 20/20. Ekspor web produksi dan bundel Hermes iOS berhasil. Uji browser analitik dan regresi buku keuangan Fase 2 lulus di 390 × 844 dan 375 × 812. Empat tangkapan layar tersedia di media/fase-3a. Belum ada pengujian fisik iPhone. Skema tetap v2 dan cabang siap menjadi dasar Fase 3B.
+
+## Fase 3B · fondasi anggaran
+
+Cabang `feat/analytics-planning` melanjutkan 94c3583. SQLite v3 dan upgrade IndexedDB mempertahankan buku lama. Aturan bertanggal menyimpan batas tiap periode, sementara pemakaian dibaca dari transaksi. Uji Makanan 65%, Bensin 90% lalu 110%, perubahan transaksi, migrasi gagal dan pembukaan ulang SQLite lulus. Total 31 tes lulus, termasuk regresi Fase 2 dan 3A. TypeScript dan ESLint lulus. Layar pengelolaan, uji browser dan ekspor masih dalam pengerjaan.
+
+Checkpoint domain `ce0e9375bb427de48f9d211a1ff499cd9ee30f6b` terverifikasi di GitHub. Daftar, tambah, detail dan ubah anggaran terhubung ke buku lokal, termasuk filter, ambang, arsip, ringkasan Beranda dan riwayat transaksi turunan. TypeScript, ESLint, 31 tes dan ekspor web lulus. Chromium 390 × 844 berhasil membuat, memuat ulang, mengubah, mengarsipkan dan memulihkan anggaran kategori. Layar riwayat periode dan verifikasi akhir menyusul.
+
+### Fase 3B · riwayat periode
+
+Workspace dan GitHub sama-sama berada pada checkpoint layar `f2085647ece5474c7e251bdf4121a990d877fed1`. Layar riwayat, pengujian browser dan sepuluh tangkapan layar sintetis sesudah checkpoint tersebut ditemukan utuh. Riwayat menampilkan batas yang berlaku saat itu, pemakaian dari buku terbaru dan tautan ke transaksi yang membentuk angka tersebut. Pembaruan ini lulus TypeScript, ESLint, 31 tes Node/SQLite, Expo Doctor 20/20 dan ekspor web. Log pengujian produksi pada kedua ukuran layar menunjukkan migrasi IndexedDB lama, penolakan edit antartab, perpanjangan, arsip dan muat ulang berhasil. Verifikasi koreksi transaksi pada periode lampau dan bundel Hermes dilanjutkan pada cabang yang sama.
+
+Riwayat dan bukti browser tersimpan pada `bed42685c21cd48383294752d6ad50a1f2a42d6f`, terverifikasi di GitHub. Uji regresi menemukan bahwa pulih pada hari pengarsipan dapat memotong pengeluaran bulan berjalan. Perbaikan membuka kembali aturan yang sama hingga periode itu berakhir. Uji SQLite juga mengoreksi dan menghapus transaksi Februari setelah batas Maret diubah, lalu memeriksa ulang nilai Februari setelah membuka basis data. Paginasi selama 14 bulan melewati Februari 28 dan 29 hari tanpa duplikasi. Seluruh 33 tes Node/SQLite lulus.
+
+### Verifikasi akhir Fase 3B
+
+Perbaikan periode `4d22c2d873f51ddf48088678b8869b90ad358fc1` terverifikasi di GitHub. Uji browser akhir juga mencakup batas keseluruhan, induk, kategori khusus dan dompet yang tumpang tindih. Dasbor tetap memakai satu batas Rp1.600.000 dengan pemakaian Rp1.100.000 dan sisa Rp500.000.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Penerimaan anggaran | Makanan memakai Rp650.000 dari Rp1.000.000, sisa Rp350.000 (65%). Bensin memakai Rp450.000 dari Rp500.000, sisa Rp50.000 (90%). Tambahan Rp100.000 menghasilkan pemakaian Rp550.000 (110%), melewati batas sebesar Rp50.000 |
+| Unit, SQLite dan regresi | 33 lulus, 0 gagal. Transfer dikecualikan. Kategori khusus dan arsip, batas historis, rollback migrasi v2 → v3, buka ulang berkas, koreksi/hapus transaksi lampau, tahun kabisat dan duplikasi peringatan tercakup |
+| Browser produksi | Suite buku transaksi, analitik dan anggaran lulus di Chromium 390 × 844 dan 375 × 812. Suite anggaran memigrasikan buku sintetis IndexedDB v1, menolak draf lama dari tab lain, menguji arsip/pulih, pembaruan bulan dan persistensi sesudah reload |
+| Pemeriksaan proyek | TypeScript dan ESLint lulus. Expo Doctor lulus 20/20. Ekspor web produksi dan ekspor bundel bytecode Hermes iOS berhasil |
+| Bukti visual | [Sepuluh tangkapan layar dengan data sintetis](media/fase-3b/), mencakup daftar, tambah, detail, ubah dan riwayat pada kedua ukuran |
+
+Cabang `feat/analytics-planning` siap menjadi dasar 3C. Pemasangan Release di iPhone fisik, migrasi dan persistensi dalam mode pesawat, serta perilaku setelah aplikasi kembali aktif masih memerlukan pengujian perangkat. Peringatan fase ini tampil di dalam aplikasi.
+
+## Fase 3C · checkpoint 1
+
+Cabang `feat/analytics-planning` melanjutkan 7aa3b37. Migrasi aditif SQLite v4 dan upgrade snapshot IndexedDB v3 menyiapkan target, mutasi alokasi, kewajiban serta pembayaran. Target dan alokasi dapat disimpan melalui kedua adapter. Uji SQLite menunjukkan saldo Rp3.000.000 tetap utuh setelah alokasi Rp1.500.000, penarikan dan percobaan alokasi ganda. Migrasi gagal bergulir balik dan uji buka ulang mempertahankan buku. Sebanyak 35 tes, TypeScript dan ESLint lulus. Antarmuka tabungan serta pencatatan utang/piutang menyusul.
+
+### Checkpoint 2 · layar tabungan
+
+Fondasi `b043224bb931fe71ea2d9d5a7a77c49a57751637` tersedia di GitHub. Target, formulir edit, detail, alokasi, penarikan dan riwayat terhubung ke Beranda. Chromium pada ekspor produksi 390 × 844 dan 375 × 812 mencatat Rp1.500.000, memeriksa progres 30%, menarik Rp200.000, lalu memuat ulang riwayat dan memeriksa Rp1.700.000 bebas. Empat gambar sintetis disimpan di docs/media/fase-3c. Pemeriksaan tipe dan ekspor web lulus. Pencatatan pokok dan pembayaran menjadi checkpoint berikutnya.
+
+### Checkpoint 3 · utang dan piutang
+
+Checkpoint layar tabungan `7bf8f6ee6acfb772adf2ba202e2a9fbd00f6016b` terverifikasi di GitHub. Utang dan piutang sekarang memiliki alur catatan lama atau pencairan terkonfirmasi, cicilan, pembayaran, edit, pembatalan, arsip serta rincian jatuh tempo. Perintah pembayaran menyimpan pokok dan transaksi bunga/biaya tertaut secara atomik. Seluruh 36 tes lulus, termasuk D–I, interupsi setelah penulisan bunga, penolakan perubahan generik, dan buka ulang SQLite. TypeScript serta ESLint lulus. Validasi kedua viewport, ekspor akhir, dokumentasi dan verifikasi perangkat memiliki jalur pengujian terpisah.
+
+### Checkpoint 4 · integrasi dan QA
+
+Checkpoint kewajiban `c1cfbb010031cf40ff8bb998e0e8b9804d35c660` terverifikasi di GitHub. Riwayat dompet menampilkan mutasi pokok dari sumber yang sama dengan saldo. Uji transfer menemukan bahwa pemeriksaan dana bebas satu dompet belum cukup setelah dana tersisih dipindahkan. Batas alokasi kini memeriksa dompet sumber serta buku gabungan. Pengujian regresi memastikan jumlah yang sama dapat dialokasikan di tujuan sesudah cadangan asal dilepas.
+
+| Skenario sintetis | Hasil aktual |
+| --- | --- |
+| A–C · target dan alokasi | Saldo Rp3.000.000, alokasi Rp1.500.000, bebas Rp1.500.000, sisa target Rp3.500.000 dan progres 30%. Penarikan Rp200.000 menghasilkan alokasi Rp1.300.000 dan bebas Rp1.700.000. Pengeluaran berikutnya dapat menimbulkan kekurangan tanpa menghapus riwayat |
+| D–F · pokok utang | Catatan lama Rp1.000.000 mempertahankan saldo. Dua pembayaran Rp300.000 dan Rp200.000 menyisakan utang Rp500.000 serta saldo Rp2.500.000. Pencairan terkonfirmasi Rp1.000.000 menaikkan kas dan utang dengan jumlah sama |
+| G · biaya pinjaman | Pembayaran Rp100.000 pokok dan Rp25.000 bunga mengurangi kas Rp125.000. Pengeluaran biasa serta penggunaan anggaran bertambah Rp25.000 |
+| H · piutang | Penyaluran Rp750.000 dan pengembalian Rp250.000 serta Rp100.000 menghasilkan sisa piutang Rp400.000 dan penurunan kas bersih Rp400.000. Uji tambahan mencatat bunga diterima sebagai pemasukan |
+| I–J · integritas dan persistensi | Koreksi tanggal memindahkan bunga antara Februari dan Maret pada analitik dan anggaran. Pembatalan mengembalikan saldo serta pokok. Penulisan terputus, draf usang, duplikat, pokok berlebih dan overflow ditolak. Migrasi SQLite v3 terisi, rollback, buka ulang berkas dan migrasi snapshot IndexedDB v2 terisi teruji |
+| Pemeriksaan | 39 tes Node/SQLite lulus, 0 gagal. TypeScript, ESLint dan Expo Doctor 20/20 lulus. Ekspor web produksi dan bytecode Hermes iOS berhasil |
+| Browser | Chromium pada 390 × 844 dan 375 × 812 menguji tabungan, utang, piutang, pembayaran, penolakan draf pembayaran dari tab lama, riwayat dan reload. Regresi buku transaksi, analitik dan anggaran lulus pada kedua ukuran. [12 tangkapan layar sintetis](media/fase-3c/) |
+
+Cabang siap untuk pengembangan 3D secara terpisah. Cicilan tetap manual. Pengujian rilis pada iPhone fisik, mode pesawat, migrasi SQLite perangkat, penghentian paksa, dan aksesibilitas VoiceOver masih menunggu perangkat.
+
+### Titik pemulihan terverifikasi di GitHub
+
+| Checkpoint implementasi | SHA pada feat/analytics-planning |
+| --- | --- |
+| 1 · Penyimpanan dan alokasi | `b043224bb931fe71ea2d9d5a7a77c49a57751637` |
+| 2 · Layar tabungan | `7bf8f6ee6acfb772adf2ba202e2a9fbd00f6016b` |
+| 3 · Utang, piutang dan pembayaran | `c1cfbb010031cf40ff8bb998e0e8b9804d35c660` |
+| 4 · Integrasi dan QA akhir | `e17135128f3c4e6f7ee1deb4c612d0082a3c65f0` |
+
+## Fase 3D · checkpoint 1
+
+Cabang `feat/analytics-planning` melanjutkan 70f3cf0. SQLite v5 dan IndexedDB v4 menambahkan jadwal, revisi dan kejadian. Domain menghitung tanggal dari acuan WIB, membatasi satu proses pada 16 kejadian dan menyimpan tautan ke buku secara atomik. Seluruh 43 tes Node/SQLite lulus, termasuk tanggal 31, tahun kabisat, batas akhir, penutupan aplikasi, rollback migrasi v4 terisi, interupsi penulisan serta buka ulang. Layar dan pemicu foreground menyusul.
+
+### Checkpoint 2 · jadwal dan langganan
+
+Mesin kejadian `e08a5cbe6709d9f03b2d8c97236c50a661c237e1` (rujuk commit e08a5cb) tersedia di GitHub. Beranda, daftar jadwal/langganan, formulir, riwayat dan konfirmasi memakai buku lokal. Pengujian Chromium pada 390 × 844 dan 375 × 812 mencatat langganan Rp54.000 tepat sekali, memuat ulang buku, serta mengonfirmasi pengingat dengan nominal aktual Rp345.000. TypeScript, ESLint dan ekspor web produksi lulus. Kalender, tinjauan cicilan dan QA integrasi dilanjutkan.
+
+### Checkpoint 3 · kalender dan cicilan
+
+Checkpoint antarmuka `5c4466442a8256333a13b615b329c59589677f49` tersedia di GitHub. Kalender bulanan WIB menyatukan kejadian dan jatuh tempo kewajiban, termasuk detail harian dan akses ke buku. Pembayaran terjadwal memakai perintah pembayaran Fase 3C. Cicilan Rp300.000 ditambah bunga Rp25.000 menyisakan utang Rp700.000 dan saldo Rp2.675.000; anggaran terpakai Rp25.000. Pembayaran berlebih memerlukan tinjauan. Seluruh 45 tes lulus. Chromium produksi pada 390 × 844 dan 375 × 812 memeriksa kalender Februari kabisat, konfirmasi cicilan dari dua tab dan saldo setelah pembukaan ulang. Audit skala buku dan regresi akhir menyusul.
+
+### Checkpoint 4 · audit dan hasil akhir Fase 3
+
+Cabang `feat/analytics-planning` berangkat dari checkpoint 3C `70f3cf0c2626cfd15ecc39dd5ccb4dc28a2163ab`. Checkpoint kalender dan cicilan `fc1a7e1d1b6851825fa42fe72697e79a45c14854` sudah tersedia di GitHub. Audit akhir menambahkan jumlah tunggakan yang belum diproses, urutan deterministik saat tanggal bertepatan, dan pemuatan riwayat per 20 baris.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| TypeScript, ESLint dan Expo Doctor | Lulus. Expo Doctor 20/20 |
+| Node dan SQLite | 46/46 lulus, termasuk 39 regresi sebelumnya serta skenario jadwal A–K. Migrasi v4 terisi, rollback migrasi, rollback pencatatan dan buka ulang berkas SQLite lulus |
+| Kejadian bulanan | Langganan Rp54.000 tercatat sekali di dompet, pengeluaran dan anggaran. Pengingat Rp350.000 menunggu konfirmasi. Gaji Rp5.000.000 tercatat sekali |
+| Cicilan | Utang Rp1.000.000 dengan saldo Rp3.000.000. Sesudah pembayaran pokok Rp300.000 dan bunga Rp25.000, utang Rp700.000, saldo Rp2.675.000 dan pemakaian anggaran Rp25.000. Pembayaran berlebih tertahan untuk ditinjau |
+| Kalender dan tunggakan | Akhir bulan, 29 Februari, perubahan tahun, tanggal akhir, jeda/arsip, perubahan jam, transaksi masa depan, riwayat revisi, pembatalan dan pengulangan proses diperiksa |
+| Chromium produksi | Kelima rangkaian buku keuangan, analitik, anggaran, perencanaan dan jadwal lulus pada 390 × 844 serta 375 × 812. Migrasi IndexedDB v2 dan v3 terisi ke v4 lulus. Dua tab mencoba mengonfirmasi cicilan yang sama dan membuka langganan otomatis pada tanggal jatuh tempo. Setelah dimuat ulang kedua tab menunjukkan saldo yang sama dan satu pencatatan langganan untuk tanggal tersebut |
+| Ekspor | Ekspor web produksi dan bundel Hermes iOS berhasil di Linux. [18 tangkapan layar dari buku sintetis](media/fase-3d) |
+
+Pengukuran Node/SQLite dalam memori memakai 10.000 transaksi dan 100 jadwal sintetis. Median lima putaran di lingkungan Linux ini adalah 50,2 ms untuk membaca buku, 12,5 ms untuk menghitung ringkasan, 0,4 ms untuk kalender bulanan dan 239,4 ms untuk memproses serta menyimpan 16 kejadian otomatis. Perintah reproduksi tersedia di README. Pengukuran belum mencakup latensi penyimpanan fisik iPhone atau biaya menggambar layar.
+
+Fase 3 tersedia untuk peninjauan. Pemeriksaan yang masih terbuka mencakup pemasangan Release, migrasi SQLite melalui expo-sqlite di iPhone, tutup paksa saat penulisan, perubahan waktu, buka ulang dalam mode pesawat dan VoiceOver. Pengingat Fase 3D tampil di dalam aplikasi. Notifikasi sistem iOS memerlukan evaluasi serta pengujian perangkat tersendiri.
+
+### Pemulihan dari GitHub
+
+| Checkpoint Fase 3D | Commit terverifikasi |
+| --- | --- |
+| 1 · Migrasi, aturan tanggal dan penyimpanan atomik | `e08a5cbe6709d9f03b2d8c97236c50a661c237e1` |
+| 2 · Pengelolaan jadwal, langganan dan konfirmasi | `5c4466442a8256333a13b615b329c59589677f49` |
+| 3 · Kalender, pengingat dan cicilan | `fc1a7e1d1b6851825fa42fe72697e79a45c14854` |
+| 4 · Integrasi, regresi, pengukuran dan bukti visual | `b3246ba07c6ae495aae2d0013da19158c4eeb612` |
+
+[PR Fase 3 dari feat/analytics-planning ke main](https://github.com/Ramadhan797/personal-finance/pull/3)

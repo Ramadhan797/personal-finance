@@ -6,7 +6,12 @@ import {
   orderedCategories,
   walletTypes,
 } from './catalog.ts';
+import { changeSavings, funds } from './savings.ts';
+import { changeDebt } from './obligations.ts';
+import { changeSchedule } from './scheduler.ts';
 import { overview } from './summary.ts';
+
+import { changeBudget, newAlerts } from './budgets.ts';
 
 function requireValue(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -58,7 +63,31 @@ export function applyCommand(
     'Data berubah. Buka kembali formulir untuk melanjutkan.',
   );
   const next = { ...book, revision: revision + 1 };
-  if (command.type === 'wallet') {
+  if (
+    command.type === 'schedule' ||
+    command.type === 'schedule-status' ||
+    command.type === 'schedule-run' ||
+    command.type === 'occurrence'
+  ) {
+    changeSchedule(next, command, now, (draft, cmd) =>
+      applyCommand(draft, cmd, draft.revision, now),
+    );
+  } else if (
+    command.type === 'obligation' ||
+    command.type === 'obligation-status' ||
+    command.type === 'payment' ||
+    command.type === 'payment-void'
+  ) {
+    changeDebt(next, command, now);
+  } else if (
+    command.type === 'goal' ||
+    command.type === 'goal-status' ||
+    command.type === 'allocation'
+  ) {
+    changeSavings(next, command, now);
+  } else if (command.type === 'budget' || command.type === 'budget-archive') {
+    changeBudget(next, command, now);
+  } else if (command.type === 'wallet') {
     const v = { ...command.value, name: text(command.value.name, 80) };
     requireValue(
       Object.hasOwn(walletTypes, v.type) && Number.isSafeInteger(v.opening) && v.opening >= 0,
@@ -112,6 +141,10 @@ export function applyCommand(
       'Hubungan kategori membentuk siklus.',
     );
   } else if (command.type === 'transaction') {
+    requireValue(
+      !book.payments.some((p) => p.entry_id === command.value.id),
+      'Ubah melalui riwayat pembayaran.',
+    );
     const v = {
       ...command.value,
       title: text(command.value.title, 120),
@@ -169,8 +202,12 @@ export function applyCommand(
         ? { ...x, position: order.get(x.id)!, updated_at: Math.max(now, x.updated_at + 1) }
         : x,
     );
-  } else {
+  } else if (command.type === 'archive') {
     const { id, table, archived } = command;
+    requireValue(
+      table !== 'entries' || !book.payments.some((p) => p.entry_id === id),
+      'Batalkan melalui riwayat pembayaran.',
+    );
     requireValue(
       book[table].some((r) => r.id === id),
       'Data tidak ditemukan.',
@@ -186,6 +223,23 @@ export function applyCommand(
     if (table === 'wallets') next.wallets = update(book.wallets);
     if (table === 'categories') next.categories = update(book.categories);
   }
-  overview(next); // Batalkan seluruh perintah jika salah satu agregat melampaui batas aman.
+  if (
+    command.type === 'payment-void' ||
+    (command.type === 'archive' && command.table === 'entries' && command.archived)
+  ) {
+    next.occurrences = book.occurrences.map((e) =>
+      e.status === 'recorded' &&
+      (command.type === 'payment-void' ? e.payment_id : e.entry_id) === command.id
+        ? { ...e, status: 'cancelled', updated_at: Math.max(now, e.updated_at + 1) }
+        : e,
+    );
+  }
+  const summary = overview(next);
+  if (next.allocations.length) {
+    funds(next, summary.balance);
+    for (const [id, balance] of summary.balances) funds(next, balance, id);
+  } // Batalkan seluruh perintah jika salah satu agregat melampaui batas aman.
+  const alerts = newAlerts(next, now);
+  if (alerts.length) next.budget_alerts = [...next.budget_alerts, ...alerts];
   return next;
 }

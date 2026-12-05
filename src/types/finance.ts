@@ -1,3 +1,13 @@
+import type { Schedule, ScheduleRule, Occurrence, RecurringCommand } from './recurring.ts';
+import type {
+  Goal,
+  Allocation,
+  Obligation,
+  Payment,
+  DebtCommand,
+  SavingsCommand,
+} from './planning.ts';
+import type { Budget, BudgetAlert, BudgetCommand, BudgetRule } from './budget.ts';
 export type Kind = 'income' | 'expense';
 export type Movement = Kind | 'transfer' | 'increase' | 'decrease';
 export type WalletType = 'cash' | 'bank' | 'digital' | 'savings' | 'other';
@@ -34,6 +44,16 @@ export interface Transaction extends RecordBase {
 }
 export type Draft<T extends RecordBase> = Omit<T, keyof RecordBase> & { id: string };
 export interface Book {
+  schedules: Schedule[];
+  schedule_rules: ScheduleRule[];
+  occurrences: Occurrence[];
+  goals: Goal[];
+  allocations: Allocation[];
+  obligations: Obligation[];
+  payments: Payment[];
+  budgets: Budget[];
+  budget_rules: BudgetRule[];
+  budget_alerts: BudgetAlert[];
   wallets: Wallet[];
   categories: Category[];
   entries: Transaction[];
@@ -41,6 +61,10 @@ export interface Book {
   revision: number;
 }
 export type Command =
+  | RecurringCommand
+  | BudgetCommand
+  | DebtCommand
+  | SavingsCommand
   | {
       type: 'wallet';
       value: Draft<Wallet>;

@@ -22,7 +22,7 @@ test('instalasi kosong, arsip dan migrasi ulang mempertahankan riwayat', async (
     sqlite.exec("UPDATE categories SET archived=1, name='Minum' WHERE id='c'");
     await migrate(adapter);
     assert.equal(sqlite.prepare('SELECT amount FROM entries').get().amount, 25000);
-    assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version, 2);
+    assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version, 5);
   } finally {
     sqlite.close();
   }
@@ -30,10 +30,10 @@ test('instalasi kosong, arsip dan migrasi ulang mempertahankan riwayat', async (
 test('basis data versi baru tetap utuh saat dibuka oleh aplikasi lama', async () => {
   const { sqlite, adapter } = database();
   try {
-    sqlite.exec('PRAGMA user_version=3; CREATE TABLE future(value TEXT)');
+    sqlite.exec('PRAGMA user_version=6; CREATE TABLE future(value TEXT)');
     await assert.rejects(migrate(adapter), /belum didukung/);
     assert.doesNotThrow(() => sqlite.prepare('SELECT * FROM future').all());
-    assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version, 3);
+    assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version, 6);
   } finally {
     sqlite.close();
   }

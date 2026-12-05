@@ -5,6 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Glyph } from '@/components/Glyph';
 
+import { UpcomingSummary } from '../components/UpcomingSummary';
+import { PlanningSummary } from '../components/PlanningSummary';
+import { BudgetSummary } from '@/components/BudgetCard';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SpendingRing } from '@/components/SpendingRing';
 import { accents, colors, fonts } from '@/design/theme';
@@ -56,7 +59,9 @@ export default function Home() {
               </View>
             </View>
             <View style={s.balanceBlock}>
-              <Text style={s.balanceLabel}>{copy.balance}</Text>
+              <Text style={s.balanceLabel}>
+                {book.allocations.length ? 'Saldo dompet' : copy.balance}
+              </Text>
               <Text adjustsFontSizeToFit numberOfLines={1} style={s.balance}>
                 {formatRupiah(summary.balance)}
               </Text>
@@ -135,6 +140,9 @@ export default function Home() {
                 <Text style={ui.text}>{formatRupiah(summary.balances.get(w.id) ?? 0)}</Text>
               </Pressable>
             ))}
+            <BudgetSummary compact />
+            <PlanningSummary />
+            <UpcomingSummary />
           </View>
         </ScrollView>
         <View style={[s.nav, { bottom }]}>

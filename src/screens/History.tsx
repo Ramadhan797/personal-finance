@@ -2,32 +2,48 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
+import { categoryScope } from '../domain/budgets';
 import { movementLabels } from '../domain/catalog';
 import { parseJakarta } from '../utils/jakarta';
 import { Page, Field, Pick, Button, ui } from '../components/controls';
 import { TransactionRow } from '../components/TransactionRow';
+import { formatRupiah } from '../utils/rupiah';
 import { colors } from '../design/theme';
-export function History({ wallet: initial = '' }: { wallet?: string }) {
+export function History({
+  initial,
+}: {
+  initial: {
+    tree?: string;
+    wallet?: string;
+    kind?: string;
+    category?: string;
+    from?: string;
+    to?: string;
+  };
+}) {
   const { book, summary } = useHome();
   const [query, setQuery] = useState(''),
-    [wallet, setWallet] = useState(initial),
-    [kind, setKind] = useState(''),
-    [category, setCategory] = useState(''),
-    [from, setFrom] = useState(''),
-    [to, setTo] = useState(''),
-    [filters, setFilters] = useState(!!initial);
+    [wallet, setWallet] = useState(initial.wallet ?? ''),
+    [kind, setKind] = useState(initial.kind ?? ''),
+    [category, setCategory] = useState(initial.category ?? ''),
+    [from, setFrom] = useState(initial.from ?? ''),
+    [to, setTo] = useState(initial.to ?? ''),
+    [filters, setFilters] = useState(!!initial.wallet && !initial.from);
   const all = { value: '', label: 'Semua' },
     start = from ? parseJakarta(from + ' 00:00') : 0,
     end = to ? parseJakarta(to + ' 00:00') : 0;
   const valid = start !== null && end !== null && (!from || !to || start <= end);
   const records = new Map(book.entries.map((t) => [t.id, t]));
+  const descendants = initial.tree && category ? categoryScope(book, category) : null;
   const entries = summary.entries.filter((e) => {
     const row = records.get(e.id)!;
     return (
       valid &&
       (!kind || row.kind === kind) &&
       (!wallet || [row.wallet_id, row.target_id].includes(wallet)) &&
-      (!category || row.category_id === category) &&
+      (!category ||
+        row.category_id === category ||
+        (row.category_id && descendants?.has(row.category_id))) &&
       (!from || row.occurred_at >= start) &&
       (!to || row.occurred_at < end + 86400000) &&
       [row.title, row.notes, e.category, e.wallet]
@@ -36,6 +52,18 @@ export function History({ wallet: initial = '' }: { wallet?: string }) {
         .includes(query.trim().toLocaleLowerCase('id'))
     );
   });
+  const principal =
+    valid && !kind && !category
+      ? summary.movements
+          .filter(
+            (m) =>
+              (!wallet || m.walletId === wallet) &&
+              (!from || m.day >= from) &&
+              (!to || m.day <= to) &&
+              m.title.toLocaleLowerCase('id').includes(query.trim().toLocaleLowerCase('id')),
+          )
+          .sort((a, b) => b.day.localeCompare(a.day) || a.id.localeCompare(b.id))
+      : [];
   return (
     <Page title="Riwayat transaksi">
       <Field
@@ -111,7 +139,25 @@ export function History({ wallet: initial = '' }: { wallet?: string }) {
           onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
         />
       ))}
-      {!entries.length && <Text style={ui.muted}>Tidak ada transaksi yang sesuai.</Text>}
+      {!!principal.length && <Text style={ui.title}>Mutasi pokok pinjaman</Text>}
+      {principal.map((m) => (
+        <View key={m.id} style={ui.card}>
+          <Text style={ui.label}>
+            {m.day} · {book.wallets.find((w) => w.id === m.walletId)?.name}
+          </Text>
+          <Text style={ui.text}>{m.title}</Text>
+          <Text style={ui.title}>{formatRupiah(m.amount)}</Text>
+          <Button
+            label="Lihat kewajiban"
+            onPress={() =>
+              router.push({ pathname: '/kewajiban-detail', params: { id: m.obligationId } })
+            }
+          />
+        </View>
+      ))}
+      {!entries.length && !principal.length && (
+        <Text style={ui.muted}>Tidak ada transaksi yang sesuai.</Text>
+      )}
     </Page>
   );
 }

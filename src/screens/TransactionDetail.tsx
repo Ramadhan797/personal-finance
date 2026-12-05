@@ -18,6 +18,7 @@ export function TransactionDetail({ id }: { id: string }) {
       </Page>
     );
   const wallet = (id: string) => book.wallets.find((w) => w.id === id)?.name;
+  const linked = book.payments.find((p) => p.entry_id === id);
   const metadata = [
     ['Dompet', wallet(entry.wallet_id)],
     ['Dompet tujuan', entry.target_id && wallet(entry.target_id)],
@@ -40,29 +41,43 @@ export function TransactionDetail({ id }: { id: string }) {
             <Text style={ui.text}>{v}</Text>
           </View>
         ))}
-      <Button
-        label="Edit transaksi"
-        primary
-        onPress={() => router.push({ pathname: '/transaksi', params: { id } })}
-      />
-      {confirm ? (
-        <View style={ui.card}>
-          <Text style={ui.text}>Hapus transaksi ini? Saldo dompet akan dihitung kembali.</Text>
-          <Button
-            label="Ya, hapus transaksi"
-            danger
-            disabled={action.busy}
-            onPress={() =>
-              action.run(async () => {
-                await save({ type: 'archive', table: 'entries', id, archived: true });
-                back();
-              })
-            }
-          />
-          <Button label="Batal" onPress={() => setConfirm(false)} />
-        </View>
+      {linked ? (
+        <Button
+          label="Lihat pembayaran terkait"
+          onPress={() =>
+            router.push({
+              pathname: '/kewajiban-detail',
+              params: { id: linked.obligation_id, history: '1' },
+            })
+          }
+        />
       ) : (
-        <Button danger label="Hapus transaksi" onPress={() => setConfirm(true)} />
+        <>
+          <Button
+            label="Edit transaksi"
+            primary
+            onPress={() => router.push({ pathname: '/transaksi', params: { id } })}
+          />
+          {confirm ? (
+            <View style={ui.card}>
+              <Text style={ui.text}>Hapus transaksi ini? Saldo dompet akan dihitung kembali.</Text>
+              <Button
+                label="Ya, hapus transaksi"
+                danger
+                disabled={action.busy}
+                onPress={() =>
+                  action.run(async () => {
+                    await save({ type: 'archive', table: 'entries', id, archived: true });
+                    back();
+                  })
+                }
+              />
+              <Button label="Batal" onPress={() => setConfirm(false)} />
+            </View>
+          ) : (
+            <Button danger label="Hapus transaksi" onPress={() => setConfirm(true)} />
+          )}
+        </>
       )}
       <Feedback message={action.error} />
     </Page>

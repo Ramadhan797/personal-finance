@@ -7,3 +7,5 @@ export function parseJakarta(value: string) {
   const epoch = Date.parse(value.replace(' ', 'T') + ':00+07:00');
   return Number.isFinite(epoch) && jakartaInput(epoch) === value ? epoch : null;
 }
+
+export const dateKey = (ms: number) => jakartaInput(ms).slice(0, 10);
