@@ -8,6 +8,10 @@ async function read(db: Connection): Promise<Book> {
   );
   if (!settings) throw new Error('Pengaturan buku tidak tersedia.');
   return {
+    goals: await db.getAllAsync('SELECT * FROM goals'),
+    allocations: await db.getAllAsync('SELECT * FROM allocations'),
+    obligations: await db.getAllAsync('SELECT * FROM obligations'),
+    payments: await db.getAllAsync('SELECT * FROM payments'),
     budgets: await db.getAllAsync('SELECT * FROM budgets'),
     budget_rules: await db.getAllAsync('SELECT * FROM budget_rules'),
     budget_alerts: await db.getAllAsync('SELECT * FROM budget_alerts'),
@@ -22,6 +26,50 @@ export function readBook(db: Connection) {
   return atomic(db, () => read(db), false);
 }
 const columns = {
+  goals: [
+    'id',
+    'name',
+    'target',
+    'due',
+    'description',
+    'icon',
+    'color',
+    'priority',
+    'wallet_id',
+    'created_at',
+    'updated_at',
+    'archived',
+  ],
+  allocations: ['id', 'goal_id', 'wallet_id', 'delta', 'created_at'],
+  obligations: [
+    'id',
+    'kind',
+    'title',
+    'party',
+    'principal',
+    'opened',
+    'due',
+    'notes',
+    'installment',
+    'wallet_id',
+    'created_at',
+    'updated_at',
+    'archived',
+  ],
+  payments: [
+    'id',
+    'obligation_id',
+    'wallet_id',
+    'paid',
+    'principal',
+    'interest',
+    'fee',
+    'entry_id',
+    'created_at',
+    'updated_at',
+    'archived',
+  ],
+
   budgets: ['id', 'name', 'archived', 'updated_at'],
   budget_rules: [
     'id',
@@ -86,6 +134,10 @@ export function commitBook(db: Connection, command: Command, revision: number) {
       'budgets',
       'budget_rules',
       'budget_alerts',
+      'goals',
+      'allocations',
+      'obligations',
+      'payments',
     ] as const) {
       if (old[table] === next[table]) continue;
       const unchanged = new Set<Book[typeof table][number]>(old[table]);

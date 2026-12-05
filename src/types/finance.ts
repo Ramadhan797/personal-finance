@@ -1,3 +1,4 @@
+import type { Goal, Allocation, Obligation, Payment, SavingsCommand } from './planning.ts';
 import type { Budget, BudgetAlert, BudgetCommand, BudgetRule } from './budget.ts';
 export type Kind = 'income' | 'expense';
 export type Movement = Kind | 'transfer' | 'increase' | 'decrease';
@@ -35,6 +36,10 @@ export interface Transaction extends RecordBase {
 }
 export type Draft<T extends RecordBase> = Omit<T, keyof RecordBase> & { id: string };
 export interface Book {
+  goals: Goal[];
+  allocations: Allocation[];
+  obligations: Obligation[];
+  payments: Payment[];
   budgets: Budget[];
   budget_rules: BudgetRule[];
   budget_alerts: BudgetAlert[];
@@ -46,6 +51,7 @@ export interface Book {
 }
 export type Command =
   | BudgetCommand
+  | SavingsCommand
   | {
       type: 'wallet';
       value: Draft<Wallet>;

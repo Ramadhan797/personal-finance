@@ -6,6 +6,7 @@ import {
   orderedCategories,
   walletTypes,
 } from './catalog.ts';
+import { changeSavings, funds } from './savings.ts';
 import { overview } from './summary.ts';
 
 import { changeBudget, newAlerts } from './budgets.ts';
@@ -60,7 +61,9 @@ export function applyCommand(
     'Data berubah. Buka kembali formulir untuk melanjutkan.',
   );
   const next = { ...book, revision: revision + 1 };
-  if (command.type === 'budget' || command.type === 'budget-archive') {
+  if (command.type === 'goal' || command.type === 'goal-status' || command.type === 'allocation') {
+    changeSavings(next, command, now);
+  } else if (command.type === 'budget' || command.type === 'budget-archive') {
     changeBudget(next, command, now);
   } else if (command.type === 'wallet') {
     const v = { ...command.value, name: text(command.value.name, 80) };
@@ -190,7 +193,11 @@ export function applyCommand(
     if (table === 'wallets') next.wallets = update(book.wallets);
     if (table === 'categories') next.categories = update(book.categories);
   }
-  overview(next); // Batalkan seluruh perintah jika salah satu agregat melampaui batas aman.
+  const summary = overview(next);
+  if (next.allocations.length) {
+    funds(next, summary.balance);
+    for (const [id, balance] of summary.balances) funds(next, balance, id);
+  } // Batalkan seluruh perintah jika salah satu agregat melampaui batas aman.
   const alerts = newAlerts(next, now);
   if (alerts.length) next.budget_alerts = [...next.budget_alerts, ...alerts];
   return next;

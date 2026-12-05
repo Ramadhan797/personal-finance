@@ -181,7 +181,7 @@ test('J · migrasi v2 terisi dan rollback DDL v3', async () => {
     sqlite.exec('DROP TABLE budget_rules');
     await migrate(adapter);
     await migrate(adapter);
-    assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version, 3);
+    assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version, 4);
     assert.deepEqual(legacy(), before);
   } finally {
     sqlite.close();

@@ -67,3 +67,7 @@ Perbaikan periode `4d22c2d873f51ddf48088678b8869b90ad358fc1` terverifikasi di Gi
 | Bukti visual | [Sepuluh tangkapan layar dengan data sintetis](media/fase-3b/), mencakup daftar, tambah, detail, ubah dan riwayat pada kedua ukuran |
 
 Cabang `feat/analytics-planning` siap menjadi dasar 3C. Pemasangan Release di iPhone fisik, migrasi dan persistensi dalam mode pesawat, serta perilaku setelah aplikasi kembali aktif masih memerlukan pengujian perangkat. Peringatan fase ini tampil di dalam aplikasi.
+
+## Fase 3C · checkpoint 1
+
+Cabang `feat/analytics-planning` melanjutkan 7aa3b37. Migrasi aditif SQLite v4 dan upgrade snapshot IndexedDB v3 menyiapkan target, mutasi alokasi, kewajiban serta pembayaran. Target dan alokasi dapat disimpan melalui kedua adapter. Uji SQLite menunjukkan saldo Rp3.000.000 tetap utuh setelah alokasi Rp1.500.000, penarikan dan percobaan alokasi ganda. Migrasi gagal bergulir balik dan uji buka ulang mempertahankan buku. Sebanyak 35 tes, TypeScript dan ESLint lulus. Antarmuka tabungan serta pencatatan utang/piutang menyusul.
