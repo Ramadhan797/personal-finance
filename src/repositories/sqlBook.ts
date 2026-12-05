@@ -8,6 +8,9 @@ async function read(db: Connection): Promise<Book> {
   );
   if (!settings) throw new Error('Pengaturan buku tidak tersedia.');
   return {
+    schedules: await db.getAllAsync('SELECT * FROM schedules'),
+    schedule_rules: await db.getAllAsync('SELECT * FROM schedule_rules'),
+    occurrences: await db.getAllAsync('SELECT * FROM occurrences'),
     goals: await db.getAllAsync('SELECT * FROM goals'),
     allocations: await db.getAllAsync('SELECT * FROM allocations'),
     obligations: await db.getAllAsync('SELECT * FROM obligations'),
@@ -26,6 +29,44 @@ export function readBook(db: Connection) {
   return atomic(db, () => read(db), false);
 }
 const columns = {
+  schedules: ['id', 'status', 'created_at', 'updated_at'],
+  schedule_rules: [
+    'id',
+    'schedule_id',
+    'issued',
+    'effective',
+    'until',
+    'cursor',
+    'title',
+    'kind',
+    'subscription',
+    'amount',
+    'interest',
+    'fee',
+    'wallet_id',
+    'category_id',
+    'obligation_id',
+    'anchor',
+    'ends',
+    'frequency',
+    'step',
+    'automatic',
+    'lead',
+    'notes',
+  ],
+  occurrences: [
+    'id',
+    'schedule_id',
+    'rule_id',
+    'due',
+    'status',
+    'recording',
+    'entry_id',
+    'payment_id',
+    'reason',
+    'updated_at',
+  ],
+
   goals: [
     'id',
     'name',
@@ -138,6 +179,9 @@ export function commitBook(db: Connection, command: Command, revision: number) {
       'allocations',
       'obligations',
       'payments',
+      'schedules',
+      'schedule_rules',
+      'occurrences',
     ] as const) {
       if (old[table] === next[table]) continue;
       const unchanged = new Set<Book[typeof table][number]>(old[table]);

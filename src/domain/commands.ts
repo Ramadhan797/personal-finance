@@ -8,6 +8,7 @@ import {
 } from './catalog.ts';
 import { changeSavings, funds } from './savings.ts';
 import { changeDebt } from './obligations.ts';
+import { changeSchedule } from './scheduler.ts';
 import { overview } from './summary.ts';
 
 import { changeBudget, newAlerts } from './budgets.ts';
@@ -63,6 +64,15 @@ export function applyCommand(
   );
   const next = { ...book, revision: revision + 1 };
   if (
+    command.type === 'schedule' ||
+    command.type === 'schedule-status' ||
+    command.type === 'schedule-run' ||
+    command.type === 'occurrence'
+  ) {
+    changeSchedule(next, command, now, (draft, cmd) =>
+      applyCommand(draft, cmd, draft.revision, now),
+    );
+  } else if (
     command.type === 'obligation' ||
     command.type === 'obligation-status' ||
     command.type === 'payment' ||
@@ -212,6 +222,17 @@ export function applyCommand(
     if (table === 'entries') next.entries = update(book.entries);
     if (table === 'wallets') next.wallets = update(book.wallets);
     if (table === 'categories') next.categories = update(book.categories);
+  }
+  if (
+    command.type === 'payment-void' ||
+    (command.type === 'archive' && command.table === 'entries' && command.archived)
+  ) {
+    next.occurrences = book.occurrences.map((e) =>
+      e.status === 'recorded' &&
+      (command.type === 'payment-void' ? e.payment_id : e.entry_id) === command.id
+        ? { ...e, status: 'cancelled', updated_at: Math.max(now, e.updated_at + 1) }
+        : e,
+    );
   }
   const summary = overview(next);
   if (next.allocations.length) {

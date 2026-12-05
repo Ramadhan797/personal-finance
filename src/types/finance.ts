@@ -1,3 +1,4 @@
+import type { Schedule, ScheduleRule, Occurrence, RecurringCommand } from './recurring.ts';
 import type {
   Goal,
   Allocation,
@@ -43,6 +44,9 @@ export interface Transaction extends RecordBase {
 }
 export type Draft<T extends RecordBase> = Omit<T, keyof RecordBase> & { id: string };
 export interface Book {
+  schedules: Schedule[];
+  schedule_rules: ScheduleRule[];
+  occurrences: Occurrence[];
   goals: Goal[];
   allocations: Allocation[];
   obligations: Obligation[];
@@ -57,6 +61,7 @@ export interface Book {
   revision: number;
 }
 export type Command =
+  | RecurringCommand
   | BudgetCommand
   | DebtCommand
   | SavingsCommand

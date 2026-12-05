@@ -5,7 +5,7 @@ import { applyCommand } from '../domain/commands';
 // Pada iPhone, Metro memilih ledger.native.ts. IndexedDB hanya berjalan di browser.
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
-    const req = indexedDB.open('keuangan-pribadi', 3);
+    const req = indexedDB.open('keuangan-pribadi', 4);
     req.onupgradeneeded = (event) => {
       if (!event.oldVersion) {
         req.result.createObjectStore('buku');
@@ -17,6 +17,9 @@ function open(): Promise<IDBDatabase> {
         if (read.result)
           store.put(
             {
+              schedules: [],
+              schedule_rules: [],
+              occurrences: [],
               goals: [],
               allocations: [],
               obligations: [],

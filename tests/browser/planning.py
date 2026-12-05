@@ -140,8 +140,8 @@ def upgrade(context,url):
       const db=await new Promise(ok=>req.onsuccess=()=>ok(req.result));
       const r=db.transaction('buku').objectStore('buku').get('lokal');
       const data=await new Promise(ok=>r.onsuccess=()=>ok(r.result));db.close();return [db.version,data];}""")
-    assert version==3
-    assert upgraded=={**original,"goals":[],"allocations":[],"obligations":[],"payments":[]}
+    assert version==4
+    assert upgraded=={**original,"schedules":[],"schedule_rules":[],"occurrences":[],"goals":[],"allocations":[],"obligations":[],"payments":[]}
     print("Migrasi IndexedDB v2 terisi ke v3 lulus.",flush=True)
 
 if __name__ == "__main__":

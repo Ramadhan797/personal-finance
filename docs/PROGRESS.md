@@ -104,3 +104,7 @@ Cabang siap untuk pengembangan 3D secara terpisah. Cicilan tetap manual. Penguji
 | 2 · Layar tabungan | `7bf8f6ee6acfb772adf2ba202e2a9fbd00f6016b` |
 | 3 · Utang, piutang dan pembayaran | `c1cfbb010031cf40ff8bb998e0e8b9804d35c660` |
 | 4 · Integrasi dan QA akhir | `e17135128f3c4e6f7ee1deb4c612d0082a3c65f0` |
+
+## Fase 3D · checkpoint 1
+
+Cabang `feat/analytics-planning` melanjutkan 70f3cf0. SQLite v5 dan IndexedDB v4 menambahkan jadwal, revisi dan kejadian. Domain menghitung tanggal dari acuan WIB, membatasi satu proses pada 16 kejadian dan menyimpan tautan ke buku secara atomik. Seluruh 43 tes Node/SQLite lulus, termasuk tanggal 31, tahun kabisat, batas akhir, penutupan aplikasi, rollback migrasi v4 terisi, interupsi penulisan serta buka ulang. Layar dan pemicu foreground menyusul.

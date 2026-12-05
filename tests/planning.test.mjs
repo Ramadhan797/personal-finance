@@ -136,7 +136,7 @@ test('J · rollback v3 terisi dan upgrade v4 menjaga tabel lama', async () => {
     await migrate(adapter);
     await migrate(adapter);
     assert.deepEqual(legacy(), before);
-    assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version, 4);
+    assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version, 5);
   } finally {
     sqlite.close();
   }

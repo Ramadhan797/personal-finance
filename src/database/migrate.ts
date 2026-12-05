@@ -1,4 +1,5 @@
 import { v1 } from './migrations/v1.ts';
+import { v5 } from './migrations/v5.ts';
 import { v4 } from './migrations/v4.ts';
 import { v3 } from './migrations/v3.ts';
 import { v2 } from './migrations/v2.ts';
@@ -11,8 +12,8 @@ export async function migrate(db: Connection) {
   await atomic(db, async () => {
     const version = (await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version'))
       ?.user_version;
-    if (version === 4) return;
-    if (version !== 0 && version !== 1 && version !== 2 && version !== 3)
+    if (version === 5) return;
+    if (version !== 0 && version !== 1 && version !== 2 && version !== 3 && version !== 4)
       throw new Error('Versi basis data belum didukung.');
     if (version < 2) {
       if (version === 0) await db.execAsync(v1);
@@ -36,9 +37,10 @@ export async function migrate(db: Connection) {
       }
     }
     if (version < 3) await db.execAsync(v3);
-    await db.execAsync(v4);
+    if (version < 4) await db.execAsync(v4);
+    await db.execAsync(v5);
     if ((await db.getAllAsync('PRAGMA foreign_key_check')).length)
       throw new Error('Relasi data tidak valid.');
-    await db.execAsync('PRAGMA user_version=4');
+    await db.execAsync('PRAGMA user_version=5');
   });
 }

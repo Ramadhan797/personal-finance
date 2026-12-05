@@ -72,6 +72,9 @@ export function seedCategories(existing: Category[], now: number): Category[] {
 }
 export function freshBook(): Book {
   return {
+    schedules: [],
+    schedule_rules: [],
+    occurrences: [],
     goals: [],
     allocations: [],
     obligations: [],
