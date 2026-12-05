@@ -95,3 +95,12 @@ Checkpoint kewajiban `c1cfbb010031cf40ff8bb998e0e8b9804d35c660` terverifikasi di
 | Browser | Chromium pada 390 × 844 dan 375 × 812 menguji tabungan, utang, piutang, pembayaran, penolakan draf pembayaran dari tab lama, riwayat dan reload. Regresi buku transaksi, analitik dan anggaran lulus pada kedua ukuran. [12 tangkapan layar sintetis](media/fase-3c/) |
 
 Cabang siap untuk pengembangan 3D secara terpisah. Cicilan tetap manual. Pengujian rilis pada iPhone fisik, mode pesawat, migrasi SQLite perangkat, penghentian paksa, dan aksesibilitas VoiceOver masih menunggu perangkat.
+
+### Titik pemulihan terverifikasi di GitHub
+
+| Checkpoint implementasi | SHA pada feat/analytics-planning |
+| --- | --- |
+| 1 · Penyimpanan dan alokasi | `b043224bb931fe71ea2d9d5a7a77c49a57751637` |
+| 2 · Layar tabungan | `7bf8f6ee6acfb772adf2ba202e2a9fbd00f6016b` |
+| 3 · Utang, piutang dan pembayaran | `c1cfbb010031cf40ff8bb998e0e8b9804d35c660` |
+| 4 · Integrasi dan QA akhir | `e17135128f3c4e6f7ee1deb4c612d0082a3c65f0` |
