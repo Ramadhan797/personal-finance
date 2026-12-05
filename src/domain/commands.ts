@@ -7,6 +7,7 @@ import {
   walletTypes,
 } from './catalog.ts';
 import { changeSavings, funds } from './savings.ts';
+import { changeDebt } from './obligations.ts';
 import { overview } from './summary.ts';
 
 import { changeBudget, newAlerts } from './budgets.ts';
@@ -61,7 +62,18 @@ export function applyCommand(
     'Data berubah. Buka kembali formulir untuk melanjutkan.',
   );
   const next = { ...book, revision: revision + 1 };
-  if (command.type === 'goal' || command.type === 'goal-status' || command.type === 'allocation') {
+  if (
+    command.type === 'obligation' ||
+    command.type === 'obligation-status' ||
+    command.type === 'payment' ||
+    command.type === 'payment-void'
+  ) {
+    changeDebt(next, command, now);
+  } else if (
+    command.type === 'goal' ||
+    command.type === 'goal-status' ||
+    command.type === 'allocation'
+  ) {
     changeSavings(next, command, now);
   } else if (command.type === 'budget' || command.type === 'budget-archive') {
     changeBudget(next, command, now);
@@ -119,6 +131,10 @@ export function applyCommand(
       'Hubungan kategori membentuk siklus.',
     );
   } else if (command.type === 'transaction') {
+    requireValue(
+      !book.payments.some((p) => p.entry_id === command.value.id),
+      'Ubah melalui riwayat pembayaran.',
+    );
     const v = {
       ...command.value,
       title: text(command.value.title, 120),
@@ -178,6 +194,10 @@ export function applyCommand(
     );
   } else if (command.type === 'archive') {
     const { id, table, archived } = command;
+    requireValue(
+      table !== 'entries' || !book.payments.some((p) => p.entry_id === id),
+      'Batalkan melalui riwayat pembayaran.',
+    );
     requireValue(
       book[table].some((r) => r.id === id),
       'Data tidak ditemukan.',

@@ -1,4 +1,5 @@
 import type { Book, Entry, Wallet } from '../types/finance.ts';
+import { obligationBalances } from './obligations.ts';
 import { movementLabels } from './catalog.ts';
 
 function safe(value: bigint): number {
@@ -6,10 +7,16 @@ function safe(value: bigint): number {
   if (!Number.isSafeInteger(n)) throw new RangeError('Total rupiah melampaui batas aman.');
   return n;
 }
-export function summarize(entries: readonly Entry[], wallets: readonly Wallet[] = []) {
+export function summarize(
+  entries: readonly Entry[],
+  wallets: readonly Wallet[] = [],
+  principalDeltas?: Map<string, bigint>,
+) {
   let income = 0n,
     expense = 0n;
-  const amounts = new Map(wallets.map((w) => [w.id, BigInt(w.opening)]));
+  const amounts = new Map(
+    wallets.map((w) => [w.id, BigInt(w.opening) + (principalDeltas?.get(w.id) ?? 0n)]),
+  );
   const groups = new Map<string, { id: string; name: string; amount: number }>();
   function post(id: string, delta: bigint) {
     amounts.set(id, (amounts.get(id) ?? 0n) + delta);
@@ -58,5 +65,6 @@ export function overview(book: Book) {
       targetId: t.target_id,
     }))
     .sort((a, b) => b.occurredAt - a.occurredAt || a.id.localeCompare(b.id));
-  return { ...summarize(entries, book.wallets), entries };
+  const { walletDeltas, debts, receivables } = obligationBalances(book);
+  return { ...summarize(entries, book.wallets, walletDeltas), entries, debts, receivables };
 }

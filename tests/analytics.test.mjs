@@ -5,6 +5,8 @@ import { overview } from '../src/domain/summary.ts';
 const now = Date.parse('2024-03-03T12:00:00+07:00');
 const month = periodRange('month', now);
 const book = {
+  obligations: [],
+  payments: [],
   wallets: [
     { id: 'a', name: 'Bank', opening: 1000000 },
     { id: 'b', name: 'Tunai', opening: 0 },

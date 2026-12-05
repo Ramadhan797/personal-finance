@@ -11,6 +11,8 @@ import { v3 } from '../src/database/migrations/v3.ts';
 import { readBook, commitBook } from '../src/repositories/sqlBook.ts';
 import { funds, goalStats } from '../src/domain/savings.ts';
 import { overview } from '../src/domain/summary.ts';
+import { currentPeriod, performance } from '../src/domain/budgets.ts';
+import { debtStatus } from '../src/domain/obligations.ts';
 const wallet = {
   id: 'bca',
   name: 'BCA',
@@ -136,5 +138,155 @@ test('J · rollback v3 terisi dan upgrade v4 menjaga tabel lama', async () => {
     assert.equal(sqlite.prepare('PRAGMA user_version').get().user_version, 4);
   } finally {
     sqlite.close();
+  }
+});
+
+test('D–I · pokok, bunga, biaya, piutang, perubahan dan pembatalan atomik', async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'pinjaman-')),
+    file = join(dir, 'uji.db');
+  let db = database(file);
+  const today = '2024-03-15',
+    now = Date.parse(today + 'T12:00:00+07:00');
+  t.mock.method(Date, 'now', () => now);
+  try {
+    await migrate(db.adapter);
+    let b = await readBook(db.adapter);
+    const save = async (c) => (b = await commitBook(db.adapter, c, b.revision));
+    const obligation = (id, kind, principal, w = null, confirmWallet = false) => ({
+      type: 'obligation',
+      confirmWallet,
+      value: {
+        id,
+        kind,
+        principal,
+        wallet_id: w,
+        opened: '2024-03-01',
+        due: '2024-03-10',
+        title: id,
+        party: 'Pihak contoh',
+        notes: '',
+        installment: 200000,
+      },
+    });
+    const pay = (id, o, principal, interest = 0, fee = 0, category_id = null) => ({
+      type: 'payment',
+      expectedUpdatedAt: b.payments.find((p) => p.id === id)?.updated_at,
+      value: {
+        id,
+        obligation_id: o,
+        principal,
+        interest,
+        fee,
+        category_id,
+        paid: today,
+        wallet_id: 'bca',
+      },
+    });
+    const observed = () => {
+      const s = overview(b);
+      return [s.balance, s.debts, s.receivables, s.income, s.expense];
+    };
+    await save({ type: 'wallet', value: wallet, edit: false });
+    const cat = b.categories.find((c) => c.kind === 'expense').id,
+      inc = b.categories.find((c) => c.kind === 'income').id;
+    await save({
+      type: 'budget',
+      value: {
+        id: 'limit',
+        name: 'Beban uji',
+        amount: 100000,
+        category_id: cat,
+        wallet_id: 'bca',
+        cadence: 'month',
+        from: '',
+        to: '',
+        renew: true,
+        warnings: 15,
+      },
+    });
+    const budgetUsed = () => performance(b, currentPeriod(b, 'limit', now), now).used;
+    await save(obligation('lama', 'debt', 1000000));
+    assert.deepEqual(observed(), [3000000, 1000000, 0, 0, 0]);
+    assert.equal(debtStatus(b, b.obligations[0], now), 'Lewat jatuh tempo');
+    await save(pay('p1', 'lama', 300000));
+    await save(pay('p2', 'lama', 200000));
+    assert.deepEqual(observed(), [2500000, 500000, 0, 0, 0]);
+    const net = () => {
+        const s = overview(b);
+        return s.balance + s.receivables - s.debts;
+      },
+      base = net();
+    await assert.rejects(save(obligation('baru', 'debt', 1000000, 'bca')));
+    await save(obligation('baru', 'debt', 1000000, 'bca', true));
+    assert.equal(net(), base);
+    assert.deepEqual(observed(), [3500000, 1500000, 0, 0, 0]);
+    const first = pay('bunga', 'lama', 100000, 25000, 0, cat);
+    await save(first);
+    await assert.rejects(save(first));
+    assert.deepEqual(observed(), [3375000, 1400000, 0, 0, 25000]);
+    assert.equal(budgetUsed(), 25000);
+    const linked = b.entries.find(
+      (e) => e.id === b.payments.find((p) => p.id === 'bunga').entry_id,
+    );
+    await assert.rejects(
+      save({ type: 'archive', table: 'entries', id: linked.id, archived: true }),
+    );
+    await assert.rejects(
+      save({
+        type: 'transaction',
+        edit: true,
+        value: { ...linked, amount: 1 },
+        expectedUpdatedAt: linked.updated_at,
+      }),
+    );
+    const stale = pay('bunga', 'lama', 100000, 5000, 2000, cat);
+    await save(stale);
+    await assert.rejects(save(stale));
+    assert.equal(budgetUsed(), 7000);
+    let payment = b.payments.find((p) => p.id === 'bunga');
+    await save({ type: 'payment-void', id: payment.id, expectedUpdatedAt: payment.updated_at });
+    assert.deepEqual(observed(), [3500000, 1500000, 0, 0, 0]);
+    assert.equal(budgetUsed(), 0);
+    await save(obligation('pinjam', 'receivable', 750000, 'bca', true));
+    await save(pay('k1', 'pinjam', 250000));
+    await save(pay('k2', 'pinjam', 100000));
+    assert.deepEqual(observed(), [3100000, 1500000, 400000, 0, 0]);
+    await save(pay('k3', 'pinjam', 400000, 15000, 0, inc));
+    assert.deepEqual(observed(), [3515000, 1500000, 0, 15000, 0]);
+    assert.equal(
+      debtStatus(
+        b,
+        b.obligations.find((o) => o.id === 'pinjam'),
+        now,
+      ),
+      'Lunas',
+    );
+    const before = await readBook(db.adapter);
+    for (const n of [0, -1, 0.1, 500001, 2 ** 53])
+      await assert.rejects(save(pay('buruk', 'lama', n)));
+    db.sqlite.exec(
+      "CREATE TRIGGER gagalkan BEFORE INSERT ON payments BEGIN SELECT RAISE(ABORT,'uji interupsi'); END",
+    );
+    await assert.rejects(save(pay('gagal', 'lama', 10000, 2500, 0, cat)));
+    db.sqlite.exec('DROP TRIGGER gagalkan');
+    assert.deepEqual(await readBook(db.adapter), before);
+    db.sqlite.close();
+    db = database(file);
+    await migrate(db.adapter);
+    b = await readBook(db.adapter);
+    assert.deepEqual(b, before);
+    assert.equal(budgetUsed(), 0);
+    const o = b.obligations.find((o) => o.id === 'lama');
+    await save({
+      type: 'obligation-status',
+      id: o.id,
+      expectedUpdatedAt: o.updated_at,
+      archived: true,
+    });
+    assert.deepEqual(observed(), [3515000, 1500000, 0, 15000, 0]);
+    await assert.rejects(save(pay('arsip', 'lama', 1000)));
+  } finally {
+    db.sqlite.close();
+    rmSync(dir, { recursive: true, force: true });
   }
 });

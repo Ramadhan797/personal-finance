@@ -1,4 +1,11 @@
-import type { Goal, Allocation, Obligation, Payment, SavingsCommand } from './planning.ts';
+import type {
+  Goal,
+  Allocation,
+  Obligation,
+  Payment,
+  DebtCommand,
+  SavingsCommand,
+} from './planning.ts';
 import type { Budget, BudgetAlert, BudgetCommand, BudgetRule } from './budget.ts';
 export type Kind = 'income' | 'expense';
 export type Movement = Kind | 'transfer' | 'increase' | 'decrease';
@@ -51,6 +58,7 @@ export interface Book {
 }
 export type Command =
   | BudgetCommand
+  | DebtCommand
   | SavingsCommand
   | {
       type: 'wallet';

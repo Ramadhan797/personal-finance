@@ -22,6 +22,10 @@ export function PlanningSummary() {
           </Text>
         ) : null;
       })}
+      <Text style={ui.text}>
+        Utang {rp(summary.debts)} · Piutang {rp(summary.receivables)}
+      </Text>
+      <Button label="Utang & piutang" onPress={() => router.push('/kewajiban')} />
       <Button label="Target tabungan" onPress={() => router.push('/target')} />
     </View>
   );

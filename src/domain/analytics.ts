@@ -1,6 +1,6 @@
 import type { Entry } from '../types/finance.ts';
 import { summarize } from './summary.ts';
-import { jakartaInput, parseJakarta } from '../utils/jakarta.ts';
+import { dateKey, parseJakarta } from '../utils/jakarta.ts';
 
 export const periods = {
   today: 'Hari ini',
@@ -14,7 +14,7 @@ export type Period = keyof typeof periods;
 export type Interval = 'day' | 'week' | 'month';
 export type Range = { start: number; end: number }; // Akhir eksklusif.
 export const DAY = 86400000;
-export const dateKey = (t: number) => jakartaInput(t).slice(0, 10);
+export { dateKey };
 const midnight = (d: string) => parseJakarta(d + ' 00:00');
 function monthStart(t: number, offset = 0) {
   const d = new Date(t + 7 * 3600000);
