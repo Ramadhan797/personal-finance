@@ -50,14 +50,21 @@ export function latest(book: Book, id: string) {
     .filter((r) => r.schedule_id === id)
     .reduce<ScheduleRule | undefined>((a, r) => (!a || r.issued > a.issued ? r : a), undefined);
 }
-export function nextDate(book: Book, id: string) {
-  const r = latest(book, id);
-  return r ? dueAt(r, r.cursor) : null;
-}
 export const occurrenceId = (id: string, due: string) => JSON.stringify([id, due]);
 export function hasDue(book: Book, today: string) {
   return book.schedule_rules.some((r) => {
     const day = dueAt(r, r.cursor);
     return day !== null && day <= today;
   });
+}
+
+export function backlogSize(book: Book, today: string) {
+  return book.schedule_rules.reduce((count, r) => {
+    const next = dueAt(r, r.cursor);
+    if (!next || next > today) return count;
+    let end = addDays(today, 1);
+    if (r.until && r.until < end) end = r.until;
+    if (r.ends && r.ends < today && addDays(r.ends, 1) < end) end = addDays(r.ends, 1);
+    return count + Math.max(0, indexFrom(r, end) - r.cursor);
+  }, 0);
 }

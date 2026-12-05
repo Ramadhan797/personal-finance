@@ -199,7 +199,7 @@ function run(book: Book, now: number, post: Post) {
       due = '';
     for (let i = 0; i < rules.length; i++) {
       const d = dueAt(rules[i], rules[i].cursor);
-      if (d && d <= today && (!due || d < due)) {
+      if (d && d <= today && (!due || d < due || (d === due && rules[i].id < rules[pos].id))) {
         pos = i;
         due = d;
       }

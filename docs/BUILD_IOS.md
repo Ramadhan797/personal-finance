@@ -11,3 +11,9 @@ Proyek memakai Expo SDK 58, React Native 0.88 dan Node 24 LTS. JavaScript, ekspo
 5. Putuskan jaringan dan matikan Metro. Pada instalasi baru, buka aplikasi dari ikon, buat dompet awal dan catat pengeluaran Rp25.000. Tutup paksa, buka kembali dan cocokkan saldo serta riwayat. Uji migrasi dengan aplikasi versi sebelumnya dan salinan data pengujian.
 
 Repositori tidak memuat sertifikat, provisioning profile, akun Apple atau kunci distribusi. Verifikasi Face ID memerlukan iPhone yang mendukung dan integrasi alur penguncian pada fase berikutnya. Ekspor iOS dari Linux menghasilkan bundel JS/Hermes dan aset; instalasi, signing dan perilaku native perlu dicatat setelah pengujian terpisah.
+
+## Verifikasi perangkat untuk Fase 3
+
+Ekspor Hermes Fase 3D berhasil di Linux. Pada build Release di iPhone, migrasikan buku sintetis v4 yang sudah berisi anggaran, alokasi dan pembayaran. Uji jadwal manual dan otomatis dalam mode pesawat. Tutup paksa saat memproses cicilan, buka lagi dan cocokkan jumlah kejadian, saldo, sisa pokok serta transaksi bunga. Ulangi setelah perangkat terkunci, kembali aktif, melintasi tengah malam WIB dan melampaui tujuh hari tunggakan. Periksa keterbacaan kalender dengan VoiceOver. Catat model, versi iOS dan hasil sebelum menyatakan kesiapan rilis.
+
+Fase ini memakai pengingat di dalam aplikasi dan tidak menjadwalkan pembayaran di latar belakang. Jika notifikasi sistem ditambahkan, uji izin ditolak/diterima, batas jumlah jadwal, perubahan zona waktu dan pembatalan sesudah jeda atau arsip pada perangkat fisik.

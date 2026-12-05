@@ -409,3 +409,35 @@ test('J K · kalender, estimasi, piutang, arsip, validasi dan batas aman', () =>
     assert.equal(m.b.entries.length, 0);
   }
 });
+
+test('kejadian dilewati hanya dicatat setelah pemulihan manual; revisi lama tetap terbaca', () => {
+  const l = ledger();
+  l.add('s', { automatic: 0 });
+  l.run();
+  const e = l.b.occurrences[0],
+    args = {
+      type: 'occurrence',
+      id: e.id,
+      expected: e.updated_at,
+      actual: '2024-01-31',
+      amount: 55000,
+      interest: 0,
+      fee: 0,
+    };
+  l.save({ ...args, action: 'skip' });
+  l.run();
+  assert.equal(overview(l.b).expense, 0);
+  assert.throws(() => l.save({ ...args, action: 'confirm' }));
+  l.save({ ...args, action: 'confirm', expected: l.b.occurrences[0].updated_at });
+  l.save({
+    type: 'schedule',
+    id: 's',
+    terms: terms(l.b, { amount: 99000 }),
+    expected: l.b.schedules[0].updated_at,
+  });
+  assert.equal(calendar(l.b, '2024-01-01').items[0].rule.amount, 54000);
+  assert.equal(overview(l.b).expense, 55000);
+  l.day('2024-02-29');
+  l.run();
+  assert.equal(overview(l.b).expense, 154000);
+});

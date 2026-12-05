@@ -117,11 +117,11 @@ def exercise(context, url, shots, width):
     assert not errors, errors
     print(f"Perencanaan {width} px lulus.",flush=True)
 
-def upgrade(context,url):
+def upgrade(context,url,previous=2):
     page=context.new_page()
     page.goto(url+"/metadata.json")
-    original=page.evaluate("""async () => {
-      const r=indexedDB.open('keuangan-pribadi',2);
+    original=page.evaluate("""async version => {
+      const r=indexedDB.open('keuangan-pribadi',version);
       r.onupgradeneeded=()=>r.result.createObjectStore('buku');
       const db=await new Promise((ok,bad)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)});
       const base={archived:0,created_at:1,updated_at:1};
@@ -131,18 +131,23 @@ def upgrade(context,url):
         budgets:[{id:'b',name:'Anggaran lama',updated_at:1,archived:1}],
         budget_rules:[{id:'r',budget_id:'b',start:0,until:86400000,cadence:'day',days:1,amount:100,category_id:'c',wallet_id:'w',renew:0,warnings:15}],
         budget_alerts:[{id:'a',budget_id:'b',start:0,threshold:100}]};
+      if(version===3)Object.assign(book,{
+        goals:[{...base,id:'g',name:'Target lama',target:5000,due:null,description:'',icon:'◆',color:'#E3B53C',priority:'normal',wallet_id:'w'}],
+        allocations:[{id:'a',goal_id:'g',wallet_id:'w',delta:100,created_at:1}],
+        obligations:[{...base,id:'d',kind:'debt',title:'Utang lama',party:'Contoh',principal:1000,opened:'2024-01-01',due:null,notes:'',installment:0,wallet_id:null}],
+        payments:[{...base,id:'p',obligation_id:'d',wallet_id:'w',paid:'2024-01-31',principal:100,interest:0,fee:0,entry_id:null}]});
       const tx=db.transaction('buku','readwrite');tx.objectStore('buku').put(book,'lokal');
       await new Promise((ok,bad)=>{tx.oncomplete=ok;tx.onabort=()=>bad(tx.error)});db.close();return book;
-    }""")
+    }""",previous)
     page.goto(url)
-    expect(page.get_by_text("Saldo dompet Rp900",exact=True)).to_be_visible()
+    expect(page.get_by_text("Saldo dompet Rp800" if previous==3 else "Saldo dompet Rp900",exact=True)).to_be_visible()
     version,upgraded=page.evaluate("""async()=>{const req=indexedDB.open('keuangan-pribadi');
       const db=await new Promise(ok=>req.onsuccess=()=>ok(req.result));
       const r=db.transaction('buku').objectStore('buku').get('lokal');
       const data=await new Promise(ok=>r.onsuccess=()=>ok(r.result));db.close();return [db.version,data];}""")
     assert version==4
-    assert upgraded=={**original,"schedules":[],"schedule_rules":[],"occurrences":[],"goals":[],"allocations":[],"obligations":[],"payments":[]}
-    print("Migrasi IndexedDB v2 terisi ke v3 lulus.",flush=True)
+    assert upgraded=={"schedules":[],"schedule_rules":[],"occurrences":[],"goals":[],"allocations":[],"obligations":[],"payments":[],**original}
+    print(f"Migrasi IndexedDB v{previous} terisi ke v4 lulus.",flush=True)
 
 if __name__ == "__main__":
     ap=argparse.ArgumentParser()
@@ -157,7 +162,8 @@ if __name__ == "__main__":
             ctx=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=2)
             try: exercise(ctx,args.url.rstrip("/"),args.screenshots,width)
             finally: ctx.close()
-        ctx=browser.new_context()
-        try: upgrade(ctx,args.url.rstrip("/"))
-        finally: ctx.close()
+        for version in [2,3]:
+            ctx=browser.new_context()
+            try: upgrade(ctx,args.url.rstrip("/"),version)
+            finally: ctx.close()
         browser.close()

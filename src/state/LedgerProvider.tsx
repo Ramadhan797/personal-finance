@@ -60,7 +60,8 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   );
   // Periksa transaksi bertanggal mendatang saat buku dibuka atau hari WIB berganti.
   useEffect(() => {
-    if (!book) return;
+    if (!book || AppState.currentState === 'background' || AppState.currentState === 'inactive')
+      return;
     const tick = JSON.stringify([
       activation,
       today,

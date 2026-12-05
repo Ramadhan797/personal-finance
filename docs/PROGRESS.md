@@ -116,3 +116,21 @@ Mesin kejadian `e08a5cbe6709d9f03b2d8c97236c50a661c237e1` (rujuk commit e08a5cb)
 ### Checkpoint 3 · kalender dan cicilan
 
 Checkpoint antarmuka `5c4466442a8256333a13b615b329c59589677f49` tersedia di GitHub. Kalender bulanan WIB menyatukan kejadian dan jatuh tempo kewajiban, termasuk detail harian dan akses ke buku. Pembayaran terjadwal memakai perintah pembayaran Fase 3C. Cicilan Rp300.000 ditambah bunga Rp25.000 menyisakan utang Rp700.000 dan saldo Rp2.675.000; anggaran terpakai Rp25.000. Pembayaran berlebih memerlukan tinjauan. Seluruh 45 tes lulus. Chromium produksi pada 390 × 844 dan 375 × 812 memeriksa kalender Februari kabisat, konfirmasi cicilan dari dua tab dan saldo setelah pembukaan ulang. Audit skala buku dan regresi akhir menyusul.
+
+### Checkpoint 4 · audit dan hasil akhir Fase 3
+
+Cabang `feat/analytics-planning` berangkat dari checkpoint 3C `70f3cf0c2626cfd15ecc39dd5ccb4dc28a2163ab`. Checkpoint kalender dan cicilan `fc1a7e1d1b6851825fa42fe72697e79a45c14854` sudah tersedia di GitHub. Audit akhir menambahkan jumlah tunggakan yang belum diproses, urutan deterministik saat tanggal bertepatan, dan pemuatan riwayat per 20 baris.
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| TypeScript, ESLint dan Expo Doctor | Lulus. Expo Doctor 20/20 |
+| Node dan SQLite | 46/46 lulus, termasuk 39 regresi sebelumnya serta skenario jadwal A–K. Migrasi v4 terisi, rollback migrasi, rollback pencatatan dan buka ulang berkas SQLite lulus |
+| Kejadian bulanan | Langganan Rp54.000 tercatat sekali di dompet, pengeluaran dan anggaran. Pengingat Rp350.000 menunggu konfirmasi. Gaji Rp5.000.000 tercatat sekali |
+| Cicilan | Utang Rp1.000.000 dengan saldo Rp3.000.000. Sesudah pembayaran pokok Rp300.000 dan bunga Rp25.000, utang Rp700.000, saldo Rp2.675.000 dan pemakaian anggaran Rp25.000. Pembayaran berlebih tertahan untuk ditinjau |
+| Kalender dan tunggakan | Akhir bulan, 29 Februari, perubahan tahun, tanggal akhir, jeda/arsip, perubahan jam, transaksi masa depan, riwayat revisi, pembatalan dan pengulangan proses diperiksa |
+| Chromium produksi | Kelima rangkaian buku keuangan, analitik, anggaran, perencanaan dan jadwal lulus pada 390 × 844 serta 375 × 812. Migrasi IndexedDB v2 dan v3 terisi ke v4 lulus. Dua tab mencoba mengonfirmasi cicilan yang sama dan membuka langganan otomatis pada tanggal jatuh tempo. Setelah dimuat ulang kedua tab menunjukkan saldo yang sama dan satu pencatatan langganan untuk tanggal tersebut |
+| Ekspor | Ekspor web produksi dan bundel Hermes iOS berhasil di Linux. [18 tangkapan layar dari buku sintetis](media/fase-3d) |
+
+Pengukuran Node/SQLite dalam memori memakai 10.000 transaksi dan 100 jadwal sintetis. Median lima putaran di lingkungan Linux ini adalah 50,2 ms untuk membaca buku, 12,5 ms untuk menghitung ringkasan, 0,4 ms untuk kalender bulanan dan 239,4 ms untuk memproses serta menyimpan 16 kejadian otomatis. Perintah reproduksi tersedia di README. Pengukuran belum mencakup latensi penyimpanan fisik iPhone atau biaya menggambar layar.
+
+Fase 3 tersedia untuk peninjauan. Pemeriksaan yang masih terbuka mencakup pemasangan Release, migrasi SQLite melalui expo-sqlite di iPhone, tutup paksa saat penulisan, perubahan waktu, buka ulang dalam mode pesawat dan VoiceOver. Pengingat Fase 3D tampil di dalam aplikasi. Notifikasi sistem iOS memerlukan evaluasi serta pengujian perangkat tersendiri.

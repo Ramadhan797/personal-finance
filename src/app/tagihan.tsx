@@ -4,7 +4,7 @@ import { Page, Button, Feedback, ui, useAction } from '../components/controls';
 import { OccurrenceRow } from '../components/OccurrenceRow';
 import { useHome } from '../hooks/useHome';
 import { upcoming } from '../domain/scheduleView';
-import { hasDue } from '../domain/recurrence';
+import { backlogSize } from '../domain/recurrence';
 import { dateKey } from '../utils/jakarta';
 export default function Bills() {
   const { book, today, save } = useHome(),
@@ -12,16 +12,16 @@ export default function Bills() {
     a = useAction(),
     [limit, setLimit] = useState(20);
   const items = upcoming(book, day, true),
-    backlog = hasDue(book, day);
+    backlog = backlogSize(book, day);
   return (
     <Page
       title="Tagihan mendatang"
       subtitle="Pengeluaran, pemasukan dan cicilan yang perlu dipantau."
     >
-      {backlog && (
+      {backlog > 0 && (
         <>
           <Text style={ui.muted}>
-            Masih ada jatuh tempo yang belum diproses. Buka kelompok berikutnya untuk memeriksa
+            {backlog} jatuh tempo menunggu pemrosesan. Buka kelompok berikutnya untuk memeriksa
             tunggakan.
           </Text>
           <Button

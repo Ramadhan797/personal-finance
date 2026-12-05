@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## Fase 3D — Jadwal, langganan dan kalender
+
+- Jadwal berulang mendukung konfirmasi manual dan pilihan pencatatan otomatis. Setiap tanggal jatuh tempo memiliki identitas tetap. Jeda, arsip, pembatalan atau buka ulang mempertahankan riwayat.
+- Kalender dan pengingat di dalam aplikasi menyatukan pemasukan, tagihan, langganan dan cicilan. Pembayaran terjadwal memakai aturan pokok, bunga dan biaya pada buku kewajiban.
+- SQLite v5 dan IndexedDB v4 menambahkan jadwal, revisi serta kejadian tanpa mengubah data lama. Lihat [hasil regresi dan pengujian produksi](docs/PROGRESS.md).
+
 ## Fase 3C — Tabungan, utang dan piutang
 
 - Target tabungan dapat menerima dan melepaskan alokasi dari beberapa dompet. Beranda membedakan saldo, cadangan, dana bebas dan kekurangan alokasi.

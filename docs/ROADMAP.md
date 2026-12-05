@@ -16,3 +16,7 @@ Analitik (3A) dan anggaran persisten (3B) tersedia di cabang `feat/analytics-pla
 ### Posisi setelah Fase 3C
 
 Target tabungan, alokasi virtual, utang/piutang dan pembayaran manual tersedia pada skema SQLite v4 dan IndexedDB v3. Fase 3D dapat memakai perintah pembayaran dan ID kejadian stabil untuk cicilan berulang, setelah kebijakan pemrosesan kejadian terlewat disepakati. Pengujian iPhone fisik masih mencakup migrasi dari v3, penggunaan dalam mode pesawat, penghentian paksa saat menulis, peluncuran ulang, serta keterbacaan VoiceOver.
+
+### Posisi setelah Fase 3D
+
+Cabang Fase 3 memuat statistik, anggaran, target tabungan, utang/piutang, pemasukan dan pengeluaran berulang, langganan, cicilan serta kalender. Verifikasi otomatis, SQLite dan Chromium tercatat di [progres](PROGRESS.md). Tahap berikutnya adalah peninjauan PR dan pengujian Release pada iPhone, termasuk migrasi v4 ke v5, proses terputus dan buka ulang dalam mode pesawat. Fase 4 tetap menjadi pekerjaan terpisah.

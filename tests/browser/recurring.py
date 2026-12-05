@@ -16,7 +16,13 @@ def exercise(ctx,url,shots,width):
         btn(name).click()
     def shot(name):
         if shots:
+            # Tunggu konten rute, bukan frame transisi kosong dari Expo Router.
+            headings={"konfirmasi":"Tinjau kejadian","tagihan":"Tagihan mendatang","detail-jadwal":"Detail jadwal",
+                      "jadwal":"Transaksi berulang","langganan":"Langganan saya","edit-jadwal":"Edit jadwal",
+                      "riwayat":"Riwayat pembayaran terjadwal","kalender":"Kalender keuangan","tambah-jadwal":"Tambah jadwal"}
+            expect(page.get_by_role("heading",name=headings[name],exact=True)).to_be_visible()
             page.evaluate("document.fonts.ready")
+            page.evaluate("() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok)))")
             page.screenshot(path=str(shots/f"{name}-{width}.png"))
     page.goto(url)
     field("Nama dompet").fill("BCA contoh")
@@ -107,6 +113,26 @@ def exercise(ctx,url,shots,width):
     btn("Edit jadwal").click()
     field("Nama jadwal").wait_for()
     shot("edit-jadwal")
+    # Dua tab membuka buku yang sama pada tanggal jatuh tempo berikutnya.
+    # Hanya langganan otomatis yang boleh mengubah saldo.
+    next_due="2024-02-29T00:05:00Z"
+    page.clock.set_fixed_time(next_due)
+    second=ctx.new_page()
+    second.clock.set_fixed_time(next_due)
+    second.on("pageerror",lambda e:errors.append(str(e)))
+    page.goto(url,wait_until="commit")
+    second.goto(url,wait_until="commit")
+    expected_balance="Saldo dompet Rp2.222.000"
+    for tab in (page,second):
+        tab.reload()
+        expect(tab.get_by_text(expected_balance,exact=True)).to_be_visible()
+        expect(tab.get_by_text("Utang Rp700.000 · Piutang Rp0",exact=True)).to_be_visible()
+    page.goto(url+"/jadwal")
+    btn("Detail Musik contoh").click()
+    btn("Riwayat pembayaran terjadwal").click()
+    expect(text("Dicatat otomatis · 2024-02-29")).to_be_visible()
+    expect(page.get_by_text("Dicatat otomatis · 2024-02-29",exact=True)).to_have_count(1)
+    second.close()
     assert not errors,errors
     print(f"Jadwal dan langganan {width} px lulus.",flush=True)
 

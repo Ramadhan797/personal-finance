@@ -65,3 +65,18 @@ Layar anggaran memperluas komponen Fase 2 dengan tipografi, palet dan kartu gela
 | `/riwayat` dan `/detail` | Mutasi pokok terhubung ke kewajiban. Detail transaksi bunga/biaya membuka pembayaran sumber |
 
 Layar memakai komponen formulir, kartu dan navigasi proyek. [Tangkapan layar produksi dengan data sintetis](media/fase-3c/)
+
+## Jadwal dan kalender
+
+| Layar | Rute | Tindakan |
+| --- | --- | --- |
+| Transaksi berulang | `/jadwal` | Lihat daftar aktif dan arsip, pilih jadwal atau buat jadwal |
+| Tambah dan edit jadwal | `/jadwal-form` | Pilih jenis, nominal, dompet, kategori atau kewajiban, interval, pengingat dan mode |
+| Detail jadwal | `/jadwal-detail` | Jeda, aktifkan kembali, arsipkan atau buka riwayat |
+| Langganan saya | `/jadwal?subscriptions=1` | Lihat tanggal tagihan dan estimasi biaya bulanan/tahunan |
+| Kalender keuangan | `/kalender` | Pindah bulan dan pilih tanggal untuk membuka agenda harian |
+| Tagihan mendatang | `/tagihan` | Lihat pemasukan, tagihan dan cicilan serta proses sisa antrean |
+| Tinjau kejadian | `/kejadian` | Ubah tanggal/nominal aktual, konfirmasi atau lewati |
+| Riwayat pembayaran terjadwal | `/jadwal-detail` dengan parameter `history=1` dan ID jadwal | Telusuri status, metode pencatatan serta transaksi atau pembayaran terkait |
+
+Beranda menampilkan ringkasan agenda, pengingat dan estimasi langganan aktif. Layar baru memakai kartu, token warna, formulir dan tipografi aplikasi. [Tangkapan Chromium pada dua ukuran layar](media/fase-3d)

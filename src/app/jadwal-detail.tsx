@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Text } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Button, Feedback, Page, ui, useAction } from '../components/controls';
@@ -10,6 +11,7 @@ export default function Detail() {
   const { id, history } = useLocalSearchParams<{ id: string; history?: string }>(),
     { book, save, today } = useHome(),
     a = useAction();
+  const [limit, setLimit] = useState(20);
   const s = book.schedules.find((s) => s.id === id),
     r = latest(book, id);
   if (!s || !r)
@@ -64,7 +66,7 @@ export default function Detail() {
         />
       )}
       {!rows.length && history && <Text style={ui.muted}>Belum ada kejadian.</Text>}
-      {(history ? rows : rows.slice(0, 3)).map((event) => (
+      {rows.slice(0, history ? limit : 3).map((event) => (
         <OccurrenceRow
           key={event.id}
           item={{
@@ -75,6 +77,9 @@ export default function Detail() {
           }}
         />
       ))}
+      {history && rows.length > limit && (
+        <Button label="Tampilkan lebih banyak" onPress={() => setLimit(limit + 20)} />
+      )}
       <Feedback message={a.error} />
     </Page>
   );
