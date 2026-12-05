@@ -71,3 +71,7 @@ Cabang `feat/analytics-planning` siap menjadi dasar 3C. Pemasangan Release di iP
 ## Fase 3C · checkpoint 1
 
 Cabang `feat/analytics-planning` melanjutkan 7aa3b37. Migrasi aditif SQLite v4 dan upgrade snapshot IndexedDB v3 menyiapkan target, mutasi alokasi, kewajiban serta pembayaran. Target dan alokasi dapat disimpan melalui kedua adapter. Uji SQLite menunjukkan saldo Rp3.000.000 tetap utuh setelah alokasi Rp1.500.000, penarikan dan percobaan alokasi ganda. Migrasi gagal bergulir balik dan uji buka ulang mempertahankan buku. Sebanyak 35 tes, TypeScript dan ESLint lulus. Antarmuka tabungan serta pencatatan utang/piutang menyusul.
+
+### Checkpoint 2 · layar tabungan
+
+Fondasi `b043224bb931fe71ea2d9d5a7a77c49a57751637` tersedia di GitHub. Target, formulir edit, detail, alokasi, penarikan dan riwayat terhubung ke Beranda. Chromium pada ekspor produksi 390 × 844 dan 375 × 812 mencatat Rp1.500.000, memeriksa progres 30%, menarik Rp200.000, lalu memuat ulang riwayat dan memeriksa Rp1.700.000 bebas. Empat gambar sintetis disimpan di docs/media/fase-3c. Pemeriksaan tipe dan ekspor web lulus. Pencatatan pokok dan pembayaran menjadi checkpoint berikutnya.
