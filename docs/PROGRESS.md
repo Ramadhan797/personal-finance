@@ -108,3 +108,7 @@ Cabang siap untuk pengembangan 3D secara terpisah. Cicilan tetap manual. Penguji
 ## Fase 3D · checkpoint 1
 
 Cabang `feat/analytics-planning` melanjutkan 70f3cf0. SQLite v5 dan IndexedDB v4 menambahkan jadwal, revisi dan kejadian. Domain menghitung tanggal dari acuan WIB, membatasi satu proses pada 16 kejadian dan menyimpan tautan ke buku secara atomik. Seluruh 43 tes Node/SQLite lulus, termasuk tanggal 31, tahun kabisat, batas akhir, penutupan aplikasi, rollback migrasi v4 terisi, interupsi penulisan serta buka ulang. Layar dan pemicu foreground menyusul.
+
+### Checkpoint 2 · jadwal dan langganan
+
+Mesin kejadian `e08a5cbe6709d9f03b2d8c97236c50a661c237e1` (rujuk commit e08a5cb) tersedia di GitHub. Beranda, daftar jadwal/langganan, formulir, riwayat dan konfirmasi memakai buku lokal. Pengujian Chromium pada 390 × 844 dan 375 × 812 mencatat langganan Rp54.000 tepat sekali, memuat ulang buku, serta mengonfirmasi pengingat dengan nominal aktual Rp345.000. TypeScript, ESLint dan ekspor web produksi lulus. Kalender, tinjauan cicilan dan QA integrasi dilanjutkan.

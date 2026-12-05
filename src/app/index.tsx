@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Glyph } from '@/components/Glyph';
 
+import { UpcomingSummary } from '../components/UpcomingSummary';
 import { PlanningSummary } from '../components/PlanningSummary';
 import { BudgetSummary } from '@/components/BudgetCard';
 import { TransactionRow } from '@/components/TransactionRow';
@@ -141,6 +142,7 @@ export default function Home() {
             ))}
             <BudgetSummary compact />
             <PlanningSummary />
+            <UpcomingSummary />
           </View>
         </ScrollView>
         <View style={[s.nav, { bottom }]}>
