@@ -4,7 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { randomUUID } from 'expo-crypto';
 import { useHome } from '../hooks/useHome';
 import { Page, Button, Field, Feedback, Pick, back, ui, useAction } from '../components/controls';
-import { funds, reserved } from '../domain/savings';
+import { allocatable, reserved } from '../domain/savings';
 import { parseRupiah, formatRupiah as rp } from '../utils/rupiah';
 export default function Allocate() {
   const { id, release } = useLocalSearchParams<{ id: string; release?: string }>(),
@@ -29,14 +29,10 @@ export default function Allocate() {
       />
       <View style={ui.card}>
         <Text style={ui.label}>
-          {release ? 'Dialokasikan untuk target ini' : 'Dana bebas dompet'}
+          {release ? 'Dialokasikan untuk target ini' : 'Batas alokasi saat ini'}
         </Text>
         <Text style={ui.accent}>
-          {rp(
-            release
-              ? reserved(book, id, wallet)
-              : funds(book, summary.balances.get(wallet) ?? 0, wallet).free,
-          )}
+          {rp(release ? reserved(book, id, wallet) : allocatable(book, summary, wallet))}
         </Text>
         <Text style={ui.muted}>Alokasi menyisihkan saldo yang sudah ada di dompet.</Text>
       </View>

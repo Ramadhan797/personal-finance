@@ -1,5 +1,11 @@
 # Catatan perubahan
 
+## Fase 3C — Tabungan, utang dan piutang
+
+- Target tabungan dapat menerima dan melepaskan alokasi dari beberapa dompet. Beranda membedakan saldo, cadangan, dana bebas dan kekurangan alokasi.
+- Utang/piutang mendukung pencatatan saldo lama, pencairan terkonfirmasi, cicilan manual, bunga, biaya, pembayaran sebagian/penuh, pembatalan, arsip dan jatuh tempo.
+- Riwayat dompet menunjukkan mutasi pokok. Analitik dan anggaran mengikuti bunga serta biaya melalui transaksi tertaut. SQLite v4 dan IndexedDB v3 mempertahankan buku dan anggaran lama.
+
 ## Fase 3B — Anggaran
 
 - Tambah, ubah, arsipkan dan pulihkan batas keseluruhan, batas kategori bertingkat dan batas per dompet. Pilih periode harian, mingguan, bulanan, tahunan atau khusus dan aktifkan perpanjangan sesuai kebutuhan.

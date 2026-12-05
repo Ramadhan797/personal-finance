@@ -65,6 +65,12 @@ export function overview(book: Book) {
       targetId: t.target_id,
     }))
     .sort((a, b) => b.occurredAt - a.occurredAt || a.id.localeCompare(b.id));
-  const { walletDeltas, debts, receivables } = obligationBalances(book);
-  return { ...summarize(entries, book.wallets, walletDeltas), entries, debts, receivables };
+  const { walletDeltas, movements, debts, receivables } = obligationBalances(book);
+  return {
+    ...summarize(entries, book.wallets, walletDeltas),
+    entries,
+    movements,
+    debts,
+    receivables,
+  };
 }

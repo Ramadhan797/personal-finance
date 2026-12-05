@@ -49,3 +49,19 @@ Rute /statistik memperluas tujuan Insight dengan kartu arus kas, komposisi dan p
 | Transaksi periode ini | `/riwayat` | Membuka pengeluaran periode terpilih, termasuk turunan kategori dan filter dompet dari aturan tersebut |
 
 Layar anggaran memperluas komponen Fase 2 dengan tipografi, palet dan kartu gelap yang sama. [Tangkapan layar pada kedua ukuran iPhone](media/fase-3b/)
+
+
+## Target, utang dan piutang
+
+| Rute | Tindakan |
+| --- | --- |
+| `/` | Kartu Perencanaan menampilkan saldo aktual, alokasi, dana bebas, kekurangan per dompet, serta sisa utang/piutang |
+| `/target` dan `/target-form` | Daftar aktif/arsip, tambah dan edit target, pilihan ikon/warna, prioritas, tenggat serta dompet |
+| `/target-detail` | Progres, estimasi bulanan, alokasi per dompet dan status. Pilihan riwayat memperlihatkan alokasi dan penarikan |
+| `/alokasi` | Tambah atau tarik dana dengan nominal, dompet sumber dan konfirmasi |
+| `/kewajiban` dan `/kewajiban-form` | Daftar dan formulir utang atau piutang. Pencairan baru menampilkan konfirmasi mutasi dompet |
+| `/kewajiban-detail` | Detail pokok, pihak, cicilan, jatuh tempo, arsip/pulih dan riwayat pembayaran dengan edit/pembatalan |
+| `/pembayaran` | Catat atau edit pembayaran, pisahkan pokok, bunga dan biaya, lalu tinjau sebelum simpan |
+| `/riwayat` dan `/detail` | Mutasi pokok terhubung ke kewajiban. Detail transaksi bunga/biaya membuka pembayaran sumber |
+
+Layar memakai komponen formulir, kartu dan navigasi proyek. [Tangkapan layar produksi dengan data sintetis](media/fase-3c/)

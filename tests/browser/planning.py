@@ -43,8 +43,106 @@ def exercise(context, url, shots, width):
     shot("riwayat-tabungan")
     page.goto(url)
     expect(txt("Dialokasikan Rp1.300.000 · Bebas Rp1.700.000")).to_be_visible()
+    btn("Utang & piutang").click()
+    btn("Tambah utang").click()
+    field("Judul").fill("Pinjaman contoh")
+    field("Nama pemberi pinjaman").fill("Kreditur contoh")
+    field("Pokok awal (Rp)").fill("1.000.000")
+    btn("Simpan catatan").click()
+    btn("Detail Pinjaman contoh").click()
+    expect(txt("Catatan lama tanpa mutasi pencairan.")).to_be_visible()
+    btn("Catat pembayaran").click()
+    btn("Dompet pembayaran").click()
+    btn("BCA contoh").click()
+    field("Pokok dibayar (Rp)").fill("100.000")
+    field("Bunga (Rp)").fill("25.000")
+    btn("Kategori bunga dan biaya").click()
+    btn("Makanan").click()
+    btn("Tinjau pembayaran").click()
+    btn("Konfirmasi pembayaran").click()
+    expect(txt("Rp900.000")).to_be_visible()
+    shot("utang")
+    btn("Riwayat pembayaran").click()
+    expect(txt("Bunga Rp25.000 · Biaya Rp0")).to_be_visible()
+    shot("riwayat-pembayaran")
+    btn("Edit pembayaran").click()
+    page.wait_for_url("**/pembayaran?**")
+    other=context.new_page()
+    other.goto(page.url)
+    other.get_by_role("textbox",name="Pokok dibayar (Rp)",exact=True).fill("200.000")
+    other.get_by_role("button",name="Tinjau pembayaran",exact=True).click()
+    other.get_by_role("button",name="Konfirmasi pembayaran",exact=True).click()
+    other.wait_for_url(url+"/")
+    field("Pokok dibayar (Rp)").fill("300.000")
+    btn("Tinjau pembayaran").click()
+    btn("Konfirmasi pembayaran").click()
+    expect(page.get_by_role("alert")).to_contain_text("berubah")
+    other.close()
+    page.goto(url+"/kewajiban")
+    btn("Detail Pinjaman contoh").click()
+    expect(txt("Rp800.000")).to_be_visible()
+    btn("Riwayat pembayaran").click()
+    btn("Batalkan pembayaran").click()
+    btn("Ya, batalkan pembayaran").click()
+    expect(page.get_by_text("Dibatalkan",exact=False).filter(visible=True)).to_be_visible()
+    page.goto(url+"/kewajiban")
+    btn("Tambah piutang").click()
+    field("Judul").fill("Piutang contoh")
+    field("Nama peminjam").fill("Peminjam contoh")
+    field("Pokok awal (Rp)").fill("750.000")
+    btn("Pencairan pokok").click()
+    btn("Salurkan dari BCA contoh").click()
+    btn("Simpan catatan").click()
+    btn("Konfirmasi pencairan").click()
+    btn("Detail Piutang contoh").click()
+    for amount in ["250.000","100.000"]:
+        btn("Catat pembayaran").click()
+        btn("Dompet pembayaran").click()
+        btn("BCA contoh").click()
+        field("Pokok dibayar (Rp)").fill(amount)
+        if amount=="100.000": shot("pembayaran")
+        btn("Tinjau pembayaran").click()
+        btn("Konfirmasi pembayaran").click()
+        btn("Riwayat pembayaran").wait_for()
+    expect(txt("Rp400.000")).to_be_visible()
+    page.wait_for_url("**/kewajiban-detail?**")
+    page.reload()
+    expect(txt("Rp400.000")).to_be_visible()
+    shot("piutang")
+    page.goto(url)
+    expect(txt("Saldo dompet Rp2.600.000")).to_be_visible()
+    expect(txt("Utang Rp1.000.000 · Piutang Rp400.000")).to_be_visible()
+    page.goto(url+"/riwayat")
+    expect(txt("Penyaluran piutang · Piutang contoh")).to_be_visible()
     assert not errors, errors
     print(f"Perencanaan {width} px lulus.",flush=True)
+
+def upgrade(context,url):
+    page=context.new_page()
+    page.goto(url+"/metadata.json")
+    original=page.evaluate("""async () => {
+      const r=indexedDB.open('keuangan-pribadi',2);
+      r.onupgradeneeded=()=>r.result.createObjectStore('buku');
+      const db=await new Promise((ok,bad)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error)});
+      const base={archived:0,created_at:1,updated_at:1};
+      const book={revision:17,onboarded:true,wallets:[{...base,id:'w',name:'Dompet migrasi',type:'bank',opening:1000,icon:'◆',color:'#E3B53C'}],
+        categories:[{...base,id:'c',name:'Contoh',kind:'expense',parent_id:null,position:0,icon:'◆',color:'#E3B53C'}],
+        entries:[{...base,id:'e',title:'Pengeluaran lama',wallet_id:'w',category_id:'c',target_id:null,kind:'expense',amount:100,occurred_at:1,notes:''}],
+        budgets:[{id:'b',name:'Anggaran lama',updated_at:1,archived:1}],
+        budget_rules:[{id:'r',budget_id:'b',start:0,until:86400000,cadence:'day',days:1,amount:100,category_id:'c',wallet_id:'w',renew:0,warnings:15}],
+        budget_alerts:[{id:'a',budget_id:'b',start:0,threshold:100}]};
+      const tx=db.transaction('buku','readwrite');tx.objectStore('buku').put(book,'lokal');
+      await new Promise((ok,bad)=>{tx.oncomplete=ok;tx.onabort=()=>bad(tx.error)});db.close();return book;
+    }""")
+    page.goto(url)
+    expect(page.get_by_text("Saldo dompet Rp900",exact=True)).to_be_visible()
+    version,upgraded=page.evaluate("""async()=>{const req=indexedDB.open('keuangan-pribadi');
+      const db=await new Promise(ok=>req.onsuccess=()=>ok(req.result));
+      const r=db.transaction('buku').objectStore('buku').get('lokal');
+      const data=await new Promise(ok=>r.onsuccess=()=>ok(r.result));db.close();return [db.version,data];}""")
+    assert version==3
+    assert upgraded=={**original,"goals":[],"allocations":[],"obligations":[],"payments":[]}
+    print("Migrasi IndexedDB v2 terisi ke v3 lulus.",flush=True)
 
 if __name__ == "__main__":
     ap=argparse.ArgumentParser()
@@ -59,4 +157,7 @@ if __name__ == "__main__":
             ctx=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=2)
             try: exercise(ctx,args.url.rstrip("/"),args.screenshots,width)
             finally: ctx.close()
+        ctx=browser.new_context()
+        try: upgrade(ctx,args.url.rstrip("/"))
+        finally: ctx.close()
         browser.close()

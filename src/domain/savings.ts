@@ -21,6 +21,15 @@ export function funds(book: Book, balance: number, wallet?: string) {
     free = safeMoney(BigInt(balance) - BigInt(allocated));
   return { allocated, free, shortfall: allocated ? Math.max(0, -free) : 0 };
 }
+export function allocatable(book: Book, summary: ReturnType<typeof overview>, wallet: string) {
+  return Math.max(
+    0,
+    Math.min(
+      funds(book, summary.balance).free,
+      funds(book, summary.balances.get(wallet) ?? 0, wallet).free,
+    ),
+  );
+}
 export function goalStats(book: Book, g: Goal, now: number) {
   const saved = reserved(book, g.id),
     remaining = Math.max(0, g.target - saved),
@@ -61,8 +70,8 @@ export function changeSavings(book: Book, c: SavingsCommand, now: number) {
     if (v.delta > 0) {
       ensure(!g.archived && !w.archived, 'Pilih target dan dompet aktif.');
       ensure(
-        v.delta <= funds(book, overview(book).balances.get(w.id)!, w.id).free,
-        'Dana bebas dompet tidak mencukupi.',
+        v.delta <= allocatable(book, overview(book), w.id),
+        'Dana bebas dompet atau dana bebas seluruh buku tidak mencukupi.',
       );
     } else
       ensure(

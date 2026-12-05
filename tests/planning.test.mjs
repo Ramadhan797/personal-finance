@@ -11,6 +11,7 @@ import { v3 } from '../src/database/migrations/v3.ts';
 import { readBook, commitBook } from '../src/repositories/sqlBook.ts';
 import { funds, goalStats } from '../src/domain/savings.ts';
 import { overview } from '../src/domain/summary.ts';
+import { analyze } from '../src/domain/analytics.ts';
 import { currentPeriod, performance } from '../src/domain/budgets.ts';
 import { debtStatus } from '../src/domain/obligations.ts';
 const wallet = {
@@ -288,5 +289,175 @@ test('D–I · pokok, bunga, biaya, piutang, perubahan dan pembatalan atomik', a
   } finally {
     db.sqlite.close();
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('tenggat WIB, prioritas, arsip, pemulihan dan target yang tercapai', async () => {
+  const db = database();
+  try {
+    await migrate(db.adapter);
+    let b = await readBook(db.adapter);
+    const save = async (cmd) => (b = await commitBook(db.adapter, cmd, b.revision));
+    await save({ type: 'wallet', edit: false, value: wallet });
+    await save({ type: 'goal', value: { ...goal, target: 3000000, due: '2024-03-31' } });
+    const stats = (now) => goalStats(b, b.goals[0], Date.parse(now));
+    assert.equal(stats('2024-02-29T16:59:59Z').monthly, 1500000);
+    assert.equal(stats('2024-02-29T17:00:00Z').monthly, 3000000);
+    assert.equal(stats('2024-03-31T17:00:00Z').status, 'Lewat tenggat');
+    assert.equal(stats('2024-03-31T17:00:00Z').monthly, null);
+    await save({
+      type: 'allocation',
+      value: { id: 'penuh', wallet_id: 'bca', goal_id: 'target', delta: 3000000 },
+    });
+    assert.equal(stats('2024-04-02T12:00:00Z').status, 'Tercapai');
+    assert.equal(stats('2024-04-02T12:00:00Z').monthly, 0);
+    for (const archived of [true, false])
+      await save({
+        type: 'goal-status',
+        id: 'target',
+        archived,
+        expectedUpdatedAt: b.goals[0].updated_at,
+      });
+    assert.equal(stats('2024-04-02T12:00:00Z').saved, 3000000);
+  } finally {
+    db.sqlite.close();
+  }
+});
+
+test('koreksi tanggal bunga antarperiode memperbarui anggaran dan analitik dari buku yang sama', async (t) => {
+  const db = database();
+  let clock = Date.parse('2024-02-29T12:00:00+07:00');
+  t.mock.method(Date, 'now', () => clock);
+  try {
+    await migrate(db.adapter);
+    let b = await readBook(db.adapter);
+    const save = async (cmd) => (b = await commitBook(db.adapter, cmd, b.revision));
+    await save({ type: 'wallet', edit: false, value: wallet });
+    const cat = b.categories.find((c) => c.kind === 'expense').id;
+    await save({
+      type: 'budget',
+      value: {
+        id: 'b',
+        name: 'Beban',
+        cadence: 'month',
+        amount: 100000,
+        wallet_id: null,
+        category_id: cat,
+        from: '',
+        to: '',
+        renew: true,
+        warnings: 15,
+      },
+    });
+    await save({
+      type: 'obligation',
+      confirmWallet: false,
+      value: {
+        id: 'd',
+        kind: 'debt',
+        title: 'Utang',
+        party: 'Contoh',
+        principal: 1000000,
+        installment: 0,
+        opened: '2024-02-01',
+        due: null,
+        notes: '',
+        wallet_id: null,
+      },
+    });
+    const value = {
+      id: 'p',
+      obligation_id: 'd',
+      paid: '2024-02-29',
+      wallet_id: 'bca',
+      principal: 100000,
+      interest: 25000,
+      fee: 0,
+      category_id: cat,
+    };
+    await save({ type: 'payment', value });
+    const feb = currentPeriod(b, 'b', clock);
+    clock = Date.parse('2024-03-01T01:00:00+07:00');
+    const mar = currentPeriod(b, 'b', clock);
+    const expenses = (p) => [
+      performance(b, p, clock).used,
+      analyze(overview(b).entries, p).expense,
+    ];
+    assert.deepEqual(expenses(feb), [25000, 25000]);
+    assert.deepEqual(expenses(mar), [0, 0]);
+    await save({
+      type: 'payment',
+      expectedUpdatedAt: b.payments[0].updated_at,
+      value: { ...value, paid: '2024-03-01', fee: 5000 },
+    });
+    assert.deepEqual(expenses(feb), [0, 0]);
+    assert.deepEqual(expenses(mar), [30000, 30000]);
+    await save({ type: 'payment-void', id: 'p', expectedUpdatedAt: b.payments[0].updated_at });
+    assert.deepEqual(expenses(mar), [0, 0]);
+    assert.equal(overview(b).balance, 3000000);
+    await assert.rejects(
+      save({
+        type: 'obligation',
+        confirmWallet: true,
+        value: {
+          ...b.obligations[0],
+          id: 'besar',
+          principal: Number.MAX_SAFE_INTEGER,
+          wallet_id: 'bca',
+        },
+      }),
+    );
+    assert.equal((await readBook(db.adapter)).obligations.length, 1);
+  } finally {
+    db.sqlite.close();
+  }
+});
+
+test('transfer saldo tersisih tidak membuka alokasi ganda di dompet tujuan', async () => {
+  const db = database();
+  try {
+    await migrate(db.adapter);
+    let b = await readBook(db.adapter);
+    const save = async (c) => (b = await commitBook(db.adapter, c, b.revision));
+    await save({ type: 'wallet', edit: false, value: wallet });
+    await save({
+      type: 'wallet',
+      edit: false,
+      value: { ...wallet, id: 'dana', name: 'DANA', opening: 0 },
+    });
+    for (const id of ['awal', 'baru']) await save({ type: 'goal', value: { ...goal, id } });
+    await save({
+      type: 'allocation',
+      value: { id: 'a', goal_id: 'awal', wallet_id: 'bca', delta: 3000000 },
+    });
+    await save({
+      type: 'transaction',
+      edit: false,
+      value: {
+        id: 't',
+        kind: 'transfer',
+        wallet_id: 'bca',
+        target_id: 'dana',
+        category_id: null,
+        amount: 3000000,
+        occurred_at: 100,
+        title: 'Pindah',
+        notes: '',
+      },
+    });
+    const next = {
+      type: 'allocation',
+      value: { id: 'b', goal_id: 'baru', wallet_id: 'dana', delta: 3000000 },
+    };
+    await assert.rejects(save(next), /Dana bebas/);
+    await save({
+      type: 'allocation',
+      value: { id: 'r', goal_id: 'awal', wallet_id: 'bca', delta: -3000000 },
+    });
+    await save(next);
+    assert.deepEqual(funds(b, overview(b).balance), { allocated: 3000000, free: 0, shortfall: 0 });
+    assert.equal(overview(b).expense, 0);
+  } finally {
+    db.sqlite.close();
   }
 });

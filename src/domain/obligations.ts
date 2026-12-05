@@ -27,27 +27,70 @@ export function debtStatus(book: Book, o: Obligation, now: number) {
 }
 // Pokok berasal langsung dari fakta pinjaman/pembayaran. Pengarsipan kewajiban hanya mengubah tampilan.
 export function obligationBalances(book: Book) {
-  const walletDeltas = new Map<string, bigint>(),
-    directions = new Map(book.obligations.map((o) => [o.id, o.kind === 'debt' ? 1n : -1n]));
+  const walletDeltas = new Map<string, bigint>();
+  const contracts = new Map(book.obligations.map((o) => [o.id, o]));
+  const movements: {
+    id: string;
+    obligationId: string;
+    walletId: string;
+    day: string;
+    amount: number;
+    title: string;
+  }[] = [];
   let debts = 0n,
     receivables = 0n;
-  const post = (id: string, n: bigint) => walletDeltas.set(id, (walletDeltas.get(id) ?? 0n) + n);
+  function post(
+    o: Obligation,
+    id: string,
+    walletId: string,
+    day: string,
+    amount: number,
+    title: string,
+  ) {
+    if (!amount) return;
+    walletDeltas.set(walletId, (walletDeltas.get(walletId) ?? 0n) + BigInt(amount));
+    movements.push({
+      id,
+      obligationId: o.id,
+      walletId,
+      day,
+      amount,
+      title: title + ' · ' + o.title,
+    });
+  }
   for (const o of book.obligations) {
-    const n = BigInt(o.principal);
-    if (o.kind === 'debt') debts += n;
+    const n = BigInt(o.principal),
+      debt = o.kind === 'debt';
+    if (debt) debts += n;
     else receivables += n;
-    if (o.wallet_id) post(o.wallet_id, n * directions.get(o.id)!);
+    if (o.wallet_id)
+      post(
+        o,
+        'awal:' + o.id,
+        o.wallet_id,
+        o.opened,
+        debt ? o.principal : -o.principal,
+        debt ? 'Pencairan utang' : 'Penyaluran piutang',
+      );
   }
   for (const p of book.payments)
     if (!p.archived) {
-      const direction = directions.get(p.obligation_id);
-      ensure(direction, 'Pembayaran kehilangan kewajiban asal.');
-      const n = BigInt(p.principal);
-      if (direction === 1n) debts -= n;
+      const o = contracts.get(p.obligation_id);
+      ensure(o, 'Pembayaran kehilangan kewajiban asal.');
+      const n = BigInt(p.principal),
+        debt = o.kind === 'debt';
+      if (debt) debts -= n;
       else receivables -= n;
-      post(p.wallet_id, -direction * n);
+      post(
+        o,
+        'bayar:' + p.id,
+        p.wallet_id,
+        p.paid,
+        debt ? -p.principal : p.principal,
+        debt ? 'Pembayaran pokok' : 'Penerimaan pokok',
+      );
     }
-  return { walletDeltas, debts: safeMoney(debts), receivables: safeMoney(receivables) };
+  return { walletDeltas, movements, debts: safeMoney(debts), receivables: safeMoney(receivables) };
 }
 function walletAllowed(book: Book, id: string, previous?: string | null) {
   return book.wallets.some((w) => w.id === id && (!w.archived || w.id === previous));

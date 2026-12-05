@@ -7,6 +7,7 @@ import { movementLabels } from '../domain/catalog';
 import { parseJakarta } from '../utils/jakarta';
 import { Page, Field, Pick, Button, ui } from '../components/controls';
 import { TransactionRow } from '../components/TransactionRow';
+import { formatRupiah } from '../utils/rupiah';
 import { colors } from '../design/theme';
 export function History({
   initial,
@@ -51,6 +52,18 @@ export function History({
         .includes(query.trim().toLocaleLowerCase('id'))
     );
   });
+  const principal =
+    valid && !kind && !category
+      ? summary.movements
+          .filter(
+            (m) =>
+              (!wallet || m.walletId === wallet) &&
+              (!from || m.day >= from) &&
+              (!to || m.day <= to) &&
+              m.title.toLocaleLowerCase('id').includes(query.trim().toLocaleLowerCase('id')),
+          )
+          .sort((a, b) => b.day.localeCompare(a.day) || a.id.localeCompare(b.id))
+      : [];
   return (
     <Page title="Riwayat transaksi">
       <Field
@@ -126,7 +139,25 @@ export function History({
           onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
         />
       ))}
-      {!entries.length && <Text style={ui.muted}>Tidak ada transaksi yang sesuai.</Text>}
+      {!!principal.length && <Text style={ui.title}>Mutasi pokok pinjaman</Text>}
+      {principal.map((m) => (
+        <View key={m.id} style={ui.card}>
+          <Text style={ui.label}>
+            {m.day} · {book.wallets.find((w) => w.id === m.walletId)?.name}
+          </Text>
+          <Text style={ui.text}>{m.title}</Text>
+          <Text style={ui.title}>{formatRupiah(m.amount)}</Text>
+          <Button
+            label="Lihat kewajiban"
+            onPress={() =>
+              router.push({ pathname: '/kewajiban-detail', params: { id: m.obligationId } })
+            }
+          />
+        </View>
+      ))}
+      {!entries.length && !principal.length && (
+        <Text style={ui.muted}>Tidak ada transaksi yang sesuai.</Text>
+      )}
     </Page>
   );
 }

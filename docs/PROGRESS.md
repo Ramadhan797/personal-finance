@@ -79,3 +79,19 @@ Fondasi `b043224bb931fe71ea2d9d5a7a77c49a57751637` tersedia di GitHub. Target, f
 ### Checkpoint 3 · utang dan piutang
 
 Checkpoint layar tabungan `7bf8f6ee6acfb772adf2ba202e2a9fbd00f6016b` terverifikasi di GitHub. Utang dan piutang sekarang memiliki alur catatan lama atau pencairan terkonfirmasi, cicilan, pembayaran, edit, pembatalan, arsip serta rincian jatuh tempo. Perintah pembayaran menyimpan pokok dan transaksi bunga/biaya tertaut secara atomik. Seluruh 36 tes lulus, termasuk D–I, interupsi setelah penulisan bunga, penolakan perubahan generik, dan buka ulang SQLite. TypeScript serta ESLint lulus. Validasi kedua viewport, ekspor akhir, dokumentasi dan verifikasi perangkat memiliki jalur pengujian terpisah.
+
+### Checkpoint 4 · integrasi dan QA
+
+Checkpoint kewajiban `c1cfbb010031cf40ff8bb998e0e8b9804d35c660` terverifikasi di GitHub. Riwayat dompet menampilkan mutasi pokok dari sumber yang sama dengan saldo. Uji transfer menemukan bahwa pemeriksaan dana bebas satu dompet belum cukup setelah dana tersisih dipindahkan. Batas alokasi kini memeriksa dompet sumber serta buku gabungan. Pengujian regresi memastikan jumlah yang sama dapat dialokasikan di tujuan sesudah cadangan asal dilepas.
+
+| Skenario sintetis | Hasil aktual |
+| --- | --- |
+| A–C · target dan alokasi | Saldo Rp3.000.000, alokasi Rp1.500.000, bebas Rp1.500.000, sisa target Rp3.500.000 dan progres 30%. Penarikan Rp200.000 menghasilkan alokasi Rp1.300.000 dan bebas Rp1.700.000. Pengeluaran berikutnya dapat menimbulkan kekurangan tanpa menghapus riwayat |
+| D–F · pokok utang | Catatan lama Rp1.000.000 mempertahankan saldo. Dua pembayaran Rp300.000 dan Rp200.000 menyisakan utang Rp500.000 serta saldo Rp2.500.000. Pencairan terkonfirmasi Rp1.000.000 menaikkan kas dan utang dengan jumlah sama |
+| G · biaya pinjaman | Pembayaran Rp100.000 pokok dan Rp25.000 bunga mengurangi kas Rp125.000. Pengeluaran biasa serta penggunaan anggaran bertambah Rp25.000 |
+| H · piutang | Penyaluran Rp750.000 dan pengembalian Rp250.000 serta Rp100.000 menghasilkan sisa piutang Rp400.000 dan penurunan kas bersih Rp400.000. Uji tambahan mencatat bunga diterima sebagai pemasukan |
+| I–J · integritas dan persistensi | Koreksi tanggal memindahkan bunga antara Februari dan Maret pada analitik dan anggaran. Pembatalan mengembalikan saldo serta pokok. Penulisan terputus, draf usang, duplikat, pokok berlebih dan overflow ditolak. Migrasi SQLite v3 terisi, rollback, buka ulang berkas dan migrasi snapshot IndexedDB v2 terisi teruji |
+| Pemeriksaan | 39 tes Node/SQLite lulus, 0 gagal. TypeScript, ESLint dan Expo Doctor 20/20 lulus. Ekspor web produksi dan bytecode Hermes iOS berhasil |
+| Browser | Chromium pada 390 × 844 dan 375 × 812 menguji tabungan, utang, piutang, pembayaran, penolakan draf pembayaran dari tab lama, riwayat dan reload. Regresi buku transaksi, analitik dan anggaran lulus pada kedua ukuran. [12 tangkapan layar sintetis](media/fase-3c/) |
+
+Cabang siap untuk pengembangan 3D secara terpisah. Cicilan tetap manual. Pengujian rilis pada iPhone fisik, mode pesawat, migrasi SQLite perangkat, penghentian paksa, dan aksesibilitas VoiceOver masih menunggu perangkat.
