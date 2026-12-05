@@ -1,3 +1,5 @@
+import { calendar } from '../src/domain/financialCalendar.ts';
+import { estimated, upcoming } from '../src/domain/scheduleView.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
@@ -246,5 +248,164 @@ test('K · v4 terisi, rollback migrasi, tulis atomik, buka ulang', async (t) => 
   } finally {
     db.sqlite.close();
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('H I · cicilan memakai pembayaran atomik dengan tinjauan sisa pokok', () => {
+  const l = ledger(),
+    cat = terms(l.b).category_id;
+  l.save({
+    type: 'budget',
+    value: {
+      id: 'b',
+      name: 'Bunga',
+      amount: 100000,
+      cadence: 'month',
+      renew: true,
+      from: '',
+      to: '',
+      warnings: 15,
+      wallet_id: null,
+      category_id: cat,
+    },
+  });
+  const o = {
+    id: 'd',
+    kind: 'debt',
+    title: 'Utang contoh',
+    party: 'Contoh',
+    principal: 1000000,
+    opened: '2024-01-01',
+    due: '2024-01-31',
+    installment: 300000,
+    notes: '',
+    wallet_id: null,
+  };
+  l.save({ type: 'obligation', value: o, confirmWallet: false });
+  l.add('p', {
+    kind: 'installment',
+    subscription: 0,
+    obligation_id: 'd',
+    amount: 300000,
+    interest: 25000,
+    frequency: 'day',
+  });
+  assert.equal(calendar(l.b, '2024-01-31').obligations.length, 0);
+  l.run();
+  l.run();
+  let s = overview(l.b);
+  assert.deepEqual(
+    [s.balance, s.debts, s.expense, l.b.payments.length],
+    [2675000, 700000, 25000, 1],
+  );
+  assert.equal(
+    performance(l.b, currentPeriod(l.b, 'b', midnight('2024-01-31')), midnight('2024-01-31')).used,
+    25000,
+  );
+  l.add('over', { kind: 'installment', subscription: 0, obligation_id: 'd', amount: 900000 });
+  l.run();
+  const e = l.b.occurrences.find((e) => e.schedule_id === 'over');
+  assert.equal(e.status, 'review');
+  assert.equal(overview(l.b).debts, 700000);
+  assert.equal(l.b.payments.length, 1);
+  l.save({
+    type: 'occurrence',
+    action: 'confirm',
+    expected: e.updated_at,
+    id: e.id,
+    amount: 700000,
+    interest: 0,
+    fee: 0,
+    actual: e.due,
+  });
+  l.day('2024-02-01');
+  l.run();
+  assert.equal(l.b.occurrences.at(-1).status, 'review');
+  assert.equal(l.b.payments.length, 2);
+  const p = l.b.payments[0];
+  l.save({ type: 'payment-void', id: p.id, expectedUpdatedAt: p.updated_at });
+  assert.equal(l.b.occurrences.find((e) => e.payment_id === p.id).status, 'cancelled');
+  l.run();
+  assert.equal(overview(l.b).debts, 300000);
+  assert.equal(overview(l.b).expense, 0);
+});
+test('J K · kalender, estimasi, piutang, arsip, validasi dan batas aman', () => {
+  const l = ledger();
+  const before = overview(l.b);
+  l.add('masa', { anchor: '2024-02-29', automatic: 0 });
+  l.run();
+  assert.equal(calendar(l.b, '2024-02-01').items[0].due, '2024-02-29');
+  assert.equal(overview(l.b).expense, before.expense);
+  assert.deepEqual(upcoming(l.b, '2024-02-25'), []);
+  assert.equal(upcoming(l.b, '2024-02-26').length, 1);
+  assert.equal(estimated(terms(l.b, { frequency: 'week', step: 2 }), true), 117000n);
+  for (const v of [
+    { anchor: '2024-02-30' },
+    { step: 0 },
+    { step: 1.5 },
+    { step: 1000 },
+    { frequency: 'minute' },
+    { automatic: 2 },
+    { lead: -1 },
+    { amount: 2 ** 53 },
+    { ends: '2024-01-01' },
+  ])
+    assert.throws(() => l.add('bad', v));
+  l.add('overflow', {
+    amount: Number.MAX_SAFE_INTEGER,
+    kind: 'income',
+    subscription: 0,
+    category_id: l.b.categories.find((c) => c.kind === 'income').id,
+  });
+  l.run();
+  assert.equal(l.b.occurrences.at(-1).status, 'review');
+  assert.equal(l.b.entries.length, 0);
+  const o = {
+    id: 'p',
+    kind: 'receivable',
+    title: 'Piutang',
+    party: 'Contoh',
+    principal: 500000,
+    opened: '2024-01-01',
+    due: '2024-02-15',
+    installment: 0,
+    notes: '',
+    wallet_id: null,
+  };
+  l.save({ type: 'obligation', value: o, confirmWallet: false });
+  l.add('r', {
+    kind: 'installment',
+    subscription: 0,
+    category_id: null,
+    obligation_id: 'p',
+    amount: 100000,
+    frequency: 'day',
+  });
+  l.run();
+  assert.equal(overview(l.b).income, 0);
+  assert.equal(overview(l.b).balance, 3100000);
+  assert.equal(overview(l.b).receivables, 400000);
+  l.save({
+    type: 'obligation-status',
+    id: 'p',
+    archived: true,
+    expectedUpdatedAt: l.b.obligations[0].updated_at,
+  });
+  l.day('2024-02-01');
+  l.run();
+  assert.equal(l.b.occurrences.at(-1).status, 'review');
+  assert.equal(l.b.payments.length, 1);
+  for (const table of ['categories', 'wallets']) {
+    const m = ledger();
+    m.add('x', {});
+    m.save({
+      type: 'archive',
+      table,
+      id: table === 'wallets' ? 'w' : terms(m.b).category_id,
+      archived: true,
+    });
+    m.run();
+    assert.equal(m.b.occurrences[0].status, 'review');
+    assert.equal(m.b.entries.length, 0);
   }
 });

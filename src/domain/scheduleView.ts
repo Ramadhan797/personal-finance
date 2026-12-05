@@ -57,14 +57,14 @@ export function monthItems(book: Book, from: string, to: string) {
       items.set(event.id, { id: event.id, due: event.due, event, rule: rules.get(event.rule_id)! });
   return [...items.values()].sort((a, b) => a.due.localeCompare(b.due) || a.id.localeCompare(b.id));
 }
-export function upcoming(book: Book, today: string) {
+export function upcoming(book: Book, today: string, all = false) {
   const rules = new Map(book.schedule_rules.map((r) => [r.id, r]));
   const items: ScheduleItem[] = book.occurrences
     .filter((e) => e.status === 'pending' || e.status === 'review')
     .map((event) => ({ id: event.id, due: event.due, rule: rules.get(event.rule_id)!, event }));
   for (const r of rules.values()) {
     const due = dueAt(r, r.cursor);
-    if (due && due <= addDays(today, r.lead))
+    if (due && (all || due <= addDays(today, r.lead)))
       items.push({ id: occurrenceId(r.schedule_id, due), due, rule: r });
   }
   return items.sort((a, b) => a.due.localeCompare(b.due) || a.id.localeCompare(b.id));

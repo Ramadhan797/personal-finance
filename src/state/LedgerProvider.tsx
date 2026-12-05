@@ -33,7 +33,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     load
       .then((b) => {
         overview(b);
-        if (active) setBook((current) => (current && current.revision > b.revision ? current : b));
+        if (active) setBook((current) => (current && current.revision >= b.revision ? current : b));
       })
       .catch(() => {
         if (active) setError(true);

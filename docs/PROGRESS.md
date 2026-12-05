@@ -112,3 +112,7 @@ Cabang `feat/analytics-planning` melanjutkan 70f3cf0. SQLite v5 dan IndexedDB v4
 ### Checkpoint 2 · jadwal dan langganan
 
 Mesin kejadian `e08a5cbe6709d9f03b2d8c97236c50a661c237e1` (rujuk commit e08a5cb) tersedia di GitHub. Beranda, daftar jadwal/langganan, formulir, riwayat dan konfirmasi memakai buku lokal. Pengujian Chromium pada 390 × 844 dan 375 × 812 mencatat langganan Rp54.000 tepat sekali, memuat ulang buku, serta mengonfirmasi pengingat dengan nominal aktual Rp345.000. TypeScript, ESLint dan ekspor web produksi lulus. Kalender, tinjauan cicilan dan QA integrasi dilanjutkan.
+
+### Checkpoint 3 · kalender dan cicilan
+
+Checkpoint antarmuka `5c4466442a8256333a13b615b329c59589677f49` tersedia di GitHub. Kalender bulanan WIB menyatukan kejadian dan jatuh tempo kewajiban, termasuk detail harian dan akses ke buku. Pembayaran terjadwal memakai perintah pembayaran Fase 3C. Cicilan Rp300.000 ditambah bunga Rp25.000 menyisakan utang Rp700.000 dan saldo Rp2.675.000; anggaran terpakai Rp25.000. Pembayaran berlebih memerlukan tinjauan. Seluruh 45 tes lulus. Chromium produksi pada 390 × 844 dan 375 × 812 memeriksa kalender Februari kabisat, konfirmasi cicilan dari dua tab dan saldo setelah pembukaan ulang. Audit skala buku dan regresi akhir menyusul.

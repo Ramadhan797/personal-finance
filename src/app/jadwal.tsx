@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Page, Button, ui } from '../components/controls';
 import { ScheduleCard } from '../components/ScheduleCard';
@@ -22,6 +22,10 @@ export default function Schedules() {
           router.push({ pathname: '/jadwal-form', params: { subscription: subscriptions ?? '' } })
         }
       />
+      <View style={ui.wrap}>
+        <Button label="Kalender keuangan" onPress={() => router.push('/kalender')} />
+        <Button label="Tagihan mendatang" onPress={() => router.push('/tagihan')} />
+      </View>
       {!subscriptions && (
         <Button
           label="Langganan saya"
