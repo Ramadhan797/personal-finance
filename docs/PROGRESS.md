@@ -134,3 +134,14 @@ Cabang `feat/analytics-planning` berangkat dari checkpoint 3C `70f3cf0c2626cfd15
 Pengukuran Node/SQLite dalam memori memakai 10.000 transaksi dan 100 jadwal sintetis. Median lima putaran di lingkungan Linux ini adalah 50,2 ms untuk membaca buku, 12,5 ms untuk menghitung ringkasan, 0,4 ms untuk kalender bulanan dan 239,4 ms untuk memproses serta menyimpan 16 kejadian otomatis. Perintah reproduksi tersedia di README. Pengukuran belum mencakup latensi penyimpanan fisik iPhone atau biaya menggambar layar.
 
 Fase 3 tersedia untuk peninjauan. Pemeriksaan yang masih terbuka mencakup pemasangan Release, migrasi SQLite melalui expo-sqlite di iPhone, tutup paksa saat penulisan, perubahan waktu, buka ulang dalam mode pesawat dan VoiceOver. Pengingat Fase 3D tampil di dalam aplikasi. Notifikasi sistem iOS memerlukan evaluasi serta pengujian perangkat tersendiri.
+
+### Pemulihan dari GitHub
+
+| Checkpoint Fase 3D | Commit terverifikasi |
+| --- | --- |
+| 1 · Migrasi, aturan tanggal dan penyimpanan atomik | `e08a5cbe6709d9f03b2d8c97236c50a661c237e1` |
+| 2 · Pengelolaan jadwal, langganan dan konfirmasi | `5c4466442a8256333a13b615b329c59589677f49` |
+| 3 · Kalender, pengingat dan cicilan | `fc1a7e1d1b6851825fa42fe72697e79a45c14854` |
+| 4 · Integrasi, regresi, pengukuran dan bukti visual | `b3246ba07c6ae495aae2d0013da19158c4eeb612` |
+
+[PR Fase 3 dari feat/analytics-planning ke main](https://github.com/Ramadhan797/personal-finance/pull/3)
