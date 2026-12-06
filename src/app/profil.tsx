@@ -11,6 +11,7 @@ export default function Profile() {
         · Rupiah · WIB
       </Text>
       <Button label="Keamanan PIN" onPress={() => router.push('/pin')} />
+      <Button label="Cadangan terenkripsi" onPress={() => router.push('/cadangan')} />
       <Button label="Kelola kategori" onPress={() => router.push('/kategori')} />
       <Button label="Kelola dompet" onPress={() => router.push('/dompet')} />
       <Button label="Riwayat transaksi" onPress={() => router.push('/riwayat')} />

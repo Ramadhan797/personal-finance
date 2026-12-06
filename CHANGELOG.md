@@ -1,5 +1,10 @@
 # Catatan perubahan
 
+## Fase 4B.1 — Cadangan terenkripsi
+
+- Ekspor satu revisi buku ke berkas portabel `.kpc` dengan frasa sandi terpisah dan konfirmasi PIN baru saat perlindungan aktif.
+- Tujuan ekspor tersedia melalui lembar berbagi iOS atau unduhan browser. Penguncian membatalkan ekspor yang belum diserahkan.
+
 ## Fase 4A.2 — Privasi sesi
 
 Keamanan PIN menyediakan Face ID opsional pada iPhone, kunci manual dan empat interval kunci otomatis. Gerbang akar menyembunyikan layar selama transisi dan memeriksa sesi sebelum menampilkan buku kembali.

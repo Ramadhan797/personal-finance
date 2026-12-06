@@ -172,3 +172,9 @@ Delapan tes Node terarah lulus, termasuk regresi PIN, kegagalan biometrik simula
 ## Fase 4B.1 · Format cadangan lokal
 
 Cabang `feat/security-backup` melanjutkan `ab63c7dd228347266ca8d4becf426961416200c9`. Cadangan membaca satu snapshot buku dan memakai daftar kolom persisten yang sama dengan repositori. Format portabel v1 menggunakan AES-256-GCM dengan metadata terautentikasi, frasa sandi terpisah, PBKDF2-HMAC-SHA-256 (600.000 iterasi), salt acak 16 byte dan nonce acak 12 byte. Setiap ekspor buku yang dilindungi membutuhkan verifikasi PIN baru. Enam uji terarah untuk cadangan/otorisasi serta tujuh uji regresi PIN dan Face ID simulasi lulus. Uji SQLite dengan penulis bersamaan memastikan revisi buku dan saldo berasal dari snapshot yang sama.
+
+### Penyerahan dan verifikasi ekspor
+
+Checkpoint format dan otorisasi `8b6ed18c82dd7e49dc352837066910c882ac580a` tersedia di GitHub. Layar Profil → Cadangan terenkripsi menawarkan konfirmasi frasa dan ekspor. Native memakai CommonCrypto/CryptoKit dan lembar berbagi iOS. Browser memakai Web Crypto dan unduhan Blob. Berpindah layar, mengunci aplikasi atau menekan Batalkan menghentikan penyerahan yang masih berlangsung. Direktori sementara native hanya menerima hasil enkripsi.
+
+TypeScript dan ESLint lulus. Seluruh 13 tes Node/SQLite terarah lulus, termasuk kelengkapan kolom dan relasi, arsip, satu revisi saat penulis lain aktif, dekripsi independen, sandi salah, manipulasi header/ciphertext/tag, keunikan salt/nonce, autentikasi dan interupsi. Chromium produksi (390 × 844) menolak PIN salah, menyerahkan satu unduhan setelah PIN benar dan mempertahankan saldo sintetis Rp123.000 dalam hasil dekripsi Python. Penguncian saat KDF berjalan mencegah unduhan berikutnya. Ekspor web dan bundel Hermes iOS berhasil di Linux. Kompilasi native, ekspor ke File dan pembersihan setelah penghentian paksa masih perlu diuji pada iPhone fisik. Skema buku tetap SQLite v5/IndexedDB v4.

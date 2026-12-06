@@ -36,3 +36,7 @@ Di Profil → Keamanan PIN, aktifkan Face ID memakai PIN saat ini dan konfirmasi
 Pilih kunci segera (bawaan), 1, 5, atau 15 menit sejak aplikasi meninggalkan keadaan aktif. Tombol Kunci sekarang mengakhiri sesi. Sesi tetap berada dalam memori dan peluncuran dingin selalu memeriksa PIN aktif. Layar keuangan dilepas saat aplikasi tidak aktif sehingga draf formulir yang belum disimpan dapat hilang. UIKit memasang penutup buram ketika aplikasi meninggalkan keadaan aktif. Sesudah kembali, penutup menunggu pemeriksaan gerbang React dan nomor transisi yang masih berlaku.
 
 Uji pada build native baru di iPhone Face ID: izin ditolak, pembatalan, wajah tidak cocok, perubahan pendaftaran wajah, PIN diblokir, perpindahan aplikasi saat prompt, tutup paksa dan tautan langsung. Rekam transisi pemilih aplikasi dengan saldo sintetis untuk memeriksa seluruh frame serta batas waktu saat perangkat tidur. Browser hanya menguji alur sesi dan PIN.
+
+## Memeriksa ekspor cadangan di iPhone
+
+Bangun ulang modul native. Gunakan buku sintetis yang mencakup arsip, anggaran, alokasi, cicilan dan kejadian berulang. Dari Profil, buat cadangan dengan frasa yang mencakup karakter Unicode, masukkan PIN saat ini, lalu pilih Simpan ke File. Periksa berkas di luar aplikasi terhadap spesifikasi format v1. Ulangi dengan pembatalan lembar berbagi, penguncian saat derivasi dan penutupan paksa saat berkas sementara tersedia. Setelah buka ulang, periksa direktori sementara dan pastikan buku asli tetap utuh. [Format cadangan](BACKUP.md)

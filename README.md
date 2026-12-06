@@ -29,6 +29,10 @@ Buka **Profil → Keamanan PIN**, masukkan enam digit dan ulangi untuk mengaktif
 
 Pada iPhone, gunakan build aplikasi yang menyertakan modul native PIN. Pratinjau browser memakai adapter uji dengan data dan PIN contoh. [Detail penyimpanan dan verifikasi perangkat](docs/BUILD_IOS.md)
 
+## Membuat cadangan terenkripsi
+
+Buka **Profil → Cadangan terenkripsi**. Masukkan frasa sandi baru, konfirmasikan, lalu masukkan PIN saat ini jika perlindungan aplikasi aktif. Simpan frasa di pengelola kata sandi. Pada iPhone pilih **Simpan ke File** dari lembar berbagi. Pada browser, simpan unduhan `.kpc`. Pilihan tujuan menentukan siapa yang dapat mengakses salinan terenkripsi tersebut. [Spesifikasi berkas dan batas penggunaan](docs/BACKUP.md)
+
 ## Pemeriksaan
 
 ```sh

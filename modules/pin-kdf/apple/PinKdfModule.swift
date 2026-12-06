@@ -5,8 +5,22 @@ import Foundation
 public final class PinKdfModule: Module {
   public func definition() -> ModuleDefinition {
     Name("PinKdf")
+    AsyncFunction("sealBackup") { (phrase: String, salt: String, nonce: String, header: String, data: String) throws -> String in
+      try BackupCipher.seal(phrase, salt, nonce, header, data)
+    }
+    AsyncFunction("exportBackup") { (envelope: String, epoch: Int, promise: Promise) throws in
+      try MainActor.assumeIsolated {
+        try BackupExport.shared.present(envelope, epoch: epoch, from: self.appContext?.utilities?.currentViewController(), result: promise)
+      }
+    }.runOnQueue(.main)
+    AsyncFunction("cancelBackup") {
+      MainActor.assumeIsolated { BackupExport.shared.cancel() }
+    }.runOnQueue(.main)
     AsyncFunction("privacyEpoch") { () -> [String: Double] in
-      MainActor.assumeIsolated { PrivacyCover.shared.current }
+      MainActor.assumeIsolated {
+        _ = BackupExport.shared
+        return PrivacyCover.shared.current
+      }
     }.runOnQueue(.main)
     AsyncFunction("reveal") { (epoch: Int) in
       MainActor.assumeIsolated { PrivacyCover.shared.reveal(epoch) }
