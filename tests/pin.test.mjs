@@ -181,3 +181,18 @@ test('Face ID memerlukan verifikasi PIN; blokir berlaku sebelum dan setelah pemb
     /berubah/,
   );
 });
+
+test('ekspor memerlukan verifikasi baru sekalipun sesi telah dibuka', async () => {
+  const { service, advance } = fixture();
+  let reads = 0;
+  const snapshot = async () => ++reads;
+  await service.withBackupAccess('', snapshot);
+  await service.setup(example, example);
+  await service.verify(example);
+  await assert.rejects(service.withBackupAccess('999999', snapshot), /PIN salah/);
+  await assert.rejects(service.withBackupAccess(example, snapshot), /Coba lagi/);
+  assert.equal(reads, 1);
+  advance(1000);
+  await service.withBackupAccess(example, snapshot);
+  assert.equal(reads, 2);
+});

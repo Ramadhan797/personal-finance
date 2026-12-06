@@ -112,6 +112,14 @@ export function createPinService(p: PinPorts, now = Date.now) {
         const c = await check(pin);
         await p.write(JSON.stringify({ ...c, failures: 0, until: 0 }));
       }),
+    withBackupAccess: <T>(pin: string, work: () => Promise<T>) =>
+      p.exclusive(async () => {
+        if (await read()) {
+          const c = await check(pin);
+          await p.write(JSON.stringify({ ...c, failures: 0, until: 0 }));
+        }
+        return work();
+      }),
     enrollFace: (pin: string, enroll: (salt: string) => Promise<void>) =>
       p.exclusive(async () => {
         const c = await check(pin);
