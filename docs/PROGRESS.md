@@ -145,3 +145,9 @@ Fase 3 tersedia untuk peninjauan. Pemeriksaan yang masih terbuka mencakup pemasa
 | 4 · Integrasi, regresi, pengukuran dan bukti visual | `b3246ba07c6ae495aae2d0013da19158c4eeb612` |
 
 [PR Fase 3 dari feat/analytics-planning ke main](https://github.com/Ramadhan797/personal-finance/pull/3)
+
+## Fase 4A.1 · dasar PIN
+
+PR #3 sudah digabung ke `main` pada `3770df7ab4296e3f208910f66d21e5019b4dcd7f`, dengan checkpoint Fase 3 `31ff8e8c17e1afb63beca31cd4da8bbe3ac3e51a`. Cabang `feat/security-backup` dimulai dari commit penggabungan itu.
+
+Layanan PIN versi 1 memakai PBKDF2-HMAC-SHA-256 dengan 600.000 iterasi, salt acak 16 byte per aktivasi/perubahan dan pemeriksa 32 byte. Pada iOS, CommonCrypto melakukan derivasi dan Expo SecureStore menyimpan pemeriksa serta status percobaan di Keychain dengan akses saat perangkat terbuka dan terikat perangkat. Penanda aktivasi tersimpan terpisah dari buku keuangan. Upaya verifikasi dicatat sebelum derivasi, termasuk untuk perubahan dan penonaktifan PIN. Enam tes layanan lulus untuk validasi, rotasi salt, kredensial rusak/hilang, jeda persisten, penonaktifan terautentikasi dan operasi yang terputus. Expo autolinking menghasilkan referensi `PinKdfModule` untuk target iOS. Pengujian Keychain dan CommonCrypto pada perangkat fisik masih diperlukan.

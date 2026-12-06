@@ -1,0 +1,34 @@
+import CommonCrypto
+import ExpoModulesCore
+import Foundation
+
+public final class PinKdfModule: Module {
+  public func definition() -> ModuleDefinition {
+    Name("PinKdf")
+    AsyncFunction("derive") { (pin: String, saltHex: String) throws -> String in
+      let digits = Array(pin.utf8)
+      guard digits.count == 6, digits.allSatisfy({ (48...57).contains($0) }),
+            saltHex.utf8.count == 32 else { throw KdfError.invalidInput }
+      var salt = [UInt8]()
+      var i = saltHex.startIndex
+      while i < saltHex.endIndex {
+        guard let end = saltHex.index(i, offsetBy: 2, limitedBy: saltHex.endIndex),
+              let byte = UInt8(saltHex[i..<end], radix: 16) else { throw KdfError.invalidInput }
+        salt.append(byte)
+        i = end
+      }
+      var output = [UInt8](repeating: 0, count: 32)
+      let status = pin.withCString { password in
+        CCKeyDerivationPBKDF(CCPBKDFAlgorithm(kCCPBKDF2), password, digits.count,
+                             salt, salt.count, CCPseudoRandomAlgorithm(kCCPRFHmacAlgSHA256),
+                             600_000, &output, 32)
+      }
+      guard status == kCCSuccess else { throw KdfError.failed }
+      return output.map { String(format: "%02x", $0) }.joined()
+    }
+  }
+}
+
+private enum KdfError: Error {
+  case invalidInput, failed
+}
