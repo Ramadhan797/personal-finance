@@ -1,5 +1,10 @@
 # Catatan perubahan
 
+## Fase 4A.1 — PIN opsional
+
+- Aktivasi PIN enam digit dengan konfirmasi di Profil, verifikasi saat mulai, serta perubahan dan penonaktifan dengan PIN saat ini.
+- Gerbang aplikasi memeriksa kredensial sebelum membuka buku atau memasang rute, termasuk tautan langsung. Kredensial iOS menggunakan Keychain dan PBKDF2. Jeda setelah percobaan gagal tetap berlaku setelah aplikasi dibuka ulang.
+
 ## Fase 3D — Jadwal, langganan dan kalender
 
 - Jadwal berulang mendukung konfirmasi manual dan pilihan pencatatan otomatis. Setiap tanggal jatuh tempo memiliki identitas tetap. Jeda, arsip, pembatalan atau buka ulang mempertahankan riwayat.

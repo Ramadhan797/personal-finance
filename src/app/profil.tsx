@@ -10,6 +10,7 @@ export default function Profile() {
         {demo ? 'Mode demo · sementara' : 'Mode lokal · tersimpan di perangkat'} · Bahasa Indonesia
         · Rupiah · WIB
       </Text>
+      <Button label="Keamanan PIN" onPress={() => router.push('/pin')} />
       <Button label="Kelola kategori" onPress={() => router.push('/kategori')} />
       <Button label="Kelola dompet" onPress={() => router.push('/dompet')} />
       <Button label="Riwayat transaksi" onPress={() => router.push('/riwayat')} />

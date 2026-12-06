@@ -23,6 +23,12 @@ Dari Beranda pilih **Transaksi berulang** untuk membuat jadwal dengan dompet dan
 
 [Lihat kalender dengan contoh sintetis](docs/media/fase-3d/kalender-390.png)
 
+## PIN aplikasi
+
+Buka **Profil → Keamanan PIN**, masukkan enam digit dan ulangi untuk mengaktifkan PIN. Pada pembukaan aplikasi berikutnya, masukkan PIN untuk melanjutkan ke halaman tujuan. Perubahan dan penonaktifan selalu meminta PIN saat ini. Simpan PIN di pengelola kata sandi pribadi. Jika terlupa, Fase 4A.1 tidak menyediakan pemulihan akses ke buku yang terkunci. Menghapus aplikasi berisiko menghilangkan buku lokal.
+
+Pada iPhone, gunakan build aplikasi yang menyertakan modul native PIN. Pratinjau browser memakai adapter uji dengan data dan PIN contoh. [Detail penyimpanan dan verifikasi perangkat](docs/BUILD_IOS.md)
+
 ## Pemeriksaan
 
 ```sh

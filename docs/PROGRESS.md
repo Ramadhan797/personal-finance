@@ -151,3 +151,12 @@ Fase 3 tersedia untuk peninjauan. Pemeriksaan yang masih terbuka mencakup pemasa
 PR #3 sudah digabung ke `main` pada `3770df7ab4296e3f208910f66d21e5019b4dcd7f`, dengan checkpoint Fase 3 `31ff8e8c17e1afb63beca31cd4da8bbe3ac3e51a`. Cabang `feat/security-backup` dimulai dari commit penggabungan itu.
 
 Layanan PIN versi 1 memakai PBKDF2-HMAC-SHA-256 dengan 600.000 iterasi, salt acak 16 byte per aktivasi/perubahan dan pemeriksa 32 byte. Pada iOS, CommonCrypto melakukan derivasi dan Expo SecureStore menyimpan pemeriksa serta status percobaan di Keychain dengan akses saat perangkat terbuka dan terikat perangkat. Penanda aktivasi tersimpan terpisah dari buku keuangan. Upaya verifikasi dicatat sebelum derivasi, termasuk untuk perubahan dan penonaktifan PIN. Enam tes layanan lulus untuk validasi, rotasi salt, kredensial rusak/hilang, jeda persisten, penonaktifan terautentikasi dan operasi yang terputus. Expo autolinking menghasilkan referensi `PinKdfModule` untuk target iOS. Pengujian Keychain dan CommonCrypto pada perangkat fisik masih diperlukan.
+
+### Gerbang akar, pemulihan dan hasil akhir 4A.1
+
+Fondasi PIN tersimpan di GitHub pada `caf9ab3d044cc6233609f3358c0b28ce107fdb20`. Gerbang akar menunda pemasangan LedgerProvider dan seluruh Stack sampai status PIN berhasil dibaca dan autentikasi yang diperlukan selesai. Sesi hanya berada di memori. Profil memuat aktivasi dengan konfirmasi, ubah PIN dan penonaktifan terautentikasi. Jika PIN terlupa, buku yang terkunci tidak memiliki alur reset. Panduan dan batas perlindungan tercatat di README dan [pengujian iPhone](BUILD_IOS.md).
+
+- 6/6 tes PIN dan seluruh 52/52 tes Node/SQLite lulus. TypeScript dan ESLint lulus. Expo Doctor lulus 20/20.
+- Satu alur Chromium produksi khusus PIN lulus pada 390 × 844. Uji memeriksa konfirmasi, perubahan, penonaktifan, penolakan PIN lama, dan pembukaan kembali proses Chromium dengan profil yang sama saat blokir 60 detik masih berlaku. Lima tautan langsung memiliki nol pembukaan IndexedDB keuangan sebelum autentikasi. Setelah penonaktifan, saldo contoh Rp321.000 tetap sama.
+- Pemeriksa hasil Web Crypto cocok dengan derivasi PBKDF2 independen. Simulasi kredensial hilang atau rusak tetap memblokir akses. Adapter browser berlabel khusus pengujian. Ekspor web dan bundel Hermes iOS berhasil. Tidak ada pemasangan dependensi atau migrasi data keuangan pada fase ini.
+- Pemeriksaan Keychain, kompilasi CommonCrypto, latensi derivasi dan pengujian tautan langsung di iPhone fisik masih menunggu build native. SQLite buku tetap v5 dan IndexedDB buku tetap v4.
