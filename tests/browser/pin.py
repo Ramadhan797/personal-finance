@@ -92,6 +92,40 @@ def exercise(open_browser, url):
 
     locked("/pin")
     unlock("028591")
+    click("Kunci sekarang")
+    visible("Buka dengan PIN")
+    unlock("028591")
+    visible("Saldo dompet Rp321.000")
+
+    def visibility(hidden):
+        page.evaluate("""hidden => {
+          Object.defineProperty(document,'visibilityState',{configurable:true,value:hidden?'hidden':'visible'});
+          document.dispatchEvent(new Event('visibilitychange'));
+        }""", hidden)
+
+    visibility(True)
+    visible("Memeriksa status PIN…")
+    visibility(False)
+    visible("Buka dengan PIN")
+    unlock("028591")
+    click("Profil")
+    click("Keamanan PIN")
+    click("Kunci setelah meninggalkan aplikasi")
+    click("1 menit")
+    expect(page.get_by_text("1 menit", exact=True)).to_be_visible()
+    visibility(True)
+    visible("Memeriksa status PIN…")
+    visibility(False)
+    visible("Saldo dompet Rp321.000")
+    visibility(True)
+    visible("Memeriksa status PIN…")
+    later = datetime.fromtimestamp(page.evaluate("Date.now()") / 1000 + 61, tz=timezone.utc)
+    page.clock.set_fixed_time(later)
+    visibility(False)
+    visible("Buka dengan PIN")
+    unlock("028591")
+    click("Profil")
+    click("Keamanan PIN")
     click("Ubah PIN")
     fill("PIN saat ini", "028591")
     fill("PIN baru", "095127")

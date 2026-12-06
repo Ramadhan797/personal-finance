@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 4A.2 — Privasi sesi
+
+Keamanan PIN menyediakan Face ID opsional pada iPhone, kunci manual dan empat interval kunci otomatis. Gerbang akar menyembunyikan layar selama transisi dan memeriksa sesi sebelum menampilkan buku kembali.
+
 ## Fase 4A.1 — PIN opsional
 
 - Aktivasi PIN enam digit dengan konfirmasi di Profil, verifikasi saat mulai, serta perubahan dan penonaktifan dengan PIN saat ini.

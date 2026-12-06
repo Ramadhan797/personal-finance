@@ -1,3 +1,5 @@
+import { SessionSettings } from '../components/SessionSettings';
+import { disableFace } from '../security/privacy';
 import { useEffect, useState } from 'react';
 import { Text } from 'react-native';
 import { Page, Button, Feedback, ui, useAction } from '../components/controls';
@@ -45,6 +47,7 @@ export default function PinSettings() {
         else if (mode === 'change') await pinService.change(current, pin, repeat);
         else if (mode === 'remove') await pinService.remove(current);
         else return;
+        if (mode === 'remove' || mode === 'change') await disableFace();
       } catch (error) {
         throw new Error(pinMessage(error));
       }
@@ -75,6 +78,7 @@ export default function PinSettings() {
       {mode === 'enabled' && (
         <>
           <Text style={ui.label}>PIN aktif</Text>
+          <SessionSettings />
           <Button
             label="Ubah PIN"
             onPress={() => {

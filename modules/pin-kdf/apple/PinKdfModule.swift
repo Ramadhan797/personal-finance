@@ -5,6 +5,12 @@ import Foundation
 public final class PinKdfModule: Module {
   public func definition() -> ModuleDefinition {
     Name("PinKdf")
+    AsyncFunction("privacyEpoch") { () -> [String: Double] in
+      MainActor.assumeIsolated { PrivacyCover.shared.current }
+    }.runOnQueue(.main)
+    AsyncFunction("reveal") { (epoch: Int) in
+      MainActor.assumeIsolated { PrivacyCover.shared.reveal(epoch) }
+    }.runOnQueue(.main)
     AsyncFunction("derive") { (pin: String, saltHex: String) throws -> String in
       let digits = Array(pin.utf8)
       guard digits.count == 6, digits.allSatisfy({ (48...57).contains($0) }),

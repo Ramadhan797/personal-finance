@@ -151,3 +151,33 @@ test('penanda dapat dipulihkan bila aktivasi atau penghapusan terputus', async (
   assert.equal((await restart().status()).enabled, true);
   assert.equal(disk.enrolled, true);
 });
+
+test('Face ID memerlukan verifikasi PIN; blokir berlaku sebelum dan setelah pembuktian', async () => {
+  const { service, disk, advance } = fixture();
+  let prompts = 0;
+  const prove = async (salt) => {
+    prompts++;
+    assert.equal(salt, JSON.parse(disk.raw).salt);
+  };
+  await assert.rejects(service.verifyFace(prove));
+  await service.setup(example, example);
+  await assert.rejects(service.enrollFace('999999', prove));
+  await assert.rejects(service.verifyFace(prove), /Coba lagi/);
+  assert.equal(prompts, 0);
+  advance(1000);
+  await service.enrollFace(example, prove);
+  await service.verifyFace(prove);
+  assert.equal(prompts, 2);
+  await assert.rejects(
+    service.verifyFace(async () => {
+      throw new Error('Dibatalkan');
+    }),
+  );
+  await assert.rejects(
+    service.verifyFace(async () => {
+      const c = JSON.parse(disk.raw);
+      disk.raw = JSON.stringify({ ...c, failures: 5, until: Date.now() + 60000 });
+    }),
+    /berubah/,
+  );
+});

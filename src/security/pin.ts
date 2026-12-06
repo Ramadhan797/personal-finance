@@ -112,6 +112,22 @@ export function createPinService(p: PinPorts, now = Date.now) {
         const c = await check(pin);
         await p.write(JSON.stringify({ ...c, failures: 0, until: 0 }));
       }),
+    enrollFace: (pin: string, enroll: (salt: string) => Promise<void>) =>
+      p.exclusive(async () => {
+        const c = await check(pin);
+        await p.write(JSON.stringify({ ...c, failures: 0, until: 0 }));
+        await enroll(c.salt);
+      }),
+    verifyFace: (prove: (salt: string) => Promise<void>) =>
+      p.exclusive(async () => {
+        const c = await read();
+        if (!c) throw new PinError('Aktifkan PIN terlebih dahulu.');
+        if (c.until > now()) throw new PinError(waitMessage(c.until, now()));
+        await prove(c.salt);
+        const latest = await read();
+        if (!latest || latest.salt !== c.salt || latest.until > now())
+          throw new PinError('Status keamanan berubah. Gunakan PIN.');
+      }),
     change: (current: string, pin: string, confirmation: string) =>
       p.exclusive(async () => {
         newPin(pin, confirmation);
