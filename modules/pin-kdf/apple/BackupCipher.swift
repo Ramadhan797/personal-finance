@@ -15,10 +15,7 @@ enum BackupCipher {
     }
   }
 
-  static func seal(_ phrase: String, _ saltHex: String, _ nonceHex: String,
-                   _ header: String, _ payload: String) throws -> String {
-    let salt = try decode(saltHex, count: 16)
-    let nonce = try AES.GCM.Nonce(data: Data(decode(nonceHex, count: 12)))
+  private static func derive(_ phrase: String, _ salt: [UInt8]) throws -> SymmetricKey {
     var key = Data(count: 32)
     defer { key.resetBytes(in: 0..<32) }
     let status = key.withUnsafeMutableBytes { (buffer: UnsafeMutableRawBufferPointer) in
@@ -29,8 +26,26 @@ enum BackupCipher {
       }
     }
     guard status == kCCSuccess else { throw BackupError.unavailable }
-    let box = try AES.GCM.seal(Data(payload.utf8), using: SymmetricKey(data: key),
+    return SymmetricKey(data: key)
+  }
+
+  static func seal(_ phrase: String, _ saltHex: String, _ nonceHex: String,
+                   _ header: String, _ payload: String) throws -> String {
+    let salt = try decode(saltHex, count: 16)
+    let nonce = try AES.GCM.Nonce(data: Data(decode(nonceHex, count: 12)))
+    let box = try AES.GCM.seal(Data(payload.utf8), using: derive(phrase, salt),
       nonce: nonce, authenticating: Data(header.utf8))
     return (box.ciphertext + box.tag).base64EncodedString()
+  }
+
+  static func unseal(_ phrase: String, _ saltHex: String, _ nonceHex: String,
+                     _ header: String, _ ciphertext: String) throws -> String {
+    let key = try derive(phrase, decode(saltHex, count: 16))
+    let nonce = try AES.GCM.Nonce(data: Data(decode(nonceHex, count: 12)))
+    guard let blob = Data(base64Encoded: ciphertext), blob.count >= 16 else { throw BackupError.invalidInput }
+    let box = try AES.GCM.SealedBox(nonce: nonce, ciphertext: blob.dropLast(16), tag: blob.suffix(16))
+    let plain = try AES.GCM.open(box, using: key, authenticating: Data(header.utf8))
+    guard let text = String(data: plain, encoding: .utf8) else { throw BackupError.invalidInput }
+    return text
   }
 }

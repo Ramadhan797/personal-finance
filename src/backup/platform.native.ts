@@ -5,6 +5,14 @@ import type { Cipher } from './format';
 
 const native = () =>
   requireNativeModule<{
+    pickBackup(limit: number): Promise<string | null>;
+    unsealBackup(
+      phrase: string,
+      salt: string,
+      nonce: string,
+      header: string,
+      data: string,
+    ): Promise<string>;
     sealBackup(
       phrase: string,
       salt: string,
@@ -33,3 +41,7 @@ export async function deliver(data: string, epoch: number, signal: AbortSignal) 
     signal.removeEventListener('abort', cancel);
   }
 }
+
+export const pickBackup = (limit: number) => native().pickBackup(limit);
+export const unseal = (phrase: string, salt: string, nonce: string, header: string, data: string) =>
+  native().unsealBackup(phrase, salt, nonce, header, data);

@@ -1,7 +1,8 @@
+import { RestoreBusy } from './restoreLock';
 import { openDatabaseAsync } from 'expo-sqlite';
 import { migrate } from '../database/migrate';
-import { readBook, commitBook } from './sqlBook';
-import type { Command } from '../types/finance';
+import { readBook, commitBook, replaceSqlBook } from './sqlBook';
+import type { Book, Command } from '../types/finance';
 
 async function open() {
   const db = await openDatabaseAsync('keuangan.db', { useNewConnection: true });
@@ -27,5 +28,29 @@ function serial<T>(work: (db: Awaited<ReturnType<typeof open>>) => Promise<T>) {
   return result;
 }
 export const loadBook = () => serial(readBook);
-export const commit = (command: Command, revision: number) =>
-  serial((db) => commitBook(db, command, revision));
+let reserved = false;
+export async function reserveRestore() {
+  if (reserved) throw new RestoreBusy();
+  reserved = true;
+  return () => {
+    reserved = false;
+  };
+}
+export const commit = async (command: Command, revision: number) => {
+  if (reserved) throw new RestoreBusy();
+  return serial((db) => commitBook(db, command, revision));
+};
+
+export const restoreBook = (
+  book: Book,
+  rev: number,
+  safety: Book | null,
+  signal: AbortSignal,
+  guard: () => Promise<void>,
+) =>
+  serial((db) =>
+    replaceSqlBook(db, book, rev, safety, async () => {
+      await guard();
+      if (signal.aborted) throw new Error('Pemulihan dibatalkan.');
+    }),
+  );

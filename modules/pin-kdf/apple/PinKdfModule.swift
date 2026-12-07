@@ -5,6 +5,14 @@ import Foundation
 public final class PinKdfModule: Module {
   public func definition() -> ModuleDefinition {
     Name("PinKdf")
+    AsyncFunction("pickBackup") { (limit: Int, promise: Promise) in
+      MainActor.assumeIsolated {
+        BackupPicker.shared.pick(limit: limit, host: self.appContext?.utilities?.currentViewController(), promise: promise)
+      }
+    }.runOnQueue(.main)
+    AsyncFunction("unsealBackup") { (phrase: String, salt: String, nonce: String, header: String, data: String) throws -> String in
+      try BackupCipher.unseal(phrase, salt, nonce, header, data)
+    }
     AsyncFunction("sealBackup") { (phrase: String, salt: String, nonce: String, header: String, data: String) throws -> String in
       try BackupCipher.seal(phrase, salt, nonce, header, data)
     }
