@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 4B.2 — Pemulihan cadangan
+
+Pemulihan dari Profil atau layar dompet pertama menyediakan pratinjau dan penggantian atomik. Buku yang berisi data memerlukan cadangan pengaman terverifikasi. Perlindungan PIN perangkat tetap berlaku.
+
 ## Fase 4B.1 — Cadangan terenkripsi
 
 - Ekspor satu revisi buku ke berkas portabel `.kpc` dengan frasa sandi terpisah dan konfirmasi PIN baru saat perlindungan aktif.

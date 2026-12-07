@@ -15,4 +15,10 @@ Frasa harus berisi 16–256 karakter, setidaknya tujuh karakter berbeda dan empa
 
 JSON buku dan material enkripsi diproses dalam memori. Pada iOS, lembar berbagi menerima berkas sementara terenkripsi dengan proteksi berkas lengkap. Aplikasi mencoba membersihkan direktori khususnya setelah operasi selesai, dibatalkan, gagal, atau saat memulai proses berikutnya. Pada browser, unduhan memakai Blob terenkripsi dengan URL sementara. Aplikasi membatalkan penyerahan jika layar ditinggalkan atau aplikasi terkunci. Salinan yang sudah diterima File, browser, atau tujuan berbagi dikelola oleh tujuan tersebut. Pembatalan saat derivasi berlangsung membuang hasil ketika operasi kriptografi selesai.
 
-Ukuran buku yang dapat diekspor tergantung memori perangkat. Fase 4B.1 menyediakan pembuatan dan ekspor. Alur pemulihan pengguna masih menunggu fase terpisah.
+## Memulihkan buku
+
+Pilih **Pulihkan cadangan** dari Profil atau layar dompet pertama. Pilih berkas `.kpc` hingga 16 MiB melalui File di iPhone atau pemilih berkas browser. Masukkan frasa sandinya. Setelah autentikasi berkas dan pemeriksaan struktur berhasil, cocokkan tanggal WIB, jumlah rekaman, saldo, pemasukan, dan pengeluaran di pratinjau.
+
+Untuk mengganti buku yang sudah berisi data, ekspor dahulu buku tujuan melalui **Profil → Cadangan terenkripsi**. Simpan berkas tersebut. Saat diminta, pilih kembali berkas pengaman dan buka dengan frasanya sendiri. Aplikasi membandingkan isi lengkap dan revisinya dengan buku saat ini. Bila ada perubahan sejak ekspor, buat salinan baru.
+
+Setujui penggantian seluruh buku, lalu masukkan PIN tujuan jika aktif. Pemulihan mempertahankan pengaturan keamanan perangkat. Scheduler dijeda selama peninjauan. Pada komit, repositori memeriksa kembali revisi dan pengaman, mengganti seluruh koleksi dalam satu transaksi, lalu menaikkan revisi lokal. Identitas kejadian dan cursor jadwal ikut dipulihkan. Pembatalan sebelum komit mempertahankan buku tujuan. Browser memerlukan konteks aman yang mendukung Web Crypto, IndexedDB dan Web Locks.

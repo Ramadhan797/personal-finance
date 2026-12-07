@@ -8,7 +8,7 @@ import { formatRupiah, parseRupiah } from '../utils/rupiah';
 import { Page, Field, Pick, Button, Feedback, useAction, back, ui } from '../components/controls';
 import { Appearance } from '../components/Appearance';
 export function WalletForm({ id, first = false }: { id?: string; first?: boolean }) {
-  const { book, save, demo } = useHome(),
+  const { book, save, demo, beginRestore } = useHome(),
     old = book.wallets.find((w) => w.id === id);
   const [expectedUpdatedAt] = useState(old?.updated_at);
   const [key] = useState(() => id ?? randomUUID()),
@@ -56,6 +56,7 @@ export function WalletForm({ id, first = false }: { id?: string; first?: boolean
       />
       <Field label="Saldo awal (Rp)" numeric value={opening} onChange={setOpening} />
       <Appearance {...{ icon, color, setColor, setIcon }} />
+      {first && !demo && <Button label="Pulihkan cadangan" onPress={beginRestore} />}
       <Feedback message={error} />
       <Button
         primary

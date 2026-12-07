@@ -182,3 +182,9 @@ TypeScript dan ESLint lulus. Seluruh 13 tes Node/SQLite terarah lulus, termasuk 
 ## Fase 4B.2 · Pemeriksaan dan penggantian buku
 
 Cabang `feat/security-backup` berangkat dari `b067f778340fdb2c3e66fa8c7068f0b65e3c4d1e`. Pembaca memeriksa batas 16 MiB, identitas format v1, parameter KDF tetap, skema, tag GCM dan isi 13 koleksi sebelum penggantian. Penulisan membandingkan revisi tujuan dan salinan pengaman dengan buku yang masih aktif. Empat tes terarah Node/SQLite lulus untuk putaran enkripsi–pemulihan, hubungan historis, pengulangan scheduler, data rusak, revisi lama, pengaman serta rollback setelah interupsi.
+
+### Pemulihan melalui File dan browser
+
+Checkpoint mesin pemulihan `b5147eeb5ced6b4cb28df2f8fc46c4a3f851564f` terverifikasi di GitHub. Profil dan layar dompet pertama kini menyediakan pemilih .kpc, pratinjau tanggal WIB, jumlah rekaman per koleksi dan ringkasan saldo. Penggantian memerlukan persetujuan, PIN tujuan saat aktif, serta salinan terenkripsi yang berhasil dibuka dan cocok dengan seluruh buku tujuan jika berisi data. Cadangan pengaman dibuat melalui alur ekspor yang sudah ada. Reservasi penulisan berlaku selama peninjauan. Penguncian atau pembatalan sebelum komit membatalkan pemulihan.
+
+TypeScript, ESLint, ekspor web produksi dan 4/4 tes Node/SQLite terarah lulus. Chromium pada 390 × 844 menguji dua buku sintetis: pembatalan melepas reservasi, cadangan pengaman yang salah dan PIN salah mempertahankan buku tujuan, tab lain tidak memperoleh kunci tulis, dan abort IndexedDB setelah put mempertahankan data. Sesudah komit dan muat ulang, PIN tujuan membuka buku sumber dengan saldo Rp350.000. Pemulihan pada instalasi kosong juga lulus. Skema tetap SQLite v5 dan IndexedDB v4. Pemilihan berkas melalui penyedia File iOS, interupsi saat perangkat terkunci, serta kompilasi dan operasi native masih perlu diverifikasi di iPhone fisik.
