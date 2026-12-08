@@ -215,3 +215,9 @@ Checkpoint perbaikan terverifikasi di GitHub pada `72b199652ec36bdcdb6e228d03b46
 - Lima regresi Chromium produksi lulus untuk PIN dan delapan tautan langsung, unduhan .kpc dan dekripsi independen, pemulihan termasuk pengaman dan konflik antartab, serta unduhan CSV dan PDF dengan PIN dan penguncian saat ekspor.
 - TypeScript, ESLint, ekspor web dan bundel Hermes iOS lulus. Percobaan ulang tunggal Expo Doctor menghasilkan 18/20. Koneksi skema Expo ditolak dan layanan metadata React Native Directory gagal memberikan respons yang diharapkan.
 - Risiko sedang tersisa jika pihak lain mendapatkan salinan buku SQLite. Uji Linux dapat membaca nama dan saldo sintetis tanpa kunci basis data. Batas bukti audit dan uji iPhone yang masih terbuka tercatat pada [penyimpanan](BACKUP.md) dan [pengujian native](BUILD_IOS.md).
+
+## Fase 5A.1 · Fondasi provider lokal
+
+PR #4 dengan kepala `49c3871fae9faa7332b5721f32572d6532c2aa48` telah digabung. Cabang `feat/local-ai` dimulai dari `origin/main` pada `8f344efbcadd607fad6d7ae6c45fc9e36e9773a6`. Gerbang PIN menyediakan provider hanya untuk sesi buku yang terbuka. Hasil tertunda dibatalkan saat sesi berakhir atau permintaan dibatalkan. Aturan lokal menghasilkan usulan Rupiah untuk ditinjau dan dikonfirmasi. Provider tidak melakukan penulisan buku atau permintaan jaringan. SQLite v5 dan IndexedDB v4 dipertahankan.
+
+Tiga tes provider, TypeScript, ESLint, ekspor web serta regresi Chromium PIN dengan delapan tautan langsung lulus. Autolinking Expo mengenali modul pemeriksa kemampuan iOS. Expo Doctor mencapai 18/20 karena dua pemeriksaan metadata eksternal gagal. Kompilasi dan status aktual Foundation Models belum diuji di iPhone. Belum ada inferensi atau pengunduhan bobot model. [Evaluasi perangkat, bahasa, lisensi dan memori](LOCAL_ASSISTANT.md)

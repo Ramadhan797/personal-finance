@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 5A.1 — Fondasi asisten lokal
+
+Provider membaca kemampuan perangkat atas permintaan dan menghasilkan draf Rupiah melalui aturan lokal selama sesi aktif. Setiap usulan memerlukan peninjauan dan konfirmasi pengguna.
+
 ## Fase 4C.2 — Laporan keuangan PDF
 
 Profil menyediakan laporan PDF A4 dengan filter WIB, ringkasan aktivitas, posisi keuangan, proyeksi jadwal, dan opsi rincian transaksi. Pembuatan menggunakan satu snapshot dan meminta PIN saat perlindungan aktif.

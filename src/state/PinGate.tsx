@@ -15,10 +15,15 @@ import { pinService, pinNotice, watchPin } from '../security/pinPlatform';
 
 import * as privacy from '../security/privacy';
 import { expired } from '../security/session';
+import { createAssistant, type LocalFinancialAssistant } from '../services/ai/provider';
+import { detectDevice } from '../services/ai/device';
+import { AssistantContext } from '../services/ai/AssistantSession';
 
 export const LockSession = createContext(() => {});
 export function PinGate({ children }: { children: ReactNode }) {
   const [phase, setPhase] = useState<'checking' | 'locked' | 'open' | 'error'>('checking');
+  const session = useRef<AbortController | null>(null);
+  const [assistant, setAssistant] = useState<LocalFinancialAssistant | null>(null);
   const [pin, setPin] = useState('');
   const [hint, setHint] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -37,6 +42,7 @@ export function PinGate({ children }: { children: ReactNode }) {
   const [face, setFace] = useState(false);
   const [epoch, setEpoch] = useState(-1);
   const lock = useCallback(() => {
+    session.current?.abort();
     granted.current = false;
     generation.current++;
     sequence.current++;
@@ -48,6 +54,7 @@ export function PinGate({ children }: { children: ReactNode }) {
   useEffect(() => {
     let mounted = true;
     async function resume() {
+      session.current?.abort();
       const seq = ++sequence.current;
       setPhase('checking');
       try {
@@ -83,7 +90,18 @@ export function PinGate({ children }: { children: ReactNode }) {
         setFace(bio);
         setHint(status.until > Date.now() ? 'Percobaan PIN masih dibatasi.' : '');
         setEpoch(token.epoch);
-        setPhase(!status.enabled || granted.current ? 'open' : 'locked');
+        const open = !status.enabled || granted.current;
+        if (open) {
+          session.current = new AbortController();
+          setAssistant(
+            createAssistant(
+              detectDevice,
+              session.current.signal,
+              () => AppState.currentState === 'active',
+            ),
+          );
+        }
+        setPhase(open ? 'open' : 'locked');
       } catch (error) {
         if (mounted && seq === sequence.current) {
           granted.current = false;
@@ -97,6 +115,7 @@ export function PinGate({ children }: { children: ReactNode }) {
         void resume();
         return;
       }
+      session.current?.abort();
       sequence.current++;
       if (state === 'background') generation.current++;
       inactive.current ??= { wall: Date.now(), mono: performance.now() };
@@ -106,6 +125,7 @@ export function PinGate({ children }: { children: ReactNode }) {
     const unsubscribe = watchPin(lock);
     void resume();
     return () => {
+      session.current?.abort();
       mounted = false;
       sub.remove();
       unsubscribe();
@@ -115,6 +135,7 @@ export function PinGate({ children }: { children: ReactNode }) {
     if (phase === 'checking' || epoch < 0) return;
     const frame = requestAnimationFrame(() => {
       void privacy.reveal(epoch).catch(() => {
+        session.current?.abort();
         granted.current = false;
         setPhase('error');
       });
@@ -146,7 +167,12 @@ export function PinGate({ children }: { children: ReactNode }) {
     setPhase('checking');
     setAttempt((n) => n + 1);
   }
-  if (phase === 'open') return <LockSession.Provider value={lock}>{children}</LockSession.Provider>;
+  if (phase === 'open')
+    return (
+      <LockSession.Provider value={lock}>
+        <AssistantContext.Provider value={assistant}>{children}</AssistantContext.Provider>
+      </LockSession.Provider>
+    );
   if (phase !== 'locked')
     return (
       <Page first title="Keamanan aplikasi">
