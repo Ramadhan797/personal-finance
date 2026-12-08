@@ -10,6 +10,7 @@ import { useLocalAssistant } from '../services/ai/AssistantSession';
 import type { TransactionSuggestion } from '../services/ai/provider';
 import { parseJakarta } from '../utils/jakarta';
 import { parseRupiah } from '../utils/rupiah';
+import { AssistantPlanning } from '../screens/AssistantPlanning';
 import { AssistantInsights } from '../screens/AssistantInsights';
 
 type Kind = NonNullable<TransactionSuggestion['kind']>;
@@ -39,20 +40,41 @@ const kinds = (['expense', 'income', 'transfer'] as const).map((value) => ({
 export default function Assistant() {
   const { book, summary } = useHome();
   const provider = useLocalAssistant();
-  const [insights, setInsights] = useState(false);
-  if (insights && provider)
+  const [mode, setMode] = useState<'transaction' | 'insights' | 'planning'>('transaction');
+  if (mode === 'planning' && provider)
+    return (
+      <AssistantPlanning
+        key={book.revision}
+        book={book}
+        summary={summary}
+        session={provider.sessionSignal}
+        close={() => setMode('transaction')}
+      />
+    );
+  if (mode === 'insights' && provider)
     return (
       <AssistantInsights
         book={book}
         summary={summary}
         session={provider.sessionSignal}
-        switchMode={() => setInsights(false)}
+        switchMode={() => setMode('transaction')}
       />
     );
-  return <AssistantTransaction openInsights={() => setInsights(true)} />;
+  return (
+    <AssistantTransaction
+      openInsights={() => setMode('insights')}
+      openPlanning={() => setMode('planning')}
+    />
+  );
 }
 
-function AssistantTransaction({ openInsights }: { openInsights: () => void }) {
+function AssistantTransaction({
+  openInsights,
+  openPlanning,
+}: {
+  openInsights: () => void;
+  openPlanning: () => void;
+}) {
   const { book, save } = useHome();
   const provider = useLocalAssistant();
   const request = useRef<AbortController | null>(null);
@@ -182,6 +204,11 @@ function AssistantTransaction({ openInsights }: { openInsights: () => void }) {
         label="Mode tanya keuangan"
         disabled={!provider || confirm.busy}
         onPress={openInsights}
+      />
+      <Button
+        label="Simulasi keuangan"
+        disabled={!provider || confirm.busy}
+        onPress={openPlanning}
       />
       {!message && (
         <View style={ui.card}>

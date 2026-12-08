@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 5C.2 — Simulasi keuangan lokal
+
+Asisten menyediakan tujuh simulasi baca-saja dengan asumsi yang dapat diedit, periode WIB dan ringkasan dalam rupiah. Hasil dan input dibersihkan ketika sesi terkunci.
+
 ## Fase 5C.1 — Pertanyaan keuangan lokal
 
 Mode tanya menampilkan ringkasan aktual, posisi kini, serta tagihan terjadwal dari buku lokal. Setiap jawaban menyertakan periode WIB dan sumber perhitungan.

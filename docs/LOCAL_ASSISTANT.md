@@ -35,3 +35,21 @@ Verifikasi native yang tertunda mencakup kompilasi Swift dengan SDK iOS, hasil p
 Di **Asisten lokal → Mode tanya keuangan**, gunakan satu topik per pertanyaan, misalnya “Pemasukan hari ini”, “Pengeluaran bulan ini dompet BCA kategori Makanan”, “Peringkat kategori minggu ini”, atau “Bandingkan pengeluaran bulan ini dengan bulan lalu”. Aktivitas menerima periode kalender WIB dan rentang ISO dengan awal dan akhir inklusif. Rata-rata memakai seluruh hari kalender dalam rentang. Perbandingan memakai panjang periode kalender yang setara hingga hari ini. Filter induk kategori mencakup turunannya dan riwayat tetap mencakup kategori arsip.
 
 Saldo, tabungan dan sisa pokok adalah posisi terkini. Anggaran memakai periode tiap aturan aktif. Proyeksi tagihan menampilkan jadwal pengeluaran dan jatuh tempo utang mendatang yang belum tercatat sebagai pembayaran. Periode bawaan tagihan adalah tujuh hari termasuk hari ini. Gunakan nama eksplisit setelah kata “dompet” atau “kategori” jika filter berlaku. Mode ini menghitung angka secara deterministik dari snapshot di sesi yang sedang terbuka. Penguncian menghapus pertanyaan dan jawaban dari memori.
+
+## Simulasi keuangan
+
+Buka **Asisten lokal → Simulasi keuangan**. Setiap hasil memakai satu revisi buku yang terotorisasi, nominal rupiah bulat dan tanggal WIB. Mengedit input membuang hasil lama. Perubahan revisi buku atau penguncian sesi membersihkan skenario. Seluruh perhitungan berjalan lokal.
+
+| Simulasi | Arti hasil |
+| --- | --- |
+| Batas belanja harian | Dana bebas sesudah seluruh pembayaran dalam horizon dibagi jumlah hari, dibulatkan ke bawah. Setiap anggaran umum aktif membatasi hasil sesuai sisa hari periodenya, setelah memperhitungkan beban biasa terjadwal yang terlihat dalam horizon. Anggaran kategori dan dompet berlaku pada cakupannya sendiri. |
+| Proyeksi arus kas | Saldo tercatat ditambah penerimaan terjadwal, dikurangi pembayaran dalam horizon. Alokasi sudah termasuk dalam saldo tercatat. |
+| Kemampuan membeli | Dana bebas sekarang dikurangi tagihan dan harga yang dimasukkan. Selisih menunjukkan sisa atau kekurangan secara gabungan di semua dompet. |
+| Kesiapan membayar tagihan | Membandingkan seluruh pembayaran dalam horizon dengan dana bebas sekarang. Pokok lewat jatuh tempo dan kejadian tertunda masuk dalam perhitungan. |
+| Target tabungan | Sisa target setelah alokasi dibagi jumlah hari hingga tanggal simulasi, dibulatkan ke atas. Untuk target tanpa tenggat atau yang sudah terlewat, isi tanggal simulasi baru. |
+| Pelunasan utang | Sisa pokok dibagi pembayaran pokok bulanan, dibulatkan ke atas. Jumlah bulan mengasumsikan satu pembayaran setiap bulan. Bunga dan biaya memerlukan perhitungan terpisah. |
+| Dana darurat | Biaya bulanan yang diisi × bulan perlindungan. Jika biaya dikosongkan, dasar perhitungan adalah pengeluaran biasa tercatat bulan kalender sebelumnya. Pengguna dapat mengoreksi biaya jika catatan belum lengkap. |
+
+Periode kas mencakup hari ini hingga maksimal 92 hari. Proyeksi mengasumsikan pembayaran sesuai jadwal dan pelunasan sisa utang pada jatuh tempo. Angsuran pokok hingga jatuh tempo mengurangi sisa yang diproyeksikan, dan hanya bunga serta biaya cicilan yang memakan anggaran. Setelah pelunasan proyeksi, cicilan lanjutan atas pokok tersebut dikecualikan. Piutang masuk dalam proyeksi penerimaan apabila ada jadwal penagihan. Pendapatan historis tidak diekstrapolasi. Saldo lintas dompet mengikuti ringkasan buku, sehingga kebutuhan likuiditas tiap dompet perlu diperiksa terpisah.
+
+Identitas kejadian menghindari duplikasi antara jadwal dan pembayaran tercatat. Kejadian yang dilewati atau dibatalkan dikecualikan. Antrean tanggal lampau yang belum diproses, kejadian yang perlu ditinjau, atau saldo yang sudah mencakup entri bertanggal mendatang memerlukan peninjauan sebelum proyeksi kas ditampilkan.
