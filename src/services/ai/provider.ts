@@ -29,6 +29,7 @@ export interface TransactionSuggestion {
 
 export interface LocalFinancialAssistant {
   readonly execution: 'on-device';
+  readonly sessionSignal: AbortSignal;
   isAvailable(): Promise<boolean>;
   availability(): Promise<{
     device: DeviceCapability;
@@ -89,6 +90,7 @@ export function createAssistant(
   }
   return {
     execution: 'on-device',
+    sessionSignal: session,
     async isAvailable() {
       return !session.aborted && active();
     },

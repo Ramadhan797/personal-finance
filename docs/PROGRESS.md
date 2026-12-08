@@ -233,3 +233,7 @@ Tujuh tes provider lulus menggunakan adaptor native tiruan. Cakupan meliputi kel
 Cabang `feat/local-ai` melanjutkan `c6c5af1114558fc4d7af5297a22a97864234fbe8`. Parser mengenali nominal Rupiah sehari-hari, pemasukan, pengeluaran, transfer dan tanggal WIB. Dompet dan kategori aktif diambil dari snapshot baca-saja buku terotorisasi yang diberikan pemanggil. AI menerima teks saja. Nominal AI diverifikasi dengan parser deterministik. ID serta tanggal berasal dari parser dan setiap draf tetap memerlukan konfirmasi. Jalur ini mempertahankan pembatalan sesi, SQLite v5 dan IndexedDB v4.
 
 Tiga belas tes terarah parser/provider, TypeScript dan ESLint lulus. Cakupan meliputi negasi, rencana, banyak nominal, mata uang asing, tanggal invalid, subkategori ganda, dompet arsip, transfer dan pembatalan dengan generasi tiruan. Ekspor web lulus. Expo Doctor mencapai 18/20 karena dua layanan metadata eksternal terhalang. Validasi skema model transfer pada iPhone masih menunggu kompilasi dan pengujian native. [Bentuk masukan yang didukung](LOCAL_ASSISTANT.md)
+
+## Fase 5B.2 · Konfirmasi transaksi asisten
+
+Cabang `feat/local-ai` melanjutkan `7135fc3ccc6b5d408118c2c828998cb2f4db9425`. Jalur konfirmasi meneruskan revisi draf dan sinyal sesi ke perintah serta transaksi penyimpanan yang sudah ada. Tes SQLite memverifikasi penolakan sesi lama, rollback saat sesi berakhir sebelum komit, dan penolakan ID draf yang telah tersimpan.
