@@ -241,3 +241,7 @@ Cabang `feat/local-ai` melanjutkan `7135fc3ccc6b5d408118c2c828998cb2f4db9425`. J
 Checkpoint perlindungan konfirmasi `d315ef219b19b243f3a53dde3be46cd85b75f8cd` terverifikasi di GitHub. Beranda kini membuka layar Asisten lokal. Pengguna dapat memakai contoh, membatalkan permintaan, mengedit draf, dan mengonfirmasi setelah seluruh bidang wajib valid. Draf dan percakapan berada di memori sesi. Tanggal tanpa waktu disimpan pada pukul 00.00 WIB. Draf dengan revisi lama perlu dibuat ulang.
 
 TypeScript, ESLint, ekspor web dan 14 tes terarah lulus. Chromium produksi 390 × 844 menguji draf ambigu, pembuangan draf, edit, pengeluaran, pemasukan, transfer, klik konfirmasi ganda, konflik revisi antartab dan penguncian sewaktu IndexedDB menulis. Penguncian membatalkan transaksi yang belum dikomit dan membersihkan percakapan. Tes provider tiruan mencakup pembatalan generasi yang masih berjalan. Expo Doctor menyelesaikan 18/20 pemeriksaan karena dua layanan metadata eksternal tidak dapat diakses. Inferensi dan penguncian aktual pada iPhone masih memerlukan pengujian native. [Tangkapan layar draf sintetis](media/fase-5b2/asisten.png)
+
+## Fase 5C.1 · Jawaban keuangan lokal
+
+Cabang `feat/local-ai` melanjutkan `7d752d361114092d18fe319db29070f9aa3f0934`. Layanan baca-saja menjawab pertanyaan Indonesia dari snapshot terotorisasi menggunakan perhitungan buku dan kalender yang sama dengan layar keuangan. Empat tes terarah mencakup WIB, transfer, kategori arsip, posisi pokok dan pembatalan sesi.
