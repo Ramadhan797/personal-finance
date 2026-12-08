@@ -36,12 +36,19 @@ export const cipher: Cipher = {
   },
 };
 export async function deliver(envelope: string, _epoch: number, signal: AbortSignal) {
+  return download(envelope, 'kpc', signal);
+}
+export function download(data: string, extension: 'csv' | 'kpc', signal: AbortSignal) {
   if (signal.aborted || document.hidden) return false;
-  const url = URL.createObjectURL(new Blob([envelope], { type: 'application/octet-stream' }));
+  const url = URL.createObjectURL(
+    new Blob([data], {
+      type: extension === 'csv' ? 'text/csv;charset=utf-8' : 'application/octet-stream',
+    }),
+  );
   const a = document.createElement('a');
   try {
     a.href = url;
-    a.download = 'keuangan-' + Date.now() + '.kpc';
+    a.download = 'keuangan-' + Date.now() + '.' + extension;
     document.body.appendChild(a);
     a.click();
     return true;
@@ -80,3 +87,6 @@ export async function pickBackup(limit: number): Promise<string | null> {
     throw new Error('Pilih berkas .kpc hingga 16 MiB.');
   return file.text();
 }
+
+export const deliverCsv = async (data: string, _epoch: number, signal: AbortSignal) =>
+  download(data, 'csv', signal);

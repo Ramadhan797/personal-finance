@@ -20,6 +20,7 @@ const native = () =>
       header: string,
       data: string,
     ): Promise<string>;
+    exportCsv(data: string, epoch: number): Promise<boolean>;
     exportBackup(data: string, epoch: number): Promise<boolean>;
     cancelBackup(): Promise<void>;
   }>('PinKdf');
@@ -27,7 +28,16 @@ export const cipher: Cipher = {
   randomHex: async (size) => hex(await getRandomBytesAsync(size)),
   seal: (...args) => native().sealBackup(...args),
 };
-export async function deliver(data: string, epoch: number, signal: AbortSignal) {
+export const deliver = (data: string, epoch: number, signal: AbortSignal) =>
+  share('exportBackup', data, epoch, signal);
+export const deliverCsv = (data: string, epoch: number, signal: AbortSignal) =>
+  share('exportCsv', data, epoch, signal);
+async function share(
+  method: 'exportBackup' | 'exportCsv',
+  data: string,
+  epoch: number,
+  signal: AbortSignal,
+) {
   if (signal.aborted) return false;
   const cancel = () => {
     void native()
@@ -36,7 +46,7 @@ export async function deliver(data: string, epoch: number, signal: AbortSignal) 
   };
   signal.addEventListener('abort', cancel);
   try {
-    return await native().exportBackup(data, epoch);
+    return await native()[method](data, epoch);
   } finally {
     signal.removeEventListener('abort', cancel);
   }

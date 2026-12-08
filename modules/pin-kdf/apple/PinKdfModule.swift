@@ -21,6 +21,11 @@ public final class PinKdfModule: Module {
         try BackupExport.shared.present(envelope, epoch: epoch, from: self.appContext?.utilities?.currentViewController(), result: promise)
       }
     }.runOnQueue(.main)
+    AsyncFunction("exportCsv") { (envelope: String, epoch: Int, promise: Promise) throws in
+      try MainActor.assumeIsolated {
+        try BackupExport.shared.present(envelope, epoch: epoch, csv: true, from: self.appContext?.utilities?.currentViewController(), result: promise)
+      }
+    }.runOnQueue(.main)
     AsyncFunction("cancelBackup") {
       MainActor.assumeIsolated { BackupExport.shared.cancel() }
     }.runOnQueue(.main)

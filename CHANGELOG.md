@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 4C.1 — Ekspor laporan CSV
+
+Profil menyediakan tujuh laporan CSV berbahasa Indonesia dengan peringatan berkas terbuka dan pemeriksaan PIN setiap ekspor bila aktif.
+
 ## Fase 4B.2 — Pemulihan cadangan
 
 Pemulihan dari Profil atau layar dompet pertama menyediakan pratinjau dan penggantian atomik. Buku yang berisi data memerlukan cadangan pengaman terverifikasi. Perlindungan PIN perangkat tetap berlaku.
