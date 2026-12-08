@@ -206,3 +206,12 @@ Checkpoint implementasi `76f2ab78ecb28876e29e0cdbb651bb89f357e63c` terverifikasi
 ## Fase 4D · Perbaikan hasil audit
 
 Audit cabang `feat/security-backup` dimulai pada `304706c83ef840262cddf4dd4d982d54575646e8` terhadap `main` pada `3770df7ab4296e3f208910f66d21e5019b4dcd7f`. Ekspor kini memeriksa ukuran akhir berkas sebelum penyerahan. Pemulihan memeriksa hari WIB dan identitas aturan/peringatan anggaran serta tanggal entri bunga. Buku kosong yang telah dipulihkan dapat diganti kembali dari onboarding. Kategori yang diedit tetap memerlukan pengaman. Tes terarah backup dan restore lulus, termasuk batas tepat 16 MiB dan satu byte di atasnya.
+
+### QA akhir Fase 4
+
+Checkpoint perbaikan terverifikasi di GitHub pada `72b199652ec36bdcdb6e228d03b4645d0d435f4e`. Temuan sedang yang diperbaiki mencakup ketidaksesuaian batas ukuran ekspor/impor dan penerimaan aturan anggaran atau tanggal bunga yang tidak konsisten. Temuan rendah yang diperbaiki adalah hambatan pemulihan berikutnya pada buku kosong yang revisinya sudah meningkat.
+
+- Suite penuh dijalankan sekali. Seluruh 73 tes Node/SQLite lulus, dengan nol tes dilewati. Cakupan mencakup derivasi PIN, pembatasan percobaan persisten, kegagalan biometrik simulasi, nonce, tag, metadata, kredensial yang dikecualikan, penolakan snapshot cacat, rollback dan pemrosesan jadwal tanpa duplikasi.
+- Lima regresi Chromium produksi lulus untuk PIN dan delapan tautan langsung, unduhan .kpc dan dekripsi independen, pemulihan termasuk pengaman dan konflik antartab, serta unduhan CSV dan PDF dengan PIN dan penguncian saat ekspor.
+- TypeScript, ESLint, ekspor web dan bundel Hermes iOS lulus. Percobaan ulang tunggal Expo Doctor menghasilkan 18/20. Koneksi skema Expo ditolak dan layanan metadata React Native Directory gagal memberikan respons yang diharapkan.
+- Risiko sedang tersisa jika pihak lain mendapatkan salinan buku SQLite. Uji Linux dapat membaca nama dan saldo sintetis tanpa kunci basis data. Batas bukti audit dan uji iPhone yang masih terbuka tercatat pada [penyimpanan](BACKUP.md) dan [pengujian native](BUILD_IOS.md).

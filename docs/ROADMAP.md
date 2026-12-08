@@ -20,3 +20,7 @@ Target tabungan, alokasi virtual, utang/piutang dan pembayaran manual tersedia p
 ### Posisi setelah Fase 3D
 
 Cabang Fase 3 memuat statistik, anggaran, target tabungan, utang/piutang, pemasukan dan pengeluaran berulang, langganan, cicilan serta kalender. Verifikasi otomatis, SQLite dan Chromium tercatat di [progres](PROGRESS.md). Tahap berikutnya adalah peninjauan PR dan pengujian Release pada iPhone, termasuk migrasi v4 ke v5, proses terputus dan buka ulang dalam mode pesawat. Fase 4 tetap menjadi pekerjaan terpisah.
+
+### Posisi setelah Fase 4D
+
+Implementasi PIN dan Face ID, kunci sesi, cadangan terenkripsi, pemulihan atomik serta laporan CSV/PDF tersedia di `feat/security-backup`. Sebelum rilis, selesaikan pemeriksaan perangkat fisik dan ulangi pemeriksaan metadata Expo ketika layanannya dapat diakses. [Matriks pengujian iPhone](BUILD_IOS.md)

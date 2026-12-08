@@ -40,3 +40,14 @@ Uji pada build native baru di iPhone Face ID: izin ditolak, pembatalan, wajah ti
 ## Memeriksa ekspor cadangan di iPhone
 
 Bangun ulang modul native. Gunakan buku sintetis yang mencakup arsip, anggaran, alokasi, cicilan dan kejadian berulang. Dari Profil, buat cadangan dengan frasa yang mencakup karakter Unicode, masukkan PIN saat ini, lalu pilih Simpan ke File. Periksa berkas di luar aplikasi terhadap spesifikasi format v1. Ulangi dengan pembatalan lembar berbagi, penguncian saat derivasi dan penutupan paksa saat berkas sementara tersedia. Setelah buka ulang, periksa direktori sementara dan pastikan buku asli tetap utuh. [Format cadangan](BACKUP.md)
+
+## Gerbang verifikasi perangkat setelah audit 4D
+
+Gunakan build Release dengan buku sintetis, PIN aktif, transaksi berulang, dan dua buku dengan saldo berbeda.
+
+1. Ulangi matriks PIN, Face ID dan snapshot pemilih aplikasi di atas. Buka tautan langsung ke cadangan, CSV dan PDF setelah peluncuran dingin. Periksa jeda yang tersisa setelah tutup paksa.
+2. Periksa atribut Data Protection pada keuangan.db dan setiap berkas WAL, SHM atau jurnal yang dibuat saat menulis. Catat perilaku sebelum buka kunci pertama, sesudah penguncian ulang dan saat membuat cadangan sistem. Catat versi iOS, build dan hasil aktual.
+3. Dalam mode pesawat, simpan .kpc melalui File, buka dari pemilih dokumen, cocokkan pratinjau dan verifikasi pengaman buku tujuan. Hentikan proses saat penulisan. Setelah buka ulang periksa revisi, saldo, relasi historis dan identitas kejadian jadwal.
+4. Unduh atau bagikan CSV dan PDF dengan PIN benar. Ulangi dengan PIN salah, pembatalan lembar berbagi, penguncian dan penghentian paksa. Periksa direktori sementara setelah buka ulang. Verifikasi berkas yang berhasil disimpan melalui File. PDF menggunakan DM Sans tertanam dan menampilkan tanda tanya untuk glif yang tidak dicakup, termasuk sebagian emoji.
+
+Ekspor bundel Hermes pada Linux memeriksa pemaketan JavaScript. Kompilasi Swift, Keychain perangkat, kelas proteksi berkas, snapshot sistem dan integrasi File memerlukan build native.
