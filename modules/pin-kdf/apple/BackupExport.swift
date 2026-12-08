@@ -19,7 +19,7 @@ final class BackupExport: NSObject {
     try? FileManager.default.removeItem(at: directory)
   }
 
-  func present(_ envelope: String, epoch: Int, csv: Bool = false, from host: UIViewController?, result: Promise) throws {
+  func present(_ envelope: String, epoch: Int, fileExtension: String = "kpc", from host: UIViewController?, result: Promise) throws {
     guard pending == nil, let host, host.viewIfLoaded?.window != nil,
           UIApplication.shared.applicationState == .active,
           PrivacyCover.shared.current["epoch"] == Double(epoch) else {
@@ -28,8 +28,15 @@ final class BackupExport: NSObject {
     }
     do {
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      let url = directory.appendingPathComponent("Keuangan-\(UUID().uuidString)").appendingPathExtension(csv ? "csv" : "kpc")
-      try Data(envelope.utf8).write(to: url, options: [.atomic, .completeFileProtection])
+      let url = directory.appendingPathComponent("Keuangan-\(UUID().uuidString)").appendingPathExtension(fileExtension)
+      let data: Data
+      if fileExtension == "pdf" {
+        guard let decoded = Data(base64Encoded: envelope) else { throw BackupError.invalidInput }
+        data = decoded
+      } else {
+        data = Data(envelope.utf8)
+      }
+      try data.write(to: url, options: [.atomic, .completeFileProtection])
       let controller = UIActivityViewController(activityItems: [url], applicationActivities: nil)
       controller.popoverPresentationController?.sourceView = host.view
       controller.completionWithItemsHandler = { [weak self, weak controller] _, completed, _, error in

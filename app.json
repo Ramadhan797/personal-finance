@@ -29,7 +29,8 @@
         {
           "faceIDPermission": "Izinkan Keuangan Pribadi memakai Face ID untuk membuka aplikasi."
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "web": {
       "bundler": "metro",

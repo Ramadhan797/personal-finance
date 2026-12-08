@@ -18,7 +18,7 @@ export const reports = {
   schedules: 'Jadwal berulang',
 };
 export type Report = keyof typeof reports;
-type Cell = string | number;
+export type Cell = string | number;
 export function encodeCsv(rows: Cell[][]) {
   function field(v: Cell) {
     if (typeof v === 'number') {
@@ -38,6 +38,18 @@ export function reportCsv(
   wallet = '',
   category = '',
 ) {
+  return encodeCsv(reportRows(b, kind, now, range, wallet, category));
+}
+
+export function reportRows(
+  b: Book,
+  kind: Report,
+  now: number,
+  range: Range | null,
+  wallet = '',
+  category = '',
+  snapshot?: ReturnType<typeof overview>,
+) {
   const rows: Cell[][] = [];
   const names = new Map(b.wallets.map((w) => [w.id, w.name]));
   const cats = new Map(b.categories.map((c) => [c.id, c.name]));
@@ -47,7 +59,7 @@ export function reportCsv(
   switch (kind) {
     case 'transactions': {
       if (!range) throw new Error('Rentang tanggal tidak valid.');
-      const summary = overview(b);
+      const summary = snapshot ?? overview(b);
       rows.push([
         'Tanggal WIB',
         'Judul',
@@ -102,7 +114,7 @@ export function reportCsv(
       break;
     }
     case 'wallets': {
-      const { balances } = overview(b);
+      const { balances } = snapshot ?? overview(b);
       rows.push(['Dompet', 'Status', 'Saldo awal (Rp)', 'Saldo saat ekspor (Rp)']);
       for (const w of b.wallets)
         if (!wallet || w.id === wallet)
@@ -221,5 +233,5 @@ export function reportCsv(
           ]);
       }
   }
-  return encodeCsv(rows);
+  return rows;
 }

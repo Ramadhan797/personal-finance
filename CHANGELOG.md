@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 4C.2 — Laporan keuangan PDF
+
+Profil menyediakan laporan PDF A4 dengan filter WIB, ringkasan aktivitas, posisi keuangan, proyeksi jadwal, dan opsi rincian transaksi. Pembuatan menggunakan satu snapshot dan meminta PIN saat perlindungan aktif.
+
 ## Fase 4C.1 — Ekspor laporan CSV
 
 Profil menyediakan tujuh laporan CSV berbahasa Indonesia dengan peringatan berkas terbuka dan pemeriksaan PIN setiap ekspor bila aktif.

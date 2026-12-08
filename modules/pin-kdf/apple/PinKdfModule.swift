@@ -23,7 +23,12 @@ public final class PinKdfModule: Module {
     }.runOnQueue(.main)
     AsyncFunction("exportCsv") { (envelope: String, epoch: Int, promise: Promise) throws in
       try MainActor.assumeIsolated {
-        try BackupExport.shared.present(envelope, epoch: epoch, csv: true, from: self.appContext?.utilities?.currentViewController(), result: promise)
+        try BackupExport.shared.present(envelope, epoch: epoch, fileExtension: "csv", from: self.appContext?.utilities?.currentViewController(), result: promise)
+      }
+    }.runOnQueue(.main)
+    AsyncFunction("exportPdf") { (envelope: String, epoch: Int, promise: Promise) throws in
+      try MainActor.assumeIsolated {
+        try BackupExport.shared.present(envelope, epoch: epoch, fileExtension: "pdf", from: self.appContext?.utilities?.currentViewController(), result: promise)
       }
     }.runOnQueue(.main)
     AsyncFunction("cancelBackup") {

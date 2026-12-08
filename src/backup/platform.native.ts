@@ -20,6 +20,7 @@ const native = () =>
       header: string,
       data: string,
     ): Promise<string>;
+    exportPdf(data: string, epoch: number): Promise<boolean>;
     exportCsv(data: string, epoch: number): Promise<boolean>;
     exportBackup(data: string, epoch: number): Promise<boolean>;
     cancelBackup(): Promise<void>;
@@ -32,8 +33,10 @@ export const deliver = (data: string, epoch: number, signal: AbortSignal) =>
   share('exportBackup', data, epoch, signal);
 export const deliverCsv = (data: string, epoch: number, signal: AbortSignal) =>
   share('exportCsv', data, epoch, signal);
+export const deliverPdf = (data: string, epoch: number, signal: AbortSignal) =>
+  share('exportPdf', data, epoch, signal);
 async function share(
-  method: 'exportBackup' | 'exportCsv',
+  method: 'exportBackup' | 'exportCsv' | 'exportPdf',
   data: string,
   epoch: number,
   signal: AbortSignal,

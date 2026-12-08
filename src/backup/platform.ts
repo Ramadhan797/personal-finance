@@ -38,11 +38,16 @@ export const cipher: Cipher = {
 export async function deliver(envelope: string, _epoch: number, signal: AbortSignal) {
   return download(envelope, 'kpc', signal);
 }
-export function download(data: string, extension: 'csv' | 'kpc', signal: AbortSignal) {
+export function download(data: BlobPart, extension: 'csv' | 'kpc' | 'pdf', signal: AbortSignal) {
   if (signal.aborted || document.hidden) return false;
   const url = URL.createObjectURL(
     new Blob([data], {
-      type: extension === 'csv' ? 'text/csv;charset=utf-8' : 'application/octet-stream',
+      type:
+        extension === 'csv'
+          ? 'text/csv;charset=utf-8'
+          : extension === 'pdf'
+            ? 'application/pdf'
+            : 'application/octet-stream',
     }),
   );
   const a = document.createElement('a');
@@ -90,3 +95,11 @@ export async function pickBackup(limit: number): Promise<string | null> {
 
 export const deliverCsv = async (data: string, _epoch: number, signal: AbortSignal) =>
   download(data, 'csv', signal);
+
+export const deliverPdf = async (data: string, _epoch: number, signal: AbortSignal) =>
+  !signal.aborted &&
+  download(
+    Uint8Array.from(atob(data), (c) => c.charCodeAt(0)),
+    'pdf',
+    signal,
+  );
