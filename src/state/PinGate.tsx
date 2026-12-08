@@ -16,7 +16,7 @@ import { pinService, pinNotice, watchPin } from '../security/pinPlatform';
 import * as privacy from '../security/privacy';
 import { expired } from '../security/session';
 import { createAssistant, type LocalFinancialAssistant } from '../services/ai/provider';
-import { detectDevice } from '../services/ai/device';
+import { detectDevice, inferTransaction } from '../services/ai/device';
 import { AssistantContext } from '../services/ai/AssistantSession';
 
 export const LockSession = createContext(() => {});
@@ -98,6 +98,7 @@ export function PinGate({ children }: { children: ReactNode }) {
               detectDevice,
               session.current.signal,
               () => AppState.currentState === 'active',
+              inferTransaction,
             ),
           );
         }

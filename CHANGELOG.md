@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 5A.2 — Inferensi Apple di perangkat
+
+Provider dapat mengekstrak usulan melalui Foundation Models bila model siap dan mendukung id-ID. Setiap hasil divalidasi dan diberi sumber. Penguncian membatalkan generasi dan seluruh draf tetap memerlukan konfirmasi.
+
 ## Fase 5A.1 — Fondasi asisten lokal
 
 Provider membaca kemampuan perangkat atas permintaan dan menghasilkan draf Rupiah melalui aturan lokal selama sesi aktif. Setiap usulan memerlukan peninjauan dan konfirmasi pengguna.
