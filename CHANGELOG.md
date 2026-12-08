@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 5C.1 — Pertanyaan keuangan lokal
+
+Mode tanya menampilkan ringkasan aktual, posisi kini, serta tagihan terjadwal dari buku lokal. Setiap jawaban menyertakan periode WIB dan sumber perhitungan.
+
 ## Fase 5B.2 — Antarmuka asisten lokal
 
 Beranda menyediakan percakapan singkat, peninjauan draf dan konfirmasi transaksi. Penyimpanan memeriksa revisi buku dan status sesi.

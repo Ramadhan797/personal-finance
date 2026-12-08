@@ -245,3 +245,5 @@ TypeScript, ESLint, ekspor web dan 14 tes terarah lulus. Chromium produksi 390 �
 ## Fase 5C.1 · Jawaban keuangan lokal
 
 Cabang `feat/local-ai` melanjutkan `7d752d361114092d18fe319db29070f9aa3f0934`. Layanan baca-saja menjawab pertanyaan Indonesia dari snapshot terotorisasi menggunakan perhitungan buku dan kalender yang sama dengan layar keuangan. Empat tes terarah mencakup WIB, transfer, kategori arsip, posisi pokok dan pembatalan sesi.
+
+Checkpoint perhitungan `5052d2d784fb97be810eb9599d94936372c5773d` sudah diverifikasi di GitHub. Mode tanya menampilkan kartu, periode WIB, cakupan, sumber dan rincian tanpa menyediakan aksi penyimpanan. Chromium produksi 390 × 844 memverifikasi pengeluaran Rp25.000, filter kategori/dompet, saldo Rp975.000, klarifikasi, proyeksi kosong dan pembersihan setelah kunci. Snapshot IndexedDB tetap sama sebelum dan sesudah mode tanya. Seluruh 18 tes terarah, TypeScript, ESLint dan ekspor web lulus. Expo Doctor mencapai 18/20 karena dua layanan metadata tidak dapat diakses. Pengujian perangkat fisik belum dilakukan. [Contoh sintaks dan arti angka](LOCAL_ASSISTANT.md)

@@ -10,6 +10,7 @@ import { useLocalAssistant } from '../services/ai/AssistantSession';
 import type { TransactionSuggestion } from '../services/ai/provider';
 import { parseJakarta } from '../utils/jakarta';
 import { parseRupiah } from '../utils/rupiah';
+import { AssistantInsights } from '../screens/AssistantInsights';
 
 type Kind = NonNullable<TransactionSuggestion['kind']>;
 type Draft = {
@@ -36,6 +37,22 @@ const kinds = (['expense', 'income', 'transfer'] as const).map((value) => ({
 }));
 
 export default function Assistant() {
+  const { book, summary } = useHome();
+  const provider = useLocalAssistant();
+  const [insights, setInsights] = useState(false);
+  if (insights && provider)
+    return (
+      <AssistantInsights
+        book={book}
+        summary={summary}
+        session={provider.sessionSignal}
+        switchMode={() => setInsights(false)}
+      />
+    );
+  return <AssistantTransaction openInsights={() => setInsights(true)} />;
+}
+
+function AssistantTransaction({ openInsights }: { openInsights: () => void }) {
   const { book, save } = useHome();
   const provider = useLocalAssistant();
   const request = useRef<AbortController | null>(null);
@@ -161,6 +178,11 @@ export default function Assistant() {
       title="Asisten lokal"
       subtitle="Ceritakan transaksi dalam satu kalimat. Tinjau drafnya sebelum menyimpan."
     >
+      <Button
+        label="Mode tanya keuangan"
+        disabled={!provider || confirm.busy}
+        onPress={openInsights}
+      />
       {!message && (
         <View style={ui.card}>
           <Text style={ui.label}>Contoh percakapan</Text>
