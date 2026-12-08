@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 5B.2 — Antarmuka asisten lokal
+
+Beranda menyediakan percakapan singkat, peninjauan draf dan konfirmasi transaksi. Penyimpanan memeriksa revisi buku dan status sesi.
+
 ## Fase 5B.1 — Parser transaksi Indonesia
 
 Parser menerima satuan Rupiah sehari-hari, transfer antar-dompet, kategori dinamis dan tanggal WIB. Setiap usulan tetap memerlukan peninjauan dan konfirmasi.
