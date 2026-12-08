@@ -247,3 +247,9 @@ TypeScript, ESLint, ekspor web dan 14 tes terarah lulus. Chromium produksi 390 �
 Cabang `feat/local-ai` melanjutkan `7d752d361114092d18fe319db29070f9aa3f0934`. Layanan baca-saja menjawab pertanyaan Indonesia dari snapshot terotorisasi menggunakan perhitungan buku dan kalender yang sama dengan layar keuangan. Empat tes terarah mencakup WIB, transfer, kategori arsip, posisi pokok dan pembatalan sesi.
 
 Checkpoint perhitungan `5052d2d784fb97be810eb9599d94936372c5773d` sudah diverifikasi di GitHub. Mode tanya menampilkan kartu, periode WIB, cakupan, sumber dan rincian tanpa menyediakan aksi penyimpanan. Chromium produksi 390 × 844 memverifikasi pengeluaran Rp25.000, filter kategori/dompet, saldo Rp975.000, klarifikasi, proyeksi kosong dan pembersihan setelah kunci. Snapshot IndexedDB tetap sama sebelum dan sesudah mode tanya. Seluruh 18 tes terarah, TypeScript, ESLint dan ekspor web lulus. Expo Doctor mencapai 18/20 karena dua layanan metadata tidak dapat diakses. Pengujian perangkat fisik belum dilakukan. [Contoh sintaks dan arti angka](LOCAL_ASSISTANT.md)
+
+## Fase 5C.2 · Mesin simulasi perencanaan lokal
+
+Cabang `feat/local-ai` melanjutkan checkpoint `16ff44a1f55841c3902c2fbec8809a5f2db6bc52`. Tujuh skenario membaca snapshot buku dan tanggal WIB. Dana bebas memakai saldo setelah alokasi. Proyeksi menelusuri identitas kejadian terjadwal dan mengurangi cicilan dari sisa pokok yang jatuh tempo. Antrean lampau yang belum diproses dan kejadian yang perlu ditinjau menghentikan proyeksi untuk menghindari angka yang menyesatkan.
+
+Delapan tes perencanaan sintetis lulus, meliputi kekurangan dana, pemasukan nol, anggaran bertumpang tindih, utang terlambat, identitas cicilan, batas tanggal kabisat, masukan tidak valid, batas rupiah aman dan pembatalan sesi. Integrasi layar dan uji Chromium menjadi checkpoint berikutnya.
