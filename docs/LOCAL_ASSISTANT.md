@@ -1,4 +1,4 @@
-# Penyedia asisten lokal · Fase 5A.2
+# Penyedia asisten lokal · Fase 5B.1
 
 Komponen di bawah PinGate memperoleh provider melalui `useLocalAssistant()`. Di luar sesi buku yang terbuka nilainya null. `isAvailable()` memeriksa sesi. `availability()` melaporkan kemampuan perangkat dan jalur yang bisa dipakai. Pada browser, status inferensi adalah `not-installed`. Pada native, `available` memerlukan modul yang cocok, SDK Foundation Models dengan compiler Swift 6.2+, iOS 26+, Apple Intelligence siap dan `supportsLocale(id-ID)`. Selain itu, provider memakai aturan. Sumber pada setiap hasil menunjukkan jalur yang benar-benar menghasilkan draf.
 
@@ -8,7 +8,13 @@ Modul Expo memeriksa kembali kesiapan tepat sebelum membuat `LanguageModelSessio
 
 Masukan yang memenuhi tata bahasa Rupiah diperiksa lebih dulu. Provider membandingkan nominal keluaran dengan token asli dan nilai integer positif yang aman, memeriksa kutipan judul dan bukti arah transaksi, serta menolak bidang tambahan. Draf AI memakai sumber `apple-foundation-models`. Jika bahasa tidak didukung, model sibuk, panggilan gagal atau bukti keluaran tidak cocok, hasil berasal dari `rules`. Jika sesi atau permintaan dibatalkan, pemanggil mendapat kesalahan pembatalan. Tugas Swift menerima pembatalan per ID serta saat iOS meninggalkan keadaan aktif. Hasil terlambat dibuang.
 
-Contoh `Beli kopi Rp25.000` menghasilkan usulan pengeluaran berjudul “Beli kopi” senilai 25000 rupiah. Kata awal *gaji*, *pemasukan*, dan *terima* menandai pemasukan, sedangkan *beli*, *bayar*, dan *pengeluaran* menandai pengeluaran. Nominal tunggal di akhir teks mengikuti parser Rupiah aplikasi. Nominal atau jenis yang belum jelas dapat bernilai null. Kategori dipilih saat peninjauan. Semua hasil bersifat sementara, diberi sumber masing-masing dan tanda wajib konfirmasi. Pemanggil berikutnya harus menampilkan draf, meminta pengguna memeriksa nominal, jenis, dompet, kategori dan tanggal, lalu memakai perintah transaksi biasa setelah konfirmasi. Provider hanya menerima teks dan sinyal pembatalan. Provider tidak memiliki akses tulis ke repositori. Penguncian, perpindahan ke latar belakang, dan pelepasan gerbang membatalkan sesi. Pemanggil dapat membatalkan satu permintaan dengan AbortSignal.
+### Parser transaksi Indonesia
+
+Contoh `TF 100k dari BCA ke Go Pay kemarin` menghasilkan usulan transfer Rp100.000 dengan tanggal WIB. Provider menerima snapshot baca-saja berisi nama, ID dan status arsip dompet serta nama, ID, jenis dan hubungan induk kategori dari buku yang sedang diotorisasi. Snapshot diberikan pemanggil sewaktu meminta usulan dan hanya digunakan parser. Model menerima teks pengguna tanpa snapshot atau metadata buku. Dompet dan kategori harus cocok dengan nama yang tersedia. Bentuk `kategori Kuliner/Kopi Susu` dapat memperjelas subkategori dengan nama berulang.
+
+Satuan `rb`, `ribu`, `k`, `jt`, dan `juta` mendukung koma desimal jika hasil akhirnya Rupiah bulat. Bentuk `Rp25.000` memakai titik ribuan. Tanggal ISO, tanggal numerik hari/bulan/tahun, nama bulan Indonesia, hari ini, kemarin, besok, lusa dan hitungan hari lampau ditafsirkan dalam WIB. Tanggal tanpa tahun memakai tahun berjalan di WIB. Tanpa tanggal yang jelas, draf membiarkan tanggal kosong. Negasi dan rencana mengosongkan bidang transaksi. Nominal ganda, mata uang asing dan nilai ambigu dibiarkan kosong. Parser mencakup bentuk yang didokumentasikan dan kosa kata terbatas.
+
+Konfirmasi tetap wajib. Pemanggil harus menampilkan draf, meminta pengguna memeriksa nominal, jenis, dompet, kategori dan tanggal, lalu memakai perintah transaksi biasa setelah konfirmasi. Penguncian, perpindahan ke latar belakang, dan pelepasan gerbang membatalkan sesi. Pemanggil dapat membatalkan satu permintaan dengan AbortSignal.
 
 ## Pilihan mesin untuk evaluasi perangkat
 

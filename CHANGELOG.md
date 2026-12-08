@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 5B.1 — Parser transaksi Indonesia
+
+Parser menerima satuan Rupiah sehari-hari, transfer antar-dompet, kategori dinamis dan tanggal WIB. Setiap usulan tetap memerlukan peninjauan dan konfirmasi.
+
 ## Fase 5A.2 — Inferensi Apple di perangkat
 
 Provider dapat mengekstrak usulan melalui Foundation Models bila model siap dan mendukung id-ID. Setiap hasil divalidasi dan diberi sumber. Penguncian membatalkan generasi dan seluruh draf tetap memerlukan konfirmasi.

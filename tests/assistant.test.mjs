@@ -35,6 +35,9 @@ test('usulan rupiah deterministik wajib ditinjau', async () => {
     title: 'Beli kopi',
     kind: 'expense',
     categoryId: null,
+    walletId: null,
+    targetWalletId: null,
+    date: null,
     amount: 25000,
   });
   assert.deepEqual(await provider.suggestTransaction(text), draft);
@@ -93,6 +96,9 @@ test('generasi terstruktur menjadi draf berlabel dengan bukti yang cocok', async
     amount: 25000,
     kind: 'expense',
     categoryId: null,
+    walletId: null,
+    targetWalletId: null,
+    date: null,
     requiresConfirmation: true,
     source: 'apple-foundation-models',
   });

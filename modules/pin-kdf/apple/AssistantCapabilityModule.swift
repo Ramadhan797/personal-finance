@@ -11,7 +11,7 @@ private struct ExtractedTransaction {
   var title: String
   @Guide(description: "Copy the exact positive Rupiah amount token from the input, preserving separators.")
   var amountText: String
-  @Guide(description: "Transaction direction from explicit wording.", .anyOf(["income", "expense", "unknown"]))
+  @Guide(description: "Transaction direction from explicit wording.", .anyOf(["income", "expense", "transfer", "unknown"]))
   var kind: String
 }
 #endif
