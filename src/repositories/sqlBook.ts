@@ -1,7 +1,24 @@
+import { replacement } from '../backup/restore.ts';
+import { columns } from '../database/bookColumns.ts';
 import { atomic, type Connection } from '../database/connection.ts';
 import { applyCommand } from '../domain/commands.ts';
 import type { Book, Category, Command, Transaction, Wallet } from '../types/finance.ts';
 
+const tableOrder = [
+  'wallets',
+  'categories',
+  'entries',
+  'budgets',
+  'budget_rules',
+  'budget_alerts',
+  'goals',
+  'allocations',
+  'obligations',
+  'payments',
+  'schedules',
+  'schedule_rules',
+  'occurrences',
+] as const;
 async function read(db: Connection): Promise<Book> {
   const settings = await db.getFirstAsync<{ onboarded: number; revision: number }>(
     'SELECT * FROM settings WHERE id=1',
@@ -28,161 +45,11 @@ async function read(db: Connection): Promise<Book> {
 export function readBook(db: Connection) {
   return atomic(db, () => read(db), false);
 }
-const columns = {
-  schedules: ['id', 'status', 'created_at', 'updated_at'],
-  schedule_rules: [
-    'id',
-    'schedule_id',
-    'issued',
-    'effective',
-    'until',
-    'cursor',
-    'title',
-    'kind',
-    'subscription',
-    'amount',
-    'interest',
-    'fee',
-    'wallet_id',
-    'category_id',
-    'obligation_id',
-    'anchor',
-    'ends',
-    'frequency',
-    'step',
-    'automatic',
-    'lead',
-    'notes',
-  ],
-  occurrences: [
-    'id',
-    'schedule_id',
-    'rule_id',
-    'due',
-    'status',
-    'recording',
-    'entry_id',
-    'payment_id',
-    'reason',
-    'updated_at',
-  ],
-
-  goals: [
-    'id',
-    'name',
-    'target',
-    'due',
-    'description',
-    'icon',
-    'color',
-    'priority',
-    'wallet_id',
-    'created_at',
-    'updated_at',
-    'archived',
-  ],
-  allocations: ['id', 'goal_id', 'wallet_id', 'delta', 'created_at'],
-  obligations: [
-    'id',
-    'kind',
-    'title',
-    'party',
-    'principal',
-    'opened',
-    'due',
-    'notes',
-    'installment',
-    'wallet_id',
-    'created_at',
-    'updated_at',
-    'archived',
-  ],
-  payments: [
-    'id',
-    'obligation_id',
-    'wallet_id',
-    'paid',
-    'principal',
-    'interest',
-    'fee',
-    'entry_id',
-    'created_at',
-    'updated_at',
-    'archived',
-  ],
-
-  budgets: ['id', 'name', 'archived', 'updated_at'],
-  budget_rules: [
-    'id',
-    'budget_id',
-    'start',
-    'until',
-    'cadence',
-    'days',
-    'amount',
-    'category_id',
-    'wallet_id',
-    'renew',
-    'warnings',
-  ],
-  budget_alerts: ['id', 'budget_id', 'start', 'threshold'],
-  wallets: [
-    'id',
-    'name',
-    'type',
-    'opening',
-    'icon',
-    'color',
-    'archived',
-    'created_at',
-    'updated_at',
-  ],
-  categories: [
-    'id',
-    'name',
-    'kind',
-    'parent_id',
-    'position',
-    'icon',
-    'color',
-    'archived',
-    'created_at',
-    'updated_at',
-  ],
-  entries: [
-    'id',
-    'wallet_id',
-    'target_id',
-    'title',
-    'kind',
-    'category_id',
-    'amount',
-    'occurred_at',
-    'notes',
-    'archived',
-    'created_at',
-    'updated_at',
-  ],
-} as const;
 export function commitBook(db: Connection, command: Command, revision: number) {
   return atomic(db, async () => {
     const old = await read(db),
       next = applyCommand(old, command, revision);
-    for (const table of [
-      'wallets',
-      'categories',
-      'entries',
-      'budgets',
-      'budget_rules',
-      'budget_alerts',
-      'goals',
-      'allocations',
-      'obligations',
-      'payments',
-      'schedules',
-      'schedule_rules',
-      'occurrences',
-    ] as const) {
+    for (const table of tableOrder) {
       if (old[table] === next[table]) continue;
       const unchanged = new Set<Book[typeof table][number]>(old[table]);
       const fields = columns[table];
@@ -210,6 +77,42 @@ export function commitBook(db: Connection, command: Command, revision: number) {
       Number(next.onboarded),
       next.revision,
     );
+    return next;
+  });
+}
+
+export async function replaceSqlBook(
+  db: Connection,
+  incoming: Book,
+  revision: number,
+  safety: Book | null,
+  guard: () => Promise<void>,
+) {
+  return atomic(db, async () => {
+    await guard();
+    const next = replacement(await read(db), incoming, revision, safety);
+    await db.execAsync('PRAGMA defer_foreign_keys=ON');
+    for (const table of [...tableOrder].reverse()) await db.execAsync('DELETE FROM ' + table);
+    for (const table of tableOrder) {
+      const fields = columns[table];
+      const sql =
+        'INSERT INTO ' +
+        table +
+        ' (' +
+        fields.join(',') +
+        ') VALUES (' +
+        fields.map(() => '?').join(',') +
+        ')';
+      for (const row of next[table])
+        await db.runAsync(sql, ...fields.map((f) => row[f as keyof typeof row]));
+      await guard();
+    }
+    await db.runAsync(
+      'UPDATE settings SET revision=?,onboarded=? WHERE id=1',
+      next.revision,
+      Number(next.onboarded),
+    );
+    await guard();
     return next;
   });
 }

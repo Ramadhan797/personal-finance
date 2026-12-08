@@ -17,3 +17,37 @@ Repositori tidak memuat sertifikat, provisioning profile, akun Apple atau kunci 
 Ekspor Hermes Fase 3D berhasil di Linux. Pada build Release di iPhone, migrasikan buku sintetis v4 yang sudah berisi anggaran, alokasi dan pembayaran. Uji jadwal manual dan otomatis dalam mode pesawat. Tutup paksa saat memproses cicilan, buka lagi dan cocokkan jumlah kejadian, saldo, sisa pokok serta transaksi bunga. Ulangi setelah perangkat terkunci, kembali aktif, melintasi tengah malam WIB dan melampaui tujuh hari tunggakan. Periksa keterbacaan kalender dengan VoiceOver. Catat model, versi iOS dan hasil sebelum menyatakan kesiapan rilis.
 
 Fase ini memakai pengingat di dalam aplikasi dan tidak menjadwalkan pembayaran di latar belakang. Jika notifikasi sistem ditambahkan, uji izin ditolak/diterima, batas jumlah jadwal, perubahan zona waktu dan pembatalan sesudah jeda atau arsip pada perangkat fisik.
+
+## Menguji PIN pada iPhone
+
+Gunakan build pengembangan atau Release yang menyertakan modul Expo lokal `modules/pin-kdf`. Perubahan ini memerlukan kompilasi native di Xcode. Expo Go tidak menyertakan modul tersebut. Modul memakai PBKDF2-HMAC-SHA-256 CommonCrypto pada fungsi native asinkron. Salt 128 bit berasal dari generator acak sistem melalui Expo Crypto. SecureStore menyimpan versi, salt, pemeriksa 256 bit, jumlah kegagalan, dan waktu berakhirnya jeda dalam satu item Keychain `WHEN_UNLOCKED_THIS_DEVICE_ONLY`. Penanda aktivasi tanpa rahasia berada di penyimpanan preferensi SQLite terpisah dari buku. Kegagalan membaca kredensial atau hilangnya pemeriksa saat penanda aktif membuat buku tetap terkunci.
+
+1. Dengan buku sintetis berisi data lama, aktifkan PIN enam digit, termasuk PIN yang diawali nol. Tutup aplikasi sepenuhnya. Buka tautan `keuanganpribadi://riwayat` dan pastikan layar PIN muncul sebelum isi buku. Periksa bahwa PIN benar membuka riwayat tujuan.
+2. Masukkan PIN salah dan ulangi setelah setiap jeda. Jeda awal 1, 2, 4 dan 8 detik. Kegagalan kelima memberi blokir 60 detik, kemudian berlipat hingga maksimum 15 menit. Tutup paksa saat verifikasi dan selama blokir. Periksa bahwa sisa waktu berlaku setelah dibuka ulang, termasuk dalam mode pesawat. Waktu berakhir memakai jam lokal perangkat. Verifikasi yang berhasil menghapus hitungan kegagalan.
+3. Periksa perubahan dan penonaktifan PIN, termasuk penolakan PIN lama setelah penggantian. Pastikan saldo serta riwayat tetap sama. Ukur durasi derivasi pada iPhone tertua yang didukung.
+4. Periksa Keychain ketika perangkat terkunci dan setelah dibuka kembali. Jika akses penyimpanan gagal, aplikasi menawarkan percobaan ulang pemeriksaan. Mulai Fase 4A.2, durasi sesi yang sudah dibuka mengikuti pengaturan kunci otomatis.
+
+PIN melindungi akses melalui aplikasi. Berkas buku tetap memakai format SQLite v5 yang ada. Tidak tersedia kode induk atau reset untuk memperoleh akses ke buku ketika PIN terlupa. Instalasi ulang berisiko menghapus buku dan kredensial Keychain dapat bertahan. Pratinjau browser memakai Web Crypto dan penyimpanan lokal untuk pengujian antarmuka saja.
+
+## Face ID, kunci sesi, dan pratinjau aplikasi
+
+Di Profil → Keamanan PIN, aktifkan Face ID memakai PIN saat ini dan konfirmasikan permintaan sistem. Aplikasi memakai pendaftaran wajah yang telah dibuat di Pengaturan iOS. Expo Local Authentication memeriksa kemampuan perangkat. Satu pembacaan Keychain dengan `requireAuthentication` dan `biometryCurrentSet` membuktikan identitas. Mengubah pendaftaran wajah membatalkan akses ke bukti lama. Membuka dengan Face ID selalu memerlukan ketukan pengguna. Jika dibatalkan, ditolak, atau tidak tersedia, gunakan PIN. Masa blokir PIN juga berlaku bagi Face ID.
+
+Pilih kunci segera (bawaan), 1, 5, atau 15 menit sejak aplikasi meninggalkan keadaan aktif. Tombol Kunci sekarang mengakhiri sesi. Sesi tetap berada dalam memori dan peluncuran dingin selalu memeriksa PIN aktif. Layar keuangan dilepas saat aplikasi tidak aktif sehingga draf formulir yang belum disimpan dapat hilang. UIKit memasang penutup buram ketika aplikasi meninggalkan keadaan aktif. Sesudah kembali, penutup menunggu pemeriksaan gerbang React dan nomor transisi yang masih berlaku.
+
+Uji pada build native baru di iPhone Face ID: izin ditolak, pembatalan, wajah tidak cocok, perubahan pendaftaran wajah, PIN diblokir, perpindahan aplikasi saat prompt, tutup paksa dan tautan langsung. Rekam transisi pemilih aplikasi dengan saldo sintetis untuk memeriksa seluruh frame serta batas waktu saat perangkat tidur. Browser hanya menguji alur sesi dan PIN.
+
+## Memeriksa ekspor cadangan di iPhone
+
+Bangun ulang modul native. Gunakan buku sintetis yang mencakup arsip, anggaran, alokasi, cicilan dan kejadian berulang. Dari Profil, buat cadangan dengan frasa yang mencakup karakter Unicode, masukkan PIN saat ini, lalu pilih Simpan ke File. Periksa berkas di luar aplikasi terhadap spesifikasi format v1. Ulangi dengan pembatalan lembar berbagi, penguncian saat derivasi dan penutupan paksa saat berkas sementara tersedia. Setelah buka ulang, periksa direktori sementara dan pastikan buku asli tetap utuh. [Format cadangan](BACKUP.md)
+
+## Gerbang verifikasi perangkat setelah audit 4D
+
+Gunakan build Release dengan buku sintetis, PIN aktif, transaksi berulang, dan dua buku dengan saldo berbeda.
+
+1. Ulangi matriks PIN, Face ID dan snapshot pemilih aplikasi di atas. Buka tautan langsung ke cadangan, CSV dan PDF setelah peluncuran dingin. Periksa jeda yang tersisa setelah tutup paksa.
+2. Periksa atribut Data Protection pada keuangan.db dan setiap berkas WAL, SHM atau jurnal yang dibuat saat menulis. Catat perilaku sebelum buka kunci pertama, sesudah penguncian ulang dan saat membuat cadangan sistem. Catat versi iOS, build dan hasil aktual.
+3. Dalam mode pesawat, simpan .kpc melalui File, buka dari pemilih dokumen, cocokkan pratinjau dan verifikasi pengaman buku tujuan. Hentikan proses saat penulisan. Setelah buka ulang periksa revisi, saldo, relasi historis dan identitas kejadian jadwal.
+4. Unduh atau bagikan CSV dan PDF dengan PIN benar. Ulangi dengan PIN salah, pembatalan lembar berbagi, penguncian dan penghentian paksa. Periksa direktori sementara setelah buka ulang. Verifikasi berkas yang berhasil disimpan melalui File. PDF menggunakan DM Sans tertanam dan menampilkan tanda tanya untuk glif yang tidak dicakup, termasuk sebagian emoji.
+
+Ekspor bundel Hermes pada Linux memeriksa pemaketan JavaScript. Kompilasi Swift, Keychain perangkat, kelas proteksi berkas, snapshot sistem dan integrasi File memerlukan build native.

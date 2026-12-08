@@ -1,3 +1,5 @@
+import { RestoreBusy } from './restoreLock';
+import { replacement } from '../backup/restore';
 import type { Book, Command } from '../types/finance';
 import { freshBook } from '../domain/catalog';
 import { applyCommand } from '../domain/commands';
@@ -37,30 +39,78 @@ function open(): Promise<IDBDatabase> {
     req.onerror = () => reject(req.error);
   });
 }
-async function access(command?: Command, revision = 0): Promise<Book> {
+async function access(
+  command?: Command,
+  revision = 0,
+  restore?: { book: Book; safety: Book | null; signal: AbortSignal },
+): Promise<Book> {
   const db = await open();
   try {
     return await new Promise<Book>((resolve, reject) => {
       const tx = db.transaction('buku', 'readwrite'),
         store = tx.objectStore('buku');
+      const abort = () => {
+        try {
+          tx.abort();
+        } catch {
+          /* Transaksi sudah selesai. */
+        }
+      };
+      restore?.signal.addEventListener('abort', abort);
       const req = store.get('lokal');
       let result: Book, reason: unknown;
       req.onsuccess = () => {
         try {
           const current: Book = req.result ?? freshBook();
-          result = command ? applyCommand(current, command, revision) : current;
-          if (command || !req.result) store.put(result, 'lokal');
+          if (restore?.signal.aborted) throw new Error('Pemulihan dibatalkan.');
+          result = restore
+            ? replacement(current, restore.book, revision, restore.safety)
+            : command
+              ? applyCommand(current, command, revision)
+              : current;
+          if (command || restore || !req.result) store.put(result, 'lokal');
         } catch (error) {
           reason = error;
           tx.abort();
         }
       };
-      tx.oncomplete = () => resolve(result);
-      tx.onabort = () => reject(reason ?? tx.error ?? new Error('Penyimpanan browser terhenti.'));
+      tx.oncomplete = () => {
+        restore?.signal.removeEventListener('abort', abort);
+        resolve(result);
+      };
+      tx.onabort = () => {
+        restore?.signal.removeEventListener('abort', abort);
+        reject(reason ?? tx.error ?? new Error('Penyimpanan browser terhenti.'));
+      };
     });
   } finally {
     db.close();
   }
 }
 export const loadBook = () => access();
-export const commit = (command: Command, revision: number) => access(command, revision);
+function writeLock<T>(mode: LockMode, work: () => Promise<T>) {
+  return navigator.locks.request('keuangan-pemulihan', { mode, ifAvailable: true }, (lock) => {
+    if (!lock) throw new RestoreBusy();
+    return work();
+  });
+}
+export const commit = (command: Command, revision: number) =>
+  writeLock('shared', () => access(command, revision));
+export function reserveRestore(): Promise<() => void> {
+  return new Promise((resolve, reject) => {
+    void writeLock('exclusive', () => new Promise<void>((release) => resolve(release))).catch(
+      reject,
+    );
+  });
+}
+// Pemanggil memegang reservasi sepanjang tinjauan. Revisi diperiksa lagi di dalam transaksi.
+export const restoreBook = async (
+  book: Book,
+  rev: number,
+  safety: Book | null,
+  signal: AbortSignal,
+  guard: () => Promise<void>,
+) => {
+  await guard();
+  return access(undefined, rev, { book, safety, signal });
+};

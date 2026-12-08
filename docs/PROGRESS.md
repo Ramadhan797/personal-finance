@@ -145,3 +145,73 @@ Fase 3 tersedia untuk peninjauan. Pemeriksaan yang masih terbuka mencakup pemasa
 | 4 · Integrasi, regresi, pengukuran dan bukti visual | `b3246ba07c6ae495aae2d0013da19158c4eeb612` |
 
 [PR Fase 3 dari feat/analytics-planning ke main](https://github.com/Ramadhan797/personal-finance/pull/3)
+
+## Fase 4A.1 · dasar PIN
+
+PR #3 sudah digabung ke `main` pada `3770df7ab4296e3f208910f66d21e5019b4dcd7f`, dengan checkpoint Fase 3 `31ff8e8c17e1afb63beca31cd4da8bbe3ac3e51a`. Cabang `feat/security-backup` dimulai dari commit penggabungan itu.
+
+Layanan PIN versi 1 memakai PBKDF2-HMAC-SHA-256 dengan 600.000 iterasi, salt acak 16 byte per aktivasi/perubahan dan pemeriksa 32 byte. Pada iOS, CommonCrypto melakukan derivasi dan Expo SecureStore menyimpan pemeriksa serta status percobaan di Keychain dengan akses saat perangkat terbuka dan terikat perangkat. Penanda aktivasi tersimpan terpisah dari buku keuangan. Upaya verifikasi dicatat sebelum derivasi, termasuk untuk perubahan dan penonaktifan PIN. Enam tes layanan lulus untuk validasi, rotasi salt, kredensial rusak/hilang, jeda persisten, penonaktifan terautentikasi dan operasi yang terputus. Expo autolinking menghasilkan referensi `PinKdfModule` untuk target iOS. Pengujian Keychain dan CommonCrypto pada perangkat fisik masih diperlukan.
+
+### Gerbang akar, pemulihan dan hasil akhir 4A.1
+
+Fondasi PIN tersimpan di GitHub pada `caf9ab3d044cc6233609f3358c0b28ce107fdb20`. Gerbang akar menunda pemasangan LedgerProvider dan seluruh Stack sampai status PIN berhasil dibaca dan autentikasi yang diperlukan selesai. Sesi hanya berada di memori. Profil memuat aktivasi dengan konfirmasi, ubah PIN dan penonaktifan terautentikasi. Jika PIN terlupa, buku yang terkunci tidak memiliki alur reset. Panduan dan batas perlindungan tercatat di README dan [pengujian iPhone](BUILD_IOS.md).
+
+- 6/6 tes PIN dan seluruh 52/52 tes Node/SQLite lulus. TypeScript dan ESLint lulus. Expo Doctor lulus 20/20.
+- Satu alur Chromium produksi khusus PIN lulus pada 390 × 844. Uji memeriksa konfirmasi, perubahan, penonaktifan, penolakan PIN lama, dan pembukaan kembali proses Chromium dengan profil yang sama saat blokir 60 detik masih berlaku. Lima tautan langsung memiliki nol pembukaan IndexedDB keuangan sebelum autentikasi. Setelah penonaktifan, saldo contoh Rp321.000 tetap sama.
+- Pemeriksa hasil Web Crypto cocok dengan derivasi PBKDF2 independen. Simulasi kredensial hilang atau rusak tetap memblokir akses. Adapter browser berlabel khusus pengujian. Ekspor web dan bundel Hermes iOS berhasil. Tidak ada pemasangan dependensi atau migrasi data keuangan pada fase ini.
+- Pemeriksaan Keychain, kompilasi CommonCrypto, latensi derivasi dan pengujian tautan langsung di iPhone fisik masih menunggu build native. SQLite buku tetap v5 dan IndexedDB buku tetap v4.
+
+## Fase 4A.2 · Face ID dan kunci sesi
+
+Cabang `feat/security-backup` melanjutkan `f1b5196aa4b3ed262777cd5634393b37757e76ef`. Pengaktifan Face ID memerlukan PIN saat ini dan pembacaan bukti Keychain yang dilindungi pendaftaran biometrik saat ini. Bukti terikat ke kredensial PIN. Pemeriksaan biometrik dilakukan atas tindakan pengguna, memeriksa blokir PIN sebelum dan sesudah pembuktian, serta tetap menyediakan PIN saat gagal. Preferensi iOS tersimpan di SecureStore. Sesi hanya di memori.
+
+Gerbang akar menutup konten ketika tidak aktif. Setelah kembali, gerbang memeriksa interval segera/1/5/15 menit dan menolak hasil autentikasi dari sesi yang telah ditinggalkan. UIKit menutup jendela saat transisi dan menunggu konfirmasi tampilan aktif sebelum melepas penutup. Kunci manual tersedia di pengaturan PIN. Draf yang belum tersimpan dapat hilang ketika rute dilepas. Skema buku tetap SQLite v5 dan IndexedDB v4.
+
+Delapan tes Node terarah lulus, termasuk regresi PIN, kegagalan biometrik simulasi, blokir dan batas interval. TypeScript, ESLint dan ekspor web lulus. Chromium produksi pada 390 × 844 lulus untuk lima tautan langsung, buka ulang saat diblokir, kunci manual, simulasi visibilitas latar belakang, kembali sebelum tenggat dan kunci setelah tenggat. Kompilasi native, izin Face ID, perubahan pendaftaran wajah, durasi tidur perangkat dan snapshot pemilih aplikasi perlu diverifikasi di iPhone. [Langkah uji perangkat](BUILD_IOS.md)
+
+## Fase 4B.1 · Format cadangan lokal
+
+Cabang `feat/security-backup` melanjutkan `ab63c7dd228347266ca8d4becf426961416200c9`. Cadangan membaca satu snapshot buku dan memakai daftar kolom persisten yang sama dengan repositori. Format portabel v1 menggunakan AES-256-GCM dengan metadata terautentikasi, frasa sandi terpisah, PBKDF2-HMAC-SHA-256 (600.000 iterasi), salt acak 16 byte dan nonce acak 12 byte. Setiap ekspor buku yang dilindungi membutuhkan verifikasi PIN baru. Enam uji terarah untuk cadangan/otorisasi serta tujuh uji regresi PIN dan Face ID simulasi lulus. Uji SQLite dengan penulis bersamaan memastikan revisi buku dan saldo berasal dari snapshot yang sama.
+
+### Penyerahan dan verifikasi ekspor
+
+Checkpoint format dan otorisasi `8b6ed18c82dd7e49dc352837066910c882ac580a` tersedia di GitHub. Layar Profil → Cadangan terenkripsi menawarkan konfirmasi frasa dan ekspor. Native memakai CommonCrypto/CryptoKit dan lembar berbagi iOS. Browser memakai Web Crypto dan unduhan Blob. Berpindah layar, mengunci aplikasi atau menekan Batalkan menghentikan penyerahan yang masih berlangsung. Direktori sementara native hanya menerima hasil enkripsi.
+
+TypeScript dan ESLint lulus. Seluruh 13 tes Node/SQLite terarah lulus, termasuk kelengkapan kolom dan relasi, arsip, satu revisi saat penulis lain aktif, dekripsi independen, sandi salah, manipulasi header/ciphertext/tag, keunikan salt/nonce, autentikasi dan interupsi. Chromium produksi (390 × 844) menolak PIN salah, menyerahkan satu unduhan setelah PIN benar dan mempertahankan saldo sintetis Rp123.000 dalam hasil dekripsi Python. Penguncian saat KDF berjalan mencegah unduhan berikutnya. Ekspor web dan bundel Hermes iOS berhasil di Linux. Kompilasi native, ekspor ke File dan pembersihan setelah penghentian paksa masih perlu diuji pada iPhone fisik. Skema buku tetap SQLite v5/IndexedDB v4.
+
+## Fase 4B.2 · Pemeriksaan dan penggantian buku
+
+Cabang `feat/security-backup` berangkat dari `b067f778340fdb2c3e66fa8c7068f0b65e3c4d1e`. Pembaca memeriksa batas 16 MiB, identitas format v1, parameter KDF tetap, skema, tag GCM dan isi 13 koleksi sebelum penggantian. Penulisan membandingkan revisi tujuan dan salinan pengaman dengan buku yang masih aktif. Empat tes terarah Node/SQLite lulus untuk putaran enkripsi–pemulihan, hubungan historis, pengulangan scheduler, data rusak, revisi lama, pengaman serta rollback setelah interupsi.
+
+### Pemulihan melalui File dan browser
+
+Checkpoint mesin pemulihan `b5147eeb5ced6b4cb28df2f8fc46c4a3f851564f` terverifikasi di GitHub. Profil dan layar dompet pertama kini menyediakan pemilih .kpc, pratinjau tanggal WIB, jumlah rekaman per koleksi dan ringkasan saldo. Penggantian memerlukan persetujuan, PIN tujuan saat aktif, serta salinan terenkripsi yang berhasil dibuka dan cocok dengan seluruh buku tujuan jika berisi data. Cadangan pengaman dibuat melalui alur ekspor yang sudah ada. Reservasi penulisan berlaku selama peninjauan. Penguncian atau pembatalan sebelum komit membatalkan pemulihan.
+
+TypeScript, ESLint, ekspor web produksi dan 4/4 tes Node/SQLite terarah lulus. Chromium pada 390 × 844 menguji dua buku sintetis: pembatalan melepas reservasi, cadangan pengaman yang salah dan PIN salah mempertahankan buku tujuan, tab lain tidak memperoleh kunci tulis, dan abort IndexedDB setelah put mempertahankan data. Sesudah komit dan muat ulang, PIN tujuan membuka buku sumber dengan saldo Rp350.000. Pemulihan pada instalasi kosong juga lulus. Skema tetap SQLite v5 dan IndexedDB v4. Pemilihan berkas melalui penyedia File iOS, interupsi saat perangkat terkunci, serta kompilasi dan operasi native masih perlu diverifikasi di iPhone fisik.
+
+## Fase 4C.1 · Ekspor laporan CSV
+
+Cabang `feat/security-backup` melanjutkan `838ded5fca0fb79cc5f3670b82676e391e5b8d13`. **Profil → Ekspor laporan CSV** menyediakan tujuh berkas terpisah dengan kepala kolom Indonesia, UTF-8 BOM, dan perlindungan formula pada teks. Laporan transaksi memakai rentang WIB dan filter dompet atau kategori. Ringkasan dompet, target tabungan, utang dan piutang mencerminkan posisi saat ekspor. Anggaran memakai periode berjalan dan jadwal menyajikan nominal terencana. Semua laporan membaca satu snapshot buku. PIN diverifikasi ulang jika aktif dan layar memperingatkan bahwa CSV tidak terenkripsi. Ekspor iOS memakai lembar berbagi dengan berkas sementara berproteksi sistem.
+
+Empat tes Node terarah, TypeScript, ESLint dan ekspor web produksi lulus. Chromium 390 × 844 menolak PIN salah, mengunduh tepat satu CSV dengan PIN benar, dan memeriksa BOM serta saldo sintetis Rp123.000 dari byte berkas. Penguncian saat derivasi PIN mencegah unduhan berikutnya, termasuk setelah verifikasi tertunda dilepas. Expo Doctor menyelesaikan 18 dari 20 pemeriksaan. Layanan skema Expo dan metadata React Native Directory gagal diakses. SQLite v5 dan IndexedDB v4 tetap berlaku. Lembar berbagi, simpan ke File dan pembersihan berkas sementara masih perlu diuji di iPhone fisik.
+
+## Fase 4C.2 · Laporan keuangan PDF
+
+Cabang `feat/security-backup` melanjutkan `003bf0a978f26c99701cca63ee4491a3597330ea`. **Profil → Ekspor laporan PDF** membuat PDF A4 dari satu snapshot buku dengan DM Sans, tanggal WIB, Rupiah, kepala tabel berulang dan nomor halaman. Rentang tanggal berlaku pada aktivitas dan komposisi pengeluaran. Saldo dompet, tabungan, utang dan piutang menampilkan posisi saat ekspor. Anggaran menampilkan kinerja periode berjalannya sendiri. Proyeksi memuat kejadian mendatang berikutnya untuk setiap jadwal aktif. Pilihan rincian transaksi menyertakan transfer dan pokok secara terpisah dari total pemasukan dan pengeluaran. DM Sans menampilkan karakter yang didukung font dan mengganti glif yang tidak tersedia, seperti sebagian emoji, dengan tanda tanya.
+
+Tiga tes PDF dan empat tes regresi CSV terarah lulus. TypeScript, ESLint, serta ekspor web produksi lulus. Pada Chromium 390 × 844, PIN salah dan penguncian saat verifikasi mencegah unduhan. PIN benar menghasilkan PDF yang berhasil dibaca oleh pdftotext, dengan nama dompet beraksen, saldo contoh Rp123.000 dan nomor halaman. Uji unduhan CSV juga lulus. Expo Doctor menyelesaikan 18/20 pemeriksaan karena layanan skema Expo dan React Native Directory tidak dapat diakses. Skema tetap SQLite v5 dan IndexedDB v4. Kompilasi native, pembuatan PDF tanpa jaringan, lembar berbagi dan pembersihan berkas sementara masih perlu diuji di iPhone fisik.
+
+Checkpoint implementasi `76f2ab78ecb28876e29e0cdbb651bb89f357e63c` terverifikasi di GitHub. Ekspor bundel Hermes iOS dari sumber final lulus di Linux.
+
+## Fase 4D · Perbaikan hasil audit
+
+Audit cabang `feat/security-backup` dimulai pada `304706c83ef840262cddf4dd4d982d54575646e8` terhadap `main` pada `3770df7ab4296e3f208910f66d21e5019b4dcd7f`. Ekspor kini memeriksa ukuran akhir berkas sebelum penyerahan. Pemulihan memeriksa hari WIB dan identitas aturan/peringatan anggaran serta tanggal entri bunga. Buku kosong yang telah dipulihkan dapat diganti kembali dari onboarding. Kategori yang diedit tetap memerlukan pengaman. Tes terarah backup dan restore lulus, termasuk batas tepat 16 MiB dan satu byte di atasnya.
+
+### QA akhir Fase 4
+
+Checkpoint perbaikan terverifikasi di GitHub pada `72b199652ec36bdcdb6e228d03b4645d0d435f4e`. Temuan sedang yang diperbaiki mencakup ketidaksesuaian batas ukuran ekspor/impor dan penerimaan aturan anggaran atau tanggal bunga yang tidak konsisten. Temuan rendah yang diperbaiki adalah hambatan pemulihan berikutnya pada buku kosong yang revisinya sudah meningkat.
+
+- Suite penuh dijalankan sekali. Seluruh 73 tes Node/SQLite lulus, dengan nol tes dilewati. Cakupan mencakup derivasi PIN, pembatasan percobaan persisten, kegagalan biometrik simulasi, nonce, tag, metadata, kredensial yang dikecualikan, penolakan snapshot cacat, rollback dan pemrosesan jadwal tanpa duplikasi.
+- Lima regresi Chromium produksi lulus untuk PIN dan delapan tautan langsung, unduhan .kpc dan dekripsi independen, pemulihan termasuk pengaman dan konflik antartab, serta unduhan CSV dan PDF dengan PIN dan penguncian saat ekspor.
+- TypeScript, ESLint, ekspor web dan bundel Hermes iOS lulus. Percobaan ulang tunggal Expo Doctor menghasilkan 18/20. Koneksi skema Expo ditolak dan layanan metadata React Native Directory gagal memberikan respons yang diharapkan.
+- Risiko sedang tersisa jika pihak lain mendapatkan salinan buku SQLite. Uji Linux dapat membaca nama dan saldo sintetis tanpa kunci basis data. Batas bukti audit dan uji iPhone yang masih terbuka tercatat pada [penyimpanan](BACKUP.md) dan [pengujian native](BUILD_IOS.md).

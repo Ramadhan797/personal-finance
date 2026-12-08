@@ -1,5 +1,31 @@
 # Catatan perubahan
 
+## Fase 4C.2 — Laporan keuangan PDF
+
+Profil menyediakan laporan PDF A4 dengan filter WIB, ringkasan aktivitas, posisi keuangan, proyeksi jadwal, dan opsi rincian transaksi. Pembuatan menggunakan satu snapshot dan meminta PIN saat perlindungan aktif.
+
+## Fase 4C.1 — Ekspor laporan CSV
+
+Profil menyediakan tujuh laporan CSV berbahasa Indonesia dengan peringatan berkas terbuka dan pemeriksaan PIN setiap ekspor bila aktif.
+
+## Fase 4B.2 — Pemulihan cadangan
+
+Pemulihan dari Profil atau layar dompet pertama menyediakan pratinjau dan penggantian atomik. Buku yang berisi data memerlukan cadangan pengaman terverifikasi. Perlindungan PIN perangkat tetap berlaku.
+
+## Fase 4B.1 — Cadangan terenkripsi
+
+- Ekspor satu revisi buku ke berkas portabel `.kpc` dengan frasa sandi terpisah dan konfirmasi PIN baru saat perlindungan aktif.
+- Tujuan ekspor tersedia melalui lembar berbagi iOS atau unduhan browser. Penguncian membatalkan ekspor yang belum diserahkan.
+
+## Fase 4A.2 — Privasi sesi
+
+Keamanan PIN menyediakan Face ID opsional pada iPhone, kunci manual dan empat interval kunci otomatis. Gerbang akar menyembunyikan layar selama transisi dan memeriksa sesi sebelum menampilkan buku kembali.
+
+## Fase 4A.1 — PIN opsional
+
+- Aktivasi PIN enam digit dengan konfirmasi di Profil, verifikasi saat mulai, serta perubahan dan penonaktifan dengan PIN saat ini.
+- Gerbang aplikasi memeriksa kredensial sebelum membuka buku atau memasang rute, termasuk tautan langsung. Kredensial iOS menggunakan Keychain dan PBKDF2. Jeda setelah percobaan gagal tetap berlaku setelah aplikasi dibuka ulang.
+
 ## Fase 3D — Jadwal, langganan dan kalender
 
 - Jadwal berulang mendukung konfirmasi manual dan pilihan pencatatan otomatis. Setiap tanggal jatuh tempo memiliki identitas tetap. Jeda, arsip, pembatalan atau buka ulang mempertahankan riwayat.

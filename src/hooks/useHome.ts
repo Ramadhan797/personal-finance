@@ -6,6 +6,7 @@ export interface LedgerState {
   today: number;
   summary: ReturnType<typeof overview>;
   demo: boolean;
+  beginRestore(): void;
   save(command: Command): Promise<void>;
 }
 export const LedgerContext = createContext<LedgerState | null>(null);
