@@ -1,8 +1,8 @@
-import { iterations, serializeBook } from './format.ts';
+import { iterations, maxBytes, serializeBook } from './format.ts';
 import { exact, valid, validateBook } from './validate.ts';
 import { freshBook } from '../domain/catalog.ts';
 import type { Book } from '../types/finance.ts';
-export const maxBytes = 16 * 1024 * 1024;
+export { maxBytes } from './format.ts';
 type Open = (
   phrase: string,
   salt: string,
@@ -70,7 +70,6 @@ export async function inspectBackup(raw: string, phrase: string, open: Open) {
 export function requiresSafety(b: Book) {
   if (
     b.onboarded ||
-    b.revision ||
     b.wallets.length ||
     b.entries.length ||
     b.budgets.length ||

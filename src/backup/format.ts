@@ -1,6 +1,12 @@
 import { columns } from '../database/bookColumns.ts';
 import type { Book } from '../types/finance.ts';
 
+export const maxBytes = 16 * 1024 * 1024;
+export class BackupSizeError extends Error {
+  constructor() {
+    super('Berkas cadangan melebihi batas pemulihan 16 MiB.');
+  }
+}
 export const iterations = 600_000;
 export function validatePhrase(phrase: string, confirmation: string) {
   const chars = Array.from(phrase);
@@ -62,5 +68,8 @@ export async function createBackup(
   if (signal.aborted) throw new Error('Ekspor dibatalkan.');
   const ciphertext = await cipher.seal(phrase, salt, nonce, header, serializeBook(book));
   if (signal.aborted) throw new Error('Ekspor dibatalkan.');
-  return JSON.stringify({ header, ciphertext });
+  // Header v1 dan ciphertext Base64 hanya memuat ASCII.
+  const envelope = JSON.stringify({ header, ciphertext });
+  if (envelope.length > maxBytes) throw new BackupSizeError();
+  return envelope;
 }

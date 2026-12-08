@@ -5,7 +5,7 @@ import { createDecipheriv, pbkdf2Sync } from 'node:crypto';
 import { database } from './sqlite-adapter.mjs';
 import { migrate } from '../src/database/migrate.ts';
 import { readBook } from '../src/repositories/sqlBook.ts';
-import { createBackup, validatePhrase, serializeBook } from '../src/backup/format.ts';
+import { createBackup, maxBytes, validatePhrase, serializeBook } from '../src/backup/format.ts';
 import { cipher } from '../src/backup/platform.ts';
 import { freshBook } from '../src/domain/catalog.ts';
 
@@ -146,4 +146,11 @@ test('pembacaan SQLite memakai satu revisi walaupun penulis lain melakukan commi
     writer.sqlite.close();
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('ekspor melindungi batas ukuran berkas yang bisa dipulihkan', async () => {
+  const sized = (size) => ({ ...cipher, seal: async () => 'A'.repeat(size) });
+  const overhead = (await createBackup(freshBook(), phrase, phrase, sized(0), active())).length;
+  assert.equal((await createBackup(freshBook(), phrase, phrase, sized(maxBytes-overhead), active())).length, maxBytes);
+  await assert.rejects(createBackup(freshBook(), phrase, phrase, sized(maxBytes-overhead+1), active()), /16 MiB/);
 });

@@ -8,7 +8,7 @@ import { PinError } from '../security/pin';
 import { pinService } from '../security/pinPlatform';
 import { shield } from '../security/privacy';
 import { loadBook } from '../repositories/ledger';
-import { createBackup, validatePhrase } from '../backup/format';
+import { BackupSizeError, createBackup, validatePhrase } from '../backup/format';
 import { cipher, deliver } from '../backup/platform';
 
 export default function Backup() {
@@ -81,7 +81,7 @@ export default function Backup() {
       } catch (error) {
         if (!signal.aborted)
           throw new Error(
-            error instanceof PinError
+            error instanceof PinError || error instanceof BackupSizeError
               ? error.message
               : 'Ekspor gagal. Coba lagi dari halaman cadangan.',
           );

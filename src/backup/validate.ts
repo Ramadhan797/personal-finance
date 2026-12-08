@@ -3,6 +3,8 @@ import type { Book } from '../types/finance.ts';
 import { nameKey, walletTypes, movementLabels } from '../domain/catalog.ts';
 import { overview } from '../domain/summary.ts';
 import { validDay, safeMoney } from '../domain/planValidation.ts';
+import { parseJakarta, dateKey } from '../utils/jakarta.ts';
+import { DAY } from '../domain/analytics.ts';
 import { occurrenceId, intervals, dueAt, indexFrom } from '../domain/recurrence.ts';
 
 export function valid(ok: unknown): asserts ok {
@@ -162,6 +164,7 @@ export function validateBook(value: unknown): Book {
       if (charge)
         valid(
           e.amount === charge &&
+            e.occurred_at === parseJakarta(p.paid + ' 00:00') &&
             e.wallet_id === p.wallet_id &&
             e.kind === (o.kind === 'debt' ? 'expense' : 'income'),
         );
@@ -172,12 +175,17 @@ export function validateBook(value: unknown): Book {
       left.set(o.id, n);
     }
   }
+  const isBudgetDay = (ms: number) => parseJakarta(dateKey(ms) + ' 00:00') === ms;
   unique(b.budget_rules.map((r) => JSON.stringify([r.budget_id, r.start])));
   const budgetOwners = new Set(b.budget_rules.map((r) => r.budget_id));
   for (const bgt of b.budgets) valid(budgetOwners.has(bgt.id));
   for (const r of b.budget_rules)
     valid(
       budgets.has(r.budget_id) &&
+        isBudgetDay(r.start) &&
+        (r.until === null || isBudgetDay(r.until)) &&
+        Number.isFinite(new Date(r.start + r.days * DAY).getTime()) &&
+        r.id === JSON.stringify([r.budget_id, r.start]) &&
         r.amount > 0 &&
         r.days >= 1 &&
         r.warnings >= 0 &&
@@ -189,7 +197,11 @@ export function validateBook(value: unknown): Book {
     );
   unique(b.budget_alerts.map((a) => JSON.stringify([a.budget_id, a.start, a.threshold])));
   for (const a of b.budget_alerts)
-    valid(budgets.has(a.budget_id) && [50, 75, 90, 100].includes(a.threshold));
+    valid(
+      budgets.has(a.budget_id) && isBudgetDay(a.start) &&
+      [50, 75, 90, 100].includes(a.threshold) &&
+      a.id === JSON.stringify([a.budget_id, a.start, a.threshold]),
+    );
   unique(b.schedule_rules.map((r) => JSON.stringify([r.schedule_id, r.issued])));
   const owners = new Set(b.schedule_rules.map((r) => r.schedule_id));
   for (const s of b.schedules)

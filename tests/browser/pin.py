@@ -68,7 +68,7 @@ def exercise(open_browser, url):
         "sha256", b"028591", bytes.fromhex(record["salt"]), 600000
     ).hex()
 
-    for path in ("/", "/transaksi?kind=transfer", "/kalender", "/pin", "/riwayat"):
+    for path in ("/", "/transaksi?kind=transfer", "/kalender", "/pin", "/riwayat", "/cadangan", "/csv", "/pdf"):
         locked(path)
     for i in range(5):
         unlock("999999")
@@ -163,7 +163,7 @@ def exercise(open_browser, url):
     assert page.evaluate("window.ledgerReads") == 0
     ctx.close()
     assert not errors, errors
-    print("Lulus: siklus PIN, blokir persisten, lima tautan langsung, buku terjaga dan kegagalan tertutup.")
+    print("Lulus: siklus PIN, blokir persisten, delapan tautan langsung, buku terjaga dan kegagalan tertutup.")
 
 
 if __name__ == "__main__":

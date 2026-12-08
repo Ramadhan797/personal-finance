@@ -202,3 +202,7 @@ Cabang `feat/security-backup` melanjutkan `003bf0a978f26c99701cca63ee4491a359733
 Tiga tes PDF dan empat tes regresi CSV terarah lulus. TypeScript, ESLint, serta ekspor web produksi lulus. Pada Chromium 390 × 844, PIN salah dan penguncian saat verifikasi mencegah unduhan. PIN benar menghasilkan PDF yang berhasil dibaca oleh pdftotext, dengan nama dompet beraksen, saldo contoh Rp123.000 dan nomor halaman. Uji unduhan CSV juga lulus. Expo Doctor menyelesaikan 18/20 pemeriksaan karena layanan skema Expo dan React Native Directory tidak dapat diakses. Skema tetap SQLite v5 dan IndexedDB v4. Kompilasi native, pembuatan PDF tanpa jaringan, lembar berbagi dan pembersihan berkas sementara masih perlu diuji di iPhone fisik.
 
 Checkpoint implementasi `76f2ab78ecb28876e29e0cdbb651bb89f357e63c` terverifikasi di GitHub. Ekspor bundel Hermes iOS dari sumber final lulus di Linux.
+
+## Fase 4D · Perbaikan hasil audit
+
+Audit cabang `feat/security-backup` dimulai pada `304706c83ef840262cddf4dd4d982d54575646e8` terhadap `main` pada `3770df7ab4296e3f208910f66d21e5019b4dcd7f`. Ekspor kini memeriksa ukuran akhir berkas sebelum penyerahan. Pemulihan memeriksa hari WIB dan identitas aturan/peringatan anggaran serta tanggal entri bunga. Buku kosong yang telah dipulihkan dapat diganti kembali dari onboarding. Kategori yang diedit tetap memerlukan pengaman. Tes terarah backup dan restore lulus, termasuk batas tepat 16 MiB dan satu byte di atasnya.

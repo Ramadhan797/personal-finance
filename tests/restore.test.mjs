@@ -7,7 +7,7 @@ import { applyCommand } from '../src/domain/commands.ts';
 import { freshBook } from '../src/domain/catalog.ts';
 import { createBackup, serializeBook } from '../src/backup/format.ts';
 import { cipher, unseal } from '../src/backup/platform.ts';
-import { inspectBackup, maxBytes } from '../src/backup/restore.ts';
+import { inspectBackup, maxBytes, requiresSafety } from '../src/backup/restore.ts';
 import { validateBook } from '../src/backup/validate.ts';
 const pass = 'empat kata sintetis untuk pengujian';
 const day = Date.parse('2024-01-31T00:00:00Z');
@@ -181,6 +181,18 @@ test('tipe, hubungan, identitas, nominal dan integritas keuangan', () => {
     (b) => (b.occurrences = []),
     (b) => (b.schedule_rules[0].step = 0),
     (b) => (b.budget_rules[0].amount = -1),
+    (b) => {
+      const rule = b.budget_rules[0];
+      rule.start += 1;
+      rule.id = JSON.stringify([rule.budget_id, rule.start]);
+    },
+    (b) => (b.budget_alerts[0].id = 'asing'),
+    (b) => {
+      const payment = b.payments[0];
+      payment.interest = 10;
+      payment.entry_id = 'pembayaran:' + payment.id;
+      b.entries.push({ ...b.entries[0], id:payment.entry_id, amount:10, occurred_at:day - 86400000 });
+    },
     (b) => (b.session = true),
     (b) => (b.obligations[0].opened = '2024-02-31'),
     (b) => (b.entries[0].pinVerifier = 'x'),
@@ -229,4 +241,11 @@ test('pengaman wajib, revisi tujuan, rollback interupsi, penghapusan penuh', asy
   } finally {
     db.sqlite.close();
   }
+});
+
+test('buku kosong hasil pemulihan dapat diganti lagi dari onboarding', () => {
+  const empty = { ...freshBook(), revision: 4 };
+  assert.equal(requiresSafety(empty), false);
+  empty.categories[0].name = 'Diubah pengguna';
+  assert.equal(requiresSafety(empty), true);
 });
