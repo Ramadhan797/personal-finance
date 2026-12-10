@@ -43,6 +43,7 @@ async function access(
   command?: Command,
   revision = 0,
   restore?: { book: Book; safety: Book | null; signal: AbortSignal },
+  signal = restore?.signal,
 ): Promise<Book> {
   const db = await open();
   try {
@@ -56,13 +57,14 @@ async function access(
           /* Transaksi sudah selesai. */
         }
       };
-      restore?.signal.addEventListener('abort', abort);
+      signal?.addEventListener('abort', abort);
       const req = store.get('lokal');
       let result: Book, reason: unknown;
       req.onsuccess = () => {
         try {
           const current: Book = req.result ?? freshBook();
-          if (restore?.signal.aborted) throw new Error('Pemulihan dibatalkan.');
+          if (signal?.aborted)
+            throw new Error(restore ? 'Pemulihan dibatalkan.' : 'Sesi telah berakhir.');
           result = restore
             ? replacement(current, restore.book, revision, restore.safety)
             : command
@@ -75,11 +77,11 @@ async function access(
         }
       };
       tx.oncomplete = () => {
-        restore?.signal.removeEventListener('abort', abort);
+        signal?.removeEventListener('abort', abort);
         resolve(result);
       };
       tx.onabort = () => {
-        restore?.signal.removeEventListener('abort', abort);
+        signal?.removeEventListener('abort', abort);
         reject(reason ?? tx.error ?? new Error('Penyimpanan browser terhenti.'));
       };
     });
@@ -94,8 +96,8 @@ function writeLock<T>(mode: LockMode, work: () => Promise<T>) {
     return work();
   });
 }
-export const commit = (command: Command, revision: number) =>
-  writeLock('shared', () => access(command, revision));
+export const commit = (command: Command, revision: number, signal?: AbortSignal) =>
+  writeLock('shared', () => access(command, revision, undefined, signal));
 export function reserveRestore(): Promise<() => void> {
   return new Promise((resolve, reject) => {
     void writeLock('exclusive', () => new Promise<void>((release) => resolve(release))).catch(

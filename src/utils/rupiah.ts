@@ -12,3 +12,21 @@ export function parseRupiah(input: string): number | null {
   const value = Number(digits.replaceAll('.', ''));
   return Number.isSafeInteger(value) ? value : null;
 }
+
+// Nominal bahasa Indonesia memakai koma desimal hanya sebelum satuan pengali.
+export function parseInformalRupiah(token: string): number | null {
+  const match = /^(?:Rp\s*)?(0|[1-9]\d*)(?:,(\d{1,6}))?\s*(rb|ribu|k|jt|juta)$/iu.exec(
+    token.trim(),
+  );
+  if (!match) {
+    const plain = parseRupiah(token);
+    return plain && plain > 0 ? plain : null;
+  }
+  const [, whole, fraction = '', unit] = match;
+  const multiplier = /^(?:jt|juta)$/i.test(unit) ? 1_000_000n : 1_000n;
+  const divisor = 10n ** BigInt(fraction.length);
+  const scaled = BigInt(whole + fraction) * multiplier;
+  if (scaled % divisor !== 0n) return null;
+  const amount = Number(scaled / divisor);
+  return Number.isSafeInteger(amount) && amount > 0 ? amount : null;
+}

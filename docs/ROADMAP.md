@@ -24,3 +24,7 @@ Cabang Fase 3 memuat statistik, anggaran, target tabungan, utang/piutang, pemasu
 ### Posisi setelah Fase 4D
 
 Implementasi PIN dan Face ID, kunci sesi, cadangan terenkripsi, pemulihan atomik serta laporan CSV/PDF tersedia di `feat/security-backup`. Sebelum rilis, selesaikan pemeriksaan perangkat fisik dan ulangi pemeriksaan metadata Expo ketika layanannya dapat diakses. [Matriks pengujian iPhone](BUILD_IOS.md)
+
+### Posisi setelah audit Fase 5D
+
+Parser Indonesia, konfirmasi draf, jawaban keuangan baca-saja dan tujuh simulasi tersedia pada cabang `feat/local-ai`. Audit mencakup pergantian sesi pada tautan langsung, validasi keluaran model tiruan, komit atomik serta kesesuaian angka aktual dan proyeksi. Sebelum rilis iOS, lengkapi pengujian Foundation Models, dukungan id-ID, mode pesawat, privasi aplikasi dan pengukuran perangkat fisik. [Matriks perangkat](BUILD_IOS.md) · [Benchmark Linux](LOCAL_ASSISTANT.md)

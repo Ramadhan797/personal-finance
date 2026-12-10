@@ -121,6 +121,7 @@ export default function Home() {
                 />
               );
             })}
+            <Button label="Asisten lokal" onPress={() => router.push('/asisten')} />
             <Button label="Lihat riwayat" onPress={() => router.push('/riwayat')} />
             <View style={s.section}>
               <Text style={s.sectionTitle}>Dompet saya</Text>

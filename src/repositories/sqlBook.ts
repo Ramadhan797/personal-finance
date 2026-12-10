@@ -45,8 +45,14 @@ async function read(db: Connection): Promise<Book> {
 export function readBook(db: Connection) {
   return atomic(db, () => read(db), false);
 }
-export function commitBook(db: Connection, command: Command, revision: number) {
+export function commitBook(
+  db: Connection,
+  command: Command,
+  revision: number,
+  signal?: AbortSignal,
+) {
   return atomic(db, async () => {
+    if (signal?.aborted) throw new Error('Sesi telah berakhir.');
     const old = await read(db),
       next = applyCommand(old, command, revision);
     for (const table of tableOrder) {
@@ -77,6 +83,7 @@ export function commitBook(db: Connection, command: Command, revision: number) {
       Number(next.onboarded),
       next.revision,
     );
+    if (signal?.aborted) throw new Error('Sesi telah berakhir.');
     return next;
   });
 }

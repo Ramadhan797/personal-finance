@@ -1,5 +1,33 @@
 # Catatan perubahan
 
+## Fase 5D — Audit asisten lokal
+
+Tautan langsung asisten kembali ke tujuan semula setelah membuka kunci. Parser mengosongkan nominal ambigu dan negasi tambahan. Jawaban tagihan dan simulasi memakai perhitungan pokok dan biaya yang sama, sementara filter tabungan memakai asal alokasi dompet.
+
+## Fase 5C.2 — Simulasi keuangan lokal
+
+Asisten menyediakan tujuh simulasi baca-saja dengan asumsi yang dapat diedit, periode WIB dan ringkasan dalam rupiah. Hasil dan input dibersihkan ketika sesi terkunci.
+
+## Fase 5C.1 — Pertanyaan keuangan lokal
+
+Mode tanya menampilkan ringkasan aktual, posisi kini, serta tagihan terjadwal dari buku lokal. Setiap jawaban menyertakan periode WIB dan sumber perhitungan.
+
+## Fase 5B.2 — Antarmuka asisten lokal
+
+Beranda menyediakan percakapan singkat, peninjauan draf dan konfirmasi transaksi. Penyimpanan memeriksa revisi buku dan status sesi.
+
+## Fase 5B.1 — Parser transaksi Indonesia
+
+Parser menerima satuan Rupiah sehari-hari, transfer antar-dompet, kategori dinamis dan tanggal WIB. Setiap usulan tetap memerlukan peninjauan dan konfirmasi.
+
+## Fase 5A.2 — Inferensi Apple di perangkat
+
+Provider dapat mengekstrak usulan melalui Foundation Models bila model siap dan mendukung id-ID. Setiap hasil divalidasi dan diberi sumber. Penguncian membatalkan generasi dan seluruh draf tetap memerlukan konfirmasi.
+
+## Fase 5A.1 — Fondasi asisten lokal
+
+Provider membaca kemampuan perangkat atas permintaan dan menghasilkan draf Rupiah melalui aturan lokal selama sesi aktif. Setiap usulan memerlukan peninjauan dan konfirmasi pengguna.
+
 ## Fase 4C.2 — Laporan keuangan PDF
 
 Profil menyediakan laporan PDF A4 dengan filter WIB, ringkasan aktivitas, posisi keuangan, proyeksi jadwal, dan opsi rincian transaksi. Pembuatan menggunakan satu snapshot dan meminta PIN saat perlindungan aktif.

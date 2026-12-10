@@ -1,7 +1,7 @@
 {
   "platforms": ["apple"],
   "apple": {
-    "modules": ["PinKdfModule"],
+    "modules": ["PinKdfModule", "AssistantCapabilityModule"],
     "podspecPath": "apple/PinKdf.podspec"
   }
 }

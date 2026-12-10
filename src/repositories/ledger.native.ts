@@ -36,9 +36,9 @@ export async function reserveRestore() {
     reserved = false;
   };
 }
-export const commit = async (command: Command, revision: number) => {
+export const commit = async (command: Command, revision: number, signal?: AbortSignal) => {
   if (reserved) throw new RestoreBusy();
-  return serial((db) => commitBook(db, command, revision));
+  return serial((db) => commitBook(db, command, revision, signal));
 };
 
 export const restoreBook = (

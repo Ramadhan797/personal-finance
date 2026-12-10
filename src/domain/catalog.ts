@@ -89,8 +89,12 @@ export function freshBook(): Book {
     onboarded: false,
   };
 }
-export function availableCategory(category: Category, categories: Category[]): boolean {
-  let cursor: Category | undefined = category;
+type CategoryAvailability = Pick<Category, 'id' | 'parent_id' | 'archived'>;
+export function availableCategory(
+  category: CategoryAvailability,
+  categories: readonly CategoryAvailability[],
+): boolean {
+  let cursor: CategoryAvailability | undefined = category;
   const visited = new Set<string>();
   while (cursor) {
     if (cursor.archived || visited.has(cursor.id)) return false;

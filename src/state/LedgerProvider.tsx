@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
+import { router } from 'expo-router';
 import { AppState, Text, View, Pressable } from 'react-native';
 import { loadBook, commit } from '../repositories/ledger';
 import { applyCommand } from '../domain/commands';
 import { overview } from '../domain/summary';
 import type { Book, Command } from '../types/finance';
-import { LedgerContext } from '../hooks/useHome';
+import { LedgerContext, type Confirmation } from '../hooks/useHome';
 import { RestoreBusy } from '../repositories/restoreLock';
 import { Restore } from '../screens/Restore';
 import { WalletForm } from '../screens/WalletForm';
@@ -47,15 +48,17 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   }, [attempt, activation]);
   const summary = useMemo(() => (book ? overview(book) : null), [book]);
   const save = useCallback(
-    async (command: Command) => {
-      if (!book) return;
+    async (command: Command, confirmation?: Confirmation) => {
+      if (confirmation?.signal.aborted) throw new Error('Sesi telah berakhir.');
+      if (!book) throw new Error('Buku belum dibuka.');
+      const revision = confirmation?.revision ?? book.revision;
       try {
         const updated = demo
-          ? applyCommand(book, command, book.revision)
-          : await commit(command, book.revision);
+          ? applyCommand(book, command, revision)
+          : await commit(command, revision, confirmation?.signal);
         setBook((current) => (current && current.revision > updated.revision ? current : updated));
       } catch (e) {
-        if (!demo) setBook(await loadBook());
+        if (!demo && !confirmation?.signal.aborted) setBook(await loadBook());
         throw e;
       }
     },
@@ -131,6 +134,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
         destination={destination}
         finish={(restored) => {
           if (restored) {
+            router.dismissTo('/');
             setBook(restored);
             processed.current = '';
           }

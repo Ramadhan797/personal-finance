@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
@@ -7,6 +8,15 @@ import { Syne_700Bold } from '@expo-google-fonts/syne/700Bold';
 import { PinGate } from '../state/PinGate';
 import { LedgerProvider } from '../state/LedgerProvider';
 import { colors } from '@/design/theme';
+
+// Simpan posisi navigasi saat gerbang melepas buku dan layar keuangan.
+function protectedLayout({ children }: { children: ReactNode }) {
+  return (
+    <PinGate>
+      <LedgerProvider>{children}</LedgerProvider>
+    </PinGate>
+  );
+}
 
 export default function Layout() {
   const [loaded, error] = useFonts({
@@ -18,16 +28,13 @@ export default function Layout() {
   return (
     <>
       <StatusBar style="light" />
-      <PinGate>
-        <LedgerProvider>
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: colors.backdrop },
-            }}
-          />
-        </LedgerProvider>
-      </PinGate>
+      <Stack
+        layout={protectedLayout}
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.backdrop },
+        }}
+      />
     </>
   );
 }

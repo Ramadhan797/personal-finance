@@ -215,3 +215,61 @@ Checkpoint perbaikan terverifikasi di GitHub pada `72b199652ec36bdcdb6e228d03b46
 - Lima regresi Chromium produksi lulus untuk PIN dan delapan tautan langsung, unduhan .kpc dan dekripsi independen, pemulihan termasuk pengaman dan konflik antartab, serta unduhan CSV dan PDF dengan PIN dan penguncian saat ekspor.
 - TypeScript, ESLint, ekspor web dan bundel Hermes iOS lulus. Percobaan ulang tunggal Expo Doctor menghasilkan 18/20. Koneksi skema Expo ditolak dan layanan metadata React Native Directory gagal memberikan respons yang diharapkan.
 - Risiko sedang tersisa jika pihak lain mendapatkan salinan buku SQLite. Uji Linux dapat membaca nama dan saldo sintetis tanpa kunci basis data. Batas bukti audit dan uji iPhone yang masih terbuka tercatat pada [penyimpanan](BACKUP.md) dan [pengujian native](BUILD_IOS.md).
+
+## Fase 5A.1 · Fondasi provider lokal
+
+PR #4 dengan kepala `49c3871fae9faa7332b5721f32572d6532c2aa48` telah digabung. Cabang `feat/local-ai` dimulai dari `origin/main` pada `8f344efbcadd607fad6d7ae6c45fc9e36e9773a6`. Gerbang PIN menyediakan provider hanya untuk sesi buku yang terbuka. Hasil tertunda dibatalkan saat sesi berakhir atau permintaan dibatalkan. Aturan lokal menghasilkan usulan Rupiah untuk ditinjau dan dikonfirmasi. Provider tidak melakukan penulisan buku atau permintaan jaringan. SQLite v5 dan IndexedDB v4 dipertahankan.
+
+Tiga tes provider, TypeScript, ESLint, ekspor web serta regresi Chromium PIN dengan delapan tautan langsung lulus. Autolinking Expo mengenali modul pemeriksa kemampuan iOS. Expo Doctor mencapai 18/20 karena dua pemeriksaan metadata eksternal gagal. Kompilasi dan status aktual Foundation Models belum diuji di iPhone. Belum ada inferensi atau pengunduhan bobot model. [Evaluasi perangkat, bahasa, lisensi dan memori](LOCAL_ASSISTANT.md)
+
+## Fase 5A.2 · Inferensi Apple di perangkat
+
+Cabang `feat/local-ai` melanjutkan `7cf3b569e990ee6ee7e8e5ff975bc85e4621e958`. Modul Expo yang sama kini dapat membuat satu sesi generasi terstruktur dengan model sistem lokal setelah memeriksa kemampuan perangkat dan id-ID. Provider memvalidasi usulan terhadap teks asli, menandai sumber AI atau aturan, dan membatalkan permintaan ketika sesi buku berakhir. Usulan tetap berada di memori untuk peninjauan. SQLite v5 dan IndexedDB v4 dipertahankan.
+
+Tujuh tes provider lulus menggunakan adaptor native tiruan. Cakupan meliputi keluaran valid dan cacat, ID tambahan, nominal ambigu, bahasa/perangkat yang tidak didukung, kegagalan inferensi serta pembatalan dengan respons terlambat. TypeScript, ESLint, autolinking Expo Apple, ekspor web dan bundel Hermes iOS lulus. Expo Doctor mencapai 18/20 karena layanan skema Expo dan metadata React Native Directory tidak dapat diakses. Kompilasi makro Swift, hasil inferensi nyata berbahasa Indonesia, pembatalan saat perangkat terkunci, latensi dan penggunaan memori belum terverifikasi pada iPhone. [Kebijakan provider dan pengujian perangkat](LOCAL_ASSISTANT.md)
+
+## Fase 5B.1 · Parser transaksi Indonesia
+
+Cabang `feat/local-ai` melanjutkan `c6c5af1114558fc4d7af5297a22a97864234fbe8`. Parser mengenali nominal Rupiah sehari-hari, pemasukan, pengeluaran, transfer dan tanggal WIB. Dompet dan kategori aktif diambil dari snapshot baca-saja buku terotorisasi yang diberikan pemanggil. AI menerima teks saja. Nominal AI diverifikasi dengan parser deterministik. ID serta tanggal berasal dari parser dan setiap draf tetap memerlukan konfirmasi. Jalur ini mempertahankan pembatalan sesi, SQLite v5 dan IndexedDB v4.
+
+Tiga belas tes terarah parser/provider, TypeScript dan ESLint lulus. Cakupan meliputi negasi, rencana, banyak nominal, mata uang asing, tanggal invalid, subkategori ganda, dompet arsip, transfer dan pembatalan dengan generasi tiruan. Ekspor web lulus. Expo Doctor mencapai 18/20 karena dua layanan metadata eksternal terhalang. Validasi skema model transfer pada iPhone masih menunggu kompilasi dan pengujian native. [Bentuk masukan yang didukung](LOCAL_ASSISTANT.md)
+
+## Fase 5B.2 · Konfirmasi transaksi asisten
+
+Cabang `feat/local-ai` melanjutkan `7135fc3ccc6b5d408118c2c828998cb2f4db9425`. Jalur konfirmasi meneruskan revisi draf dan sinyal sesi ke perintah serta transaksi penyimpanan yang sudah ada. Tes SQLite memverifikasi penolakan sesi lama, rollback saat sesi berakhir sebelum komit, dan penolakan ID draf yang telah tersimpan.
+
+Checkpoint perlindungan konfirmasi `d315ef219b19b243f3a53dde3be46cd85b75f8cd` terverifikasi di GitHub. Beranda kini membuka layar Asisten lokal. Pengguna dapat memakai contoh, membatalkan permintaan, mengedit draf, dan mengonfirmasi setelah seluruh bidang wajib valid. Draf dan percakapan berada di memori sesi. Tanggal tanpa waktu disimpan pada pukul 00.00 WIB. Draf dengan revisi lama perlu dibuat ulang.
+
+TypeScript, ESLint, ekspor web dan 14 tes terarah lulus. Chromium produksi 390 × 844 menguji draf ambigu, pembuangan draf, edit, pengeluaran, pemasukan, transfer, klik konfirmasi ganda, konflik revisi antartab dan penguncian sewaktu IndexedDB menulis. Penguncian membatalkan transaksi yang belum dikomit dan membersihkan percakapan. Tes provider tiruan mencakup pembatalan generasi yang masih berjalan. Expo Doctor menyelesaikan 18/20 pemeriksaan karena dua layanan metadata eksternal tidak dapat diakses. Inferensi dan penguncian aktual pada iPhone masih memerlukan pengujian native. [Tangkapan layar draf sintetis](media/fase-5b2/asisten.png)
+
+## Fase 5C.1 · Jawaban keuangan lokal
+
+Cabang `feat/local-ai` melanjutkan `7d752d361114092d18fe319db29070f9aa3f0934`. Layanan baca-saja menjawab pertanyaan Indonesia dari snapshot terotorisasi menggunakan perhitungan buku dan kalender yang sama dengan layar keuangan. Empat tes terarah mencakup WIB, transfer, kategori arsip, posisi pokok dan pembatalan sesi.
+
+Checkpoint perhitungan `5052d2d784fb97be810eb9599d94936372c5773d` sudah diverifikasi di GitHub. Mode tanya menampilkan kartu, periode WIB, cakupan, sumber dan rincian tanpa menyediakan aksi penyimpanan. Chromium produksi 390 × 844 memverifikasi pengeluaran Rp25.000, filter kategori/dompet, saldo Rp975.000, klarifikasi, proyeksi kosong dan pembersihan setelah kunci. Snapshot IndexedDB tetap sama sebelum dan sesudah mode tanya. Seluruh 18 tes terarah, TypeScript, ESLint dan ekspor web lulus. Expo Doctor mencapai 18/20 karena dua layanan metadata tidak dapat diakses. Pengujian perangkat fisik belum dilakukan. [Contoh sintaks dan arti angka](LOCAL_ASSISTANT.md)
+
+## Fase 5C.2 · Mesin simulasi perencanaan lokal
+
+Cabang `feat/local-ai` melanjutkan checkpoint `16ff44a1f55841c3902c2fbec8809a5f2db6bc52`. Tujuh skenario membaca snapshot buku dan tanggal WIB. Dana bebas memakai saldo setelah alokasi. Proyeksi menelusuri identitas kejadian terjadwal dan mengurangi cicilan dari sisa pokok yang jatuh tempo. Antrean lampau yang belum diproses dan kejadian yang perlu ditinjau menghentikan proyeksi untuk menghindari angka yang menyesatkan.
+
+Delapan tes perencanaan sintetis lulus, meliputi kekurangan dana, pemasukan nol, anggaran bertumpang tindih, utang terlambat, identitas cicilan, batas tanggal kabisat, masukan tidak valid, batas rupiah aman dan pembatalan sesi. Integrasi layar dan uji Chromium menjadi checkpoint berikutnya.
+
+Checkpoint perhitungan `a96567248536cfaac9313ffa02c7ec2227cf6c48` terverifikasi di GitHub. Asisten kini menyediakan tujuh skenario dengan input yang dapat diubah, horizon dan asumsi perhitungan. Hasil dibuang ketika input berubah, revisi buku berubah atau sesi terkunci. SQLite v5 dan IndexedDB v4 dipertahankan.
+
+Seluruh 26 tes terarah asisten lulus, termasuk delapan tes simulasi. TypeScript, ESLint dan ekspor web produksi lulus. Chromium 390 × 844 memverifikasi simulasi luring melalui Beranda, dari harga Rp1.250.000 dengan kekurangan Rp250.000 menjadi harga Rp350.000 dengan sisa Rp650.000. Hasil dan input dibersihkan setelah kunci dan buku IndexedDB identik sebelum dan sesudah simulasi. Percobaan masuk langsung melalui URL asisten dan membuka kembali sesi luring tidak konsisten ketika menunggu navigasi. Uji luring yang lulus memakai alur Beranda yang sudah dimuat. Expo Doctor mencapai 18/20 karena pemeriksaan skema Expo dan metadata React Native Directory gagal mengakses layanan eksternal. Perangkat iPhone fisik belum diuji. [Rumus dan asumsi simulasi](LOCAL_ASSISTANT.md)
+
+## Fase 5D · Audit dan QA asisten lokal
+
+Audit pada `feat/local-ai` dimulai dari `7d12530543f10110e55af46129dde253b6a49253`. Uji Chromium mereproduksi perpindahan URL /asisten ke / setelah membuka kunci saat luring. Navigator kini mempertahankan tujuan, sedangkan PinGate tetap melepas layar, provider dan buku saat terkunci. Uji produksi dari tautan langsung memeriksa URL /asisten sesudah buka kunci, input kosong, dan snapshot identik. Regresi PIN sembilan rute memeriksa bahwa IndexedDB belum dibuka sebelum otorisasi. Kedua alur lulus.
+
+Checkpoint navigasi `a0db29f07824673be2828811de2097497dd63262` terverifikasi di GitHub. Audit menemukan bahwa “,5 juta” terbaca Rp5.000.000, “RM 50” terbaca Rupiah, dan beberapa negasi menghasilkan draf. Parser kini membiarkan nominal tersebut kosong. Jawaban tagihan kini menggunakan komitmen simulasi yang sama agar sisa pokok dan bunga terpisah saat difilter. Filter tabungan memakai asal dompet alokasi, dan permintaan ambigu meminta klarifikasi. Perhitungan saldo akhir dengan arus masuk dan keluar besar yang saling menutup hanya memeriksa jumlah yang diperlukan skenario. TypeScript dan 22 tes terarah parser, insight serta simulasi lulus.
+
+Checkpoint akurasi `6ee9e5e85b1acb4f24b58047d256d0296128a154` terverifikasi di GitHub. Pengujian navigasi yang lebih luas menemukan bahwa pemulihan penuh tetap berada di Profil sesudah buku diganti. Penyelesaian restore kini meminta navigator membuka Beranda secara eksplisit setelah transaksi penggantian berhasil. Uji Chromium pemulihan berisi data sintetis lulus, termasuk pembatalan, rollback, penggantian, buka ulang dan onboarding.
+
+### QA akhir dan benchmark Fase 5
+
+Checkpoint pemulihan `57ec937bb817f210f390e3f1425523f2dddb8170` terverifikasi di GitHub. Basis pembanding audit adalah `origin/main` pada `8f344efbcadd607fad6d7ae6c45fc9e36e9773a6`. Suite otomatis lengkap dijalankan sekali dan lulus 103/103, tanpa tes dilewati. Setelah perbaikan navigasi pemulihan, TypeScript, ESLint, ekspor web produksi, ekspor bytecode Hermes iOS serta lima alur Chromium produksi lulus. Cakupan browser meliputi PIN, konfirmasi asisten, pertanyaan, simulasi, dan pemulihan. Autolinking Apple mengenali AssistantCapabilityModule.
+
+Dua buku sintetis berisi 1.000 dan 10.000 transaksi tetap identik setelah benchmark. Pada 10.000 transaksi, median Linux adalah 0,060 ms untuk parser, 5,639 ms untuk pertanyaan pengeluaran dan 43,458 ms untuk tujuh simulasi berurutan. [Metode, median dan P95](LOCAL_ASSISTANT.md)
+
+Expo Doctor dicoba sekali pada audit ini. Hasilnya 17/20. Koneksi skema Expo ditolak, respons React Native Directory gagal, dan tujuh versi terkunci berbeda dari rekomendasi SDK (expo, expo-file-system, expo-router, expo-secure-store, expo-status-bar, react-native, react-native-screens). Manifest dan lockfile sama dengan main. Evaluasi pembaruan dependensi dan verifikasi release pada iPhone masih terbuka. Uji luring browser dilakukan setelah aset asisten termuat. [Pengujian perangkat](BUILD_IOS.md)
