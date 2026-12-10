@@ -95,7 +95,7 @@ export function parseTransaction(text: string, context?: SuggestionContext) {
   if (!input) throw new Error('Isi keterangan transaksi.');
   const normalized = nameKey(input);
   const blocked =
-    /\b(?:nggak|enggak|gak|ga|ngga|tidak|bukan|belum|jangan|batal|rencana|berencana|mau|ingin|pengen|akan|kalau|kalo|jika|andai|misal|seandainya|mungkin|pengin|belom|hendak|bakal)\b/u.test(
+    /\b(?:nggak|enggak|gak|ga|ngga|nggk|engga|tak|tidak|bukan|belum|jangan|batal|rencana|berencana|mau|ingin|pengen|akan|kalau|kalo|jika|andai|misal|seandainya|mungkin|pengin|belom|hendak|bakal)\b/u.test(
       normalized,
     );
   const transfer = /^(?:transfer|tf|trf|pindah(?:kan)? saldo)\b/u.test(normalized);
@@ -144,14 +144,14 @@ export function parseTransaction(text: string, context?: SuggestionContext) {
   const dates = extractDate(explicit.remaining, context?.now ?? Date.now());
   const amounts = [
     ...dates.remaining.matchAll(
-      /(?<![\p{L}\p{N}])(?:rp\s*)?\d[\d.,]*(?:\s*(?:ribu|juta|rb|jt|k))?(?![\p{L}\p{N}])/giu,
+      /(?<![\p{L}\p{N}.,])(?:rp\s*)?\d[\d.,]*(?:\s*(?:ribu|juta|rb|jt|k))?(?![\p{L}\p{N}])/giu,
     ),
   ];
   const amount = amounts.length === 1 ? amounts[0][0] : null;
   const remainder = amount ? dates.remaining.replace(amount, ' ') : dates.remaining;
   const extraNumbers = /\p{N}/u.test(remainder);
   const uncertain =
-    /[\p{Sc}%~±]|\b(?:usd|eur|gbp|jpy|sgd|myr|aud|cny|dolar|euro|yen|ringgit|sekitar|kira-kira|perkiraan|antara|atau|minimal|maksimal|kurang dari|lebih dari|miliar|ribu|juta|rb|jt)\b/u.test(
+    /[\p{Sc}%~±]|\b(?:usd|eur|gbp|jpy|sgd|myr|aud|cny|dolar|dollar|dollars|cent|cents|rm|thb|baht|won|krw|euro|yen|ringgit|sekitar|kira-kira|perkiraan|antara|atau|minimal|maksimal|kurang dari|lebih dari|miliar|ribu|juta|rb|jt)\b/u.test(
       remainder,
     );
   const signed =

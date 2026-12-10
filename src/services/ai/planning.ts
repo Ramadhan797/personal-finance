@@ -1,7 +1,6 @@
 import type { Book } from '../../types/finance.ts';
-import type { ScheduleItem } from '../../domain/scheduleView.ts';
-import { monthItems } from '../../domain/scheduleView.ts';
-import { addDays, dueAt, midnight } from '../../domain/recurrence.ts';
+import { commitments } from './commitments.ts';
+import { addDays, midnight } from '../../domain/recurrence.ts';
 import { DAY, analyze, periodRange } from '../../domain/analytics.ts';
 import { currentPeriod, performance } from '../../domain/budgets.ts';
 import { outstanding } from '../../domain/obligations.ts';
@@ -36,73 +35,6 @@ const money = (label: string, value: number): Row => ({ label, value: rp(value) 
 const positive = (value: number) => Number.isSafeInteger(value) && value > 0;
 const difference = (a: number, b: number) => safeMoney(BigInt(a) - BigInt(b));
 const divideUp = (a: number, b: number) => safeMoney((BigInt(a) + BigInt(b) - 1n) / BigInt(b));
-
-// Kejadian tersimpan dan tanggal yang belum diproses memakai identitas yang sama.
-function commitments(book: Snapshot, today: string, end: string) {
-  const active = new Set(book.schedules.filter((s) => s.status === 'active').map((s) => s.id));
-  const rules = new Map(book.schedule_rules.map((r) => [r.id, r]));
-  const pending = new Map<string, ScheduleItem>();
-  for (const r of rules.values()) {
-    const next = dueAt(r, r.cursor);
-    ensure(
-      !next || next >= today,
-      'Ada jadwal lampau yang belum diproses. Tinjau antrean jadwal dahulu.',
-    );
-  }
-  for (const item of monthItems(book, today, end)) {
-    if (!item.event && active.has(item.rule.schedule_id)) pending.set(item.id, item);
-  }
-  for (const event of book.occurrences) {
-    if (event.due <= end && (event.status === 'pending' || event.status === 'review')) {
-      ensure(
-        event.status !== 'review',
-        'Ada pembayaran terjadwal yang perlu ditinjau sebelum simulasi.',
-      );
-      pending.set(event.id, { ...event, rule: rules.get(event.rule_id)! });
-    }
-  }
-
-  const obligations = new Map(book.obligations.map((o) => [o.id, o]));
-  const left = new Map(book.obligations.map((o) => [o.id, outstanding(book, o)]));
-  let incoming = 0n,
-    outgoing = 0n,
-    overdue = 0n;
-  const bills: { due: string; ordinary: number }[] = [];
-  function spend(due: string, amount: bigint, ordinary: number) {
-    outgoing += amount;
-    if (due < today) overdue += amount;
-    if (ordinary) bills.push({ due, ordinary });
-  }
-  // Sisihkan cicilan hingga jatuh tempo sebelum menghitung sisa pokok akhir.
-  for (const { due, rule: r } of [...pending.values()].sort((a, b) => a.due.localeCompare(b.due))) {
-    if (r.kind === 'income') incoming += BigInt(r.amount);
-    else if (r.kind === 'expense') spend(due, BigInt(r.amount), r.amount);
-    else {
-      const o = obligations.get(r.obligation_id!);
-      ensure(o && !o.archived, 'Tinjau cicilan untuk kewajiban yang sudah diarsipkan.');
-      const remaining = left.get(o.id)!;
-      if (!remaining || (o.kind === 'debt' && o.due && due > o.due)) continue;
-      ensure(
-        r.amount <= remaining,
-        'Pokok cicilan terjadwal melebihi sisa pokok. Tinjau jadwal dahulu.',
-      );
-      left.set(o.id, remaining - r.amount);
-      const charges = safeMoney(BigInt(r.interest) + BigInt(r.fee));
-      const amount = BigInt(r.amount) + BigInt(charges);
-      if (o.kind === 'debt') spend(due, amount, charges);
-      else incoming += amount;
-    }
-  }
-  for (const o of obligations.values()) {
-    if (o.kind === 'debt' && o.due && o.due <= end) spend(o.due, BigInt(left.get(o.id)!), 0);
-  }
-  return {
-    incoming: safeMoney(incoming),
-    outgoing: safeMoney(outgoing),
-    overdue: safeMoney(overdue),
-    bills,
-  };
-}
 
 export function calculatePlan(book: Snapshot, summary: Summary, s: Scenario, now: number): Plan {
   const today = dateKey(now);
@@ -198,7 +130,6 @@ export function calculatePlan(book: Snapshot, summary: Summary, s: Scenario, now
   ensure(positive(s.days) && s.days <= 92, 'Isi horizon antara 1 dan 92 hari.');
   const end = addDays(today, s.days - 1);
   const c = commitments(book, today, end);
-  const afterBills = difference(free, c.outgoing);
   const horizon = today + ' – ' + end + ' WIB';
   const rows = [...cashRows, money('Perkiraan pembayaran', c.outgoing)];
   if (c.overdue) rows.push(money('Termasuk yang sudah jatuh tempo', c.overdue));
@@ -221,6 +152,7 @@ export function calculatePlan(book: Snapshot, summary: Summary, s: Scenario, now
         'Penerimaan hanya dari jadwal. Waktu pembayaran dan penerimaan aktual dapat berbeda.',
     };
   }
+  const afterBills = difference(free, c.outgoing);
   rows.push(money('Dana bebas setelah tagihan', afterBills));
   let assumptions = basis + 'Pemasukan mendatang belum digunakan.';
   if (s.kind === 'purchase') {

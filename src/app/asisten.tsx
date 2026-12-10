@@ -54,6 +54,7 @@ export default function Assistant() {
   if (mode === 'insights' && provider)
     return (
       <AssistantInsights
+        key={book.revision}
         book={book}
         summary={summary}
         session={provider.sessionSignal}

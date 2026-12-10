@@ -153,3 +153,78 @@ test('pembatalan permintaan dan penguncian membuang jawaban tanpa mengubah buku'
   }
   assert.deepEqual(book, before);
 });
+
+test('proyeksi tagihan membawa sisa pokok lintas tanggal dan menyaring hanya beban kategori', () => {
+  const book = sample();
+  const category = book.categories.find((c) => c.name === 'Makanan').id;
+  book.obligations.push({
+    id: 'loan',
+    title: 'Pinjaman',
+    kind: 'debt',
+    principal: 500000,
+    due: '2026-12-09',
+    archived: 0,
+    wallet_id: null,
+  });
+  book.schedules.push({ id: 'r', status: 'active' });
+  book.schedule_rules.push({
+    id: 'r1',
+    schedule_id: 'r',
+    title: 'Cicilan',
+    kind: 'installment',
+    amount: 100000,
+    interest: 15000,
+    fee: 5000,
+    obligation_id: 'loan',
+    category_id: category,
+    wallet_id: 'BCA',
+    frequency: 'month',
+    step: 1,
+    anchor: '2026-12-08',
+    effective: '2026-12-08',
+    cursor: 0,
+  });
+  assert.deepEqual(
+    ask(book, 'Tagihan 7 hari ke depan').rows.map((r) => r.value),
+    ['Rp120.000', 'Rp400.000'],
+  );
+  assert.deepEqual(
+    ask(book, 'Tagihan besok').rows.map((r) => r.value),
+    ['Rp400.000'],
+  );
+  assert.deepEqual(
+    ask(book, 'Tagihan 7 hari ke depan kategori Makanan').rows.map((r) => r.value),
+    ['Rp20.000'],
+  );
+  book.obligations[0].due = '2026-12-08';
+  assert.deepEqual(
+    ask(book, 'Tagihan hari ini').rows.map((r) => r.value),
+    ['Rp120.000', 'Rp400.000'],
+  );
+});
+
+test('cakupan ambigu atau ukuran yang tidak didukung meminta klarifikasi', () => {
+  const book = sample(),
+    parent = book.categories.find((c) => c.name === 'Makanan');
+  book.categories.push({ ...parent, id: 'anak', parent_id: parent.id });
+  for (const query of [
+    'Pengeluaran kategori Makanan',
+    'Saldo dompet',
+    'Rata-rata pemasukan bulan ini',
+  ]) {
+    assert.deepEqual(ask(book, query).rows, [], query);
+  }
+  assert.equal(ask(book, 'Pengeluaran kategori Makanan / Makanan').rows[0].value, 'Rp0');
+});
+
+test('posisi tabungan per dompet memakai asal dana yang dialokasikan', () => {
+  const book = sample();
+  book.goals.push({ id: 'g', name: 'Liburan', target: 100000, wallet_id: 'BCA', archived: 0 });
+  book.allocations.push(
+    { goal_id: 'g', wallet_id: 'BCA', delta: 20000 },
+    { goal_id: 'g', wallet_id: 'Tunai', delta: 30000 },
+  );
+  assert.equal(ask(book, 'Tabungan dompet BCA').rows[0].value, 'Rp20.000 dari Rp100.000');
+  assert.equal(ask(book, 'Tabungan dompet Tunai').rows[0].value, 'Rp30.000 dari Rp100.000');
+  assert.equal(ask(book, 'Tabungan').rows[0].value, 'Rp50.000 dari Rp100.000');
+});

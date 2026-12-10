@@ -1,10 +1,10 @@
 import { analyze, DAY, periodRange, type Range } from '../../domain/analytics.ts';
 import { categoryScope, currentPeriod, performance } from '../../domain/budgets.ts';
 import { nameKey } from '../../domain/catalog.ts';
-import { calendar, monthStart } from '../../domain/financialCalendar.ts';
+import { monthStart } from '../../domain/financialCalendar.ts';
 import { outstanding } from '../../domain/obligations.ts';
-import { goalStats } from '../../domain/savings.ts';
-import { totalAmount } from '../../domain/scheduleView.ts';
+import { reserved } from '../../domain/savings.ts';
+import { commitments } from './commitments.ts';
 import type { overview } from '../../domain/summary.ts';
 import type { Book } from '../../types/finance.ts';
 import { dateKey, parseJakarta } from '../../utils/jakarta.ts';
@@ -53,52 +53,12 @@ function resolveFilter<T extends { id: string; name: string }>(
       new RegExp('\\b' + marker + '\\s+(.+?)(?=\\s+(?:kategori|dompet)\\s+|$)', 'gu'),
     ),
   ];
-  if (!parts.length) return undefined;
+  if (!parts.length)
+    return new RegExp('\\b' + marker + '$', 'u').test(query.trim()) ? null : undefined;
   if (parts.length !== 1) return null;
   const name = parts[0][1].trim().replace(/^"(.+)"$/u, '$1');
   const exact = options.filter((option) => nameKey(option.name) === name);
   return exact.length === 1 ? exact[0] : null;
-}
-
-function scheduled(book: Snapshot, range: Range, wallet?: string, category?: Set<string>) {
-  const from = dateKey(range.start),
-    through = dateKey(range.end - 1);
-  const rows: { date: string; label: string; value: string }[] = [];
-  const active = new Set(book.schedules.filter((s) => s.status === 'active').map((s) => s.id));
-  for (let month = monthStart(from); month <= through; month = monthStart(month, 1)) {
-    const { items, obligations } = calendar(book, month);
-    for (const { due, rule, event } of items) {
-      const debt = rule.obligation_id && book.obligations.find((o) => o.id === rule.obligation_id);
-      if (
-        due < from ||
-        due > through ||
-        !active.has(rule.schedule_id) ||
-        (rule.kind !== 'expense' &&
-          !(debt && debt.kind === 'debt' && !debt.archived && outstanding(book, debt) > 0)) ||
-        (wallet && rule.wallet_id !== wallet) ||
-        (category && (!rule.category_id || !category.has(rule.category_id))) ||
-        (event && event.status !== 'pending' && event.status !== 'review')
-      )
-        continue;
-      rows.push({ date: due, label: due + ' · ' + rule.title, value: rp(totalAmount(rule)) });
-    }
-    for (const debt of obligations) {
-      if (
-        debt.kind === 'debt' &&
-        debt.due &&
-        debt.due >= from &&
-        debt.due <= through &&
-        (!wallet || debt.wallet_id === wallet) &&
-        !category
-      )
-        rows.push({
-          date: debt.due,
-          label: debt.due + ' · ' + debt.title + ' (sisa pokok)',
-          value: rp(outstanding(book, debt)),
-        });
-    }
-  }
-  return rows.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 export function answerInsight(
@@ -164,9 +124,10 @@ export function answerInsight(
     const parent = book.categories.find((p) => p.id === c.parent_id);
     return { ...c, name: parent ? parent.name + ' / ' + c.name : c.name };
   });
-  const category =
-    resolveFilter(filters, 'kategori', book.categories) ??
-    resolveFilter(filters, 'kategori', categoryOptions);
+  const category = resolveFilter(filters, 'kategori', [
+    ...book.categories,
+    ...categoryOptions.filter((c) => c.parent_id),
+  ]);
   const ranking = /\b(?:peringkat|terbesar|terbanyak|tertinggi)\b/u.test(input);
   if (
     wallet === null ||
@@ -233,8 +194,22 @@ export function answerInsight(
     return {
       title: 'Proyeksi tagihan',
       context,
-      source: 'Jadwal aktif dan jatuh tempo pokok utang yang belum tercatat sebagai pembayaran.',
-      rows: scheduled(book, range, wallet?.id, ids),
+      source: ids
+        ? 'Komponen pengeluaran terjadwal untuk kategori terpilih, termasuk bunga dan biaya.'
+        : 'Pembayaran terjadwal dan sisa pokok pada jatuh tempo setelah cicilan dalam proyeksi.',
+      rows: commitments(book, dateKey(now), dateKey(range.end - 1))
+        .bills.filter(
+          (bill) =>
+            bill.due >= dateKey(range.start) &&
+            (!wallet || bill.wallet === wallet.id) &&
+            (!ids || (bill.category && ids.has(bill.category) && bill.ordinary > 0)),
+        )
+        .sort((a, b) => a.due.localeCompare(b.due))
+        .map((bill) => ({
+          date: bill.due,
+          label: bill.due + ' · ' + bill.title,
+          value: rp(ids ? bill.ordinary : bill.amount),
+        })),
     };
   }
   if (topic === 'balance')
@@ -275,13 +250,16 @@ export function answerInsight(
     return {
       title: 'Target tabungan',
       context,
-      source: 'Progres dari alokasi tercatat pada target aktif.',
+      source: wallet
+        ? 'Alokasi pada dompet terpilih dibandingkan dengan target penuh.'
+        : 'Progres dari alokasi tercatat pada target aktif.',
       rows: book.goals
-        .filter((g) => !g.archived && (!wallet || g.wallet_id === wallet.id))
-        .map((g) => ({
-          label: g.name,
-          value: rp(goalStats(book, g, now).saved) + ' dari ' + rp(g.target),
-        })),
+        .filter((g) => !g.archived)
+        .flatMap((g) => {
+          const saved = reserved(book, g.id, wallet?.id);
+          if (wallet && wallet.id !== g.wallet_id && saved === 0) return [];
+          return [{ label: g.name, value: rp(saved) + ' dari ' + rp(g.target) }];
+        }),
     };
   if (topic === 'debt' || topic === 'receivable')
     return {
@@ -318,6 +296,10 @@ export function answerInsight(
       ],
     };
   }
+  if (topic === 'income' && /\b(?:rata-rata|rata rata|per hari|harian)\b/u.test(input))
+    return clarify(
+      'Rata-rata harian tersedia untuk pengeluaran. Untuk pemasukan, tanyakan total periode.',
+    );
   if (topic === 'income')
     return {
       title: 'Pemasukan tercatat',

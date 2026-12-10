@@ -211,3 +211,11 @@ test('kunci sesi, pembatalan permintaan dan pembacaan tidak mengubah snapshot', 
   run(book, { kind: 'daily', days: 7 });
   assert.deepEqual(book, before);
 });
+
+test('proyeksi akhir valid saat arus masuk menutup pembayaran besar', () => {
+  const book = setup();
+  entry(book, 'defisit', 'expense', 1000002);
+  schedule(book, 'masuk', 'income', Number.MAX_SAFE_INTEGER, today);
+  schedule(book, 'keluar', 'expense', Number.MAX_SAFE_INTEGER, today);
+  assert.equal(run(book, { kind: 'cash', days: 1 })['Proyeksi saldo akhir'], '−Rp2');
+});
