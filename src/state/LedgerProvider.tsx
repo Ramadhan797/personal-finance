@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
+import { router } from 'expo-router';
 import { AppState, Text, View, Pressable } from 'react-native';
 import { loadBook, commit } from '../repositories/ledger';
 import { applyCommand } from '../domain/commands';
@@ -133,6 +134,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
         destination={destination}
         finish={(restored) => {
           if (restored) {
+            router.dismissTo('/');
             setBook(restored);
             processed.current = '';
           }
