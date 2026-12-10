@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Keyboard, Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Button, Feedback, Page, ui, useAction } from '../components/controls';
+import { MetricRows, ScreenSection } from '../components/ScreenSection';
 import { colors } from '../design/theme';
 import { requestInsight, type Insight } from '../services/ai/insights';
 import type { overview } from '../domain/summary';
@@ -52,49 +53,55 @@ export function AssistantInsights({
   return (
     <Page title="Asisten lokal" subtitle="Tanya tentang catatan keuangan dan jadwal di buku ini.">
       <Button label="Mode catat transaksi" onPress={switchMode} />
+      <ScreenSection style={{ backgroundColor: colors.panel }}>
+        <View style={ui.field}>
+          <Text style={ui.label}>Pertanyaan keuangan</Text>
+          <TextInput
+            accessibilityLabel="Pertanyaan keuangan"
+            value={input}
+            onChangeText={setInput}
+            autoComplete="off"
+            autoCorrect={false}
+            maxLength={256}
+            submitBehavior="submit"
+            returnKeyType="send"
+            onSubmitEditing={() => {
+              if (input.trim() && !action.busy) void action.run(ask);
+            }}
+            style={ui.input}
+            placeholder="Misalnya Saldo dompet BCA"
+            placeholderTextColor={colors.muted}
+          />
+        </View>
+        {action.busy ? (
+          <View style={ui.card}>
+            <ActivityIndicator color={colors.gold} />
+            <Text accessibilityLiveRegion="polite" style={ui.muted}>
+              Menghitung jawaban…
+            </Text>
+            <Button
+              label="Batalkan pertanyaan"
+              onPress={() => {
+                pending.current?.abort();
+                setNotice('Pertanyaan dibatalkan.');
+              }}
+            />
+          </View>
+        ) : (
+          <Button
+            primary
+            label="Tanya buku"
+            disabled={!input.trim()}
+            onPress={() => action.run(ask)}
+          />
+        )}
+      </ScreenSection>
       {!question && (
-        <View style={ui.card}>
-          <Text style={ui.label}>Contoh pertanyaan</Text>
+        <ScreenSection title="Contoh pertanyaan">
           {examples.map((example) => (
             <Button key={example} label={example} onPress={() => setInput(example)} />
           ))}
-        </View>
-      )}
-      <View style={ui.field}>
-        <Text style={ui.label}>Pertanyaan keuangan</Text>
-        <TextInput
-          accessibilityLabel="Pertanyaan keuangan"
-          value={input}
-          onChangeText={setInput}
-          autoComplete="off"
-          autoCorrect={false}
-          maxLength={256}
-          style={ui.input}
-          placeholder="Misalnya Saldo dompet BCA"
-          placeholderTextColor={colors.muted}
-        />
-      </View>
-      {action.busy ? (
-        <View style={ui.card}>
-          <ActivityIndicator color={colors.gold} />
-          <Text accessibilityLiveRegion="polite" style={ui.muted}>
-            Menghitung jawaban…
-          </Text>
-          <Button
-            label="Batalkan pertanyaan"
-            onPress={() => {
-              pending.current?.abort();
-              setNotice('Pertanyaan dibatalkan.');
-            }}
-          />
-        </View>
-      ) : (
-        <Button
-          primary
-          label="Tanya buku"
-          disabled={!input.trim()}
-          onPress={() => action.run(ask)}
-        />
+        </ScreenSection>
       )}
       <Feedback message={action.error} />
       {!!notice && (
@@ -103,7 +110,7 @@ export function AssistantInsights({
         </Text>
       )}
       {answer && (
-        <View style={ui.card} accessibilityLiveRegion="polite">
+        <ScreenSection accessibilityLiveRegion="polite">
           <Text style={ui.muted}>{question}</Text>
           <Text accessibilityRole="header" style={ui.heading}>
             {answer.title}
@@ -113,19 +120,14 @@ export function AssistantInsights({
           {answer.rows.length === 0 && !!answer.source && (
             <Text style={ui.text}>Belum ada data yang cocok.</Text>
           )}
-          {answer.rows.slice(0, 10).map(({ label, value }, index) => (
-            <View key={index} style={ui.field}>
-              <Text style={ui.label}>{label}</Text>
-              <Text style={ui.text}>{value}</Text>
-            </View>
-          ))}
+          <MetricRows rows={answer.rows.slice(0, 10)} />
           {answer.rows.length > 10 && (
             <Text style={ui.muted}>
               Menampilkan 10 dari {answer.rows.length} hasil. Persempit pertanyaan untuk melihat
               hasil lain.
             </Text>
           )}
-        </View>
+        </ScreenSection>
       )}
     </Page>
   );
