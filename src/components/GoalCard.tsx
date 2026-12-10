@@ -3,6 +3,7 @@ import type { Goal } from '../types/planning';
 import { useHome } from '../hooks/useHome';
 import { goalStats } from '../domain/savings';
 import { formatRupiah as rp } from '../utils/rupiah';
+import { ProgressMeter } from './ProgressMeter';
 import { ui } from './controls';
 export const priorities = { low: 'Rendah', normal: 'Sedang', high: 'Tinggi' };
 export function GoalCard({ goal: g }: { goal: Goal }) {
@@ -17,19 +18,10 @@ export function GoalCard({ goal: g }: { goal: Goal }) {
         {g.icon}　{g.name}
       </Text>
       <Text style={ui.accent}>{rp(s.saved)}</Text>
-      <Text style={ui.text}>
+      <Text style={ui.muted}>
         dari {rp(g.target)} · {s.percent.toLocaleString('id-ID')}%
       </Text>
-      <View style={{ backgroundColor: '#48445F', borderRadius: 4, height: 6 }}>
-        <View
-          style={{
-            width: `${Math.min(100, s.percent)}%`,
-            height: 6,
-            backgroundColor: g.color,
-            borderRadius: 4,
-          }}
-        />
-      </View>
+      <ProgressMeter label="Kemajuan target tabungan" percent={s.percent} color={g.color} />
       <Text style={ui.text}>Sisa target {rp(s.remaining)}</Text>
       {g.due && (
         <Text style={ui.muted}>

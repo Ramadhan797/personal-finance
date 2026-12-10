@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
+import { MetricRows, ScreenSection } from '../components/ScreenSection';
 import { Page, Button, ui } from '../components/controls';
 import { useHome } from '../hooks/useHome';
 import { debtStatus, outstanding } from '../domain/obligations';
@@ -11,11 +12,10 @@ export default function Obligations() {
   const rows = book.obligations.filter((o) => !!o.archived === arch);
   return (
     <Page title="Utang & piutang">
-      <View style={ui.card}>
-        <Text style={ui.label}>Pokok tersisa</Text>
+      <ScreenSection title="Pokok tersisa">
         <Text style={ui.title}>Utang {rp(summary.debts)}</Text>
         <Text style={ui.title}>Piutang {rp(summary.receivables)}</Text>
-      </View>
+      </ScreenSection>
       <View style={ui.wrap}>
         {(['debt', 'receivable'] as const).map((kind) => (
           <Button
@@ -27,21 +27,24 @@ export default function Obligations() {
         ))}
       </View>
       <Button label={arch ? 'Tampilkan aktif' : 'Lihat arsip'} onPress={() => setArch(!arch)} />
-      {!rows.length && <Text style={ui.muted}>Belum ada catatan pada daftar ini.</Text>}
+      {!rows.length && (
+        <ScreenSection>
+          <Text style={ui.muted}>Belum ada catatan pada daftar ini.</Text>
+        </ScreenSection>
+      )}
       {rows.map((o) => (
-        <View key={o.id} style={ui.card}>
+        <ScreenSection key={o.id}>
           <Text style={ui.label}>
             {o.kind === 'debt' ? 'Utang' : 'Piutang'} · {debtStatus(book, o, today)}
           </Text>
           <Text style={ui.title}>{o.title}</Text>
-          <Text style={ui.text}>
-            {o.party} · {rp(outstanding(book, o))}
-          </Text>
+          <Text style={ui.muted}>{o.party}</Text>
+          <MetricRows rows={[{ label: 'Sisa pokok', value: rp(outstanding(book, o)) }]} />
           <Button
             label={'Detail ' + o.title}
             onPress={() => router.push({ pathname: '/kewajiban-detail', params: { id: o.id } })}
           />
-        </View>
+        </ScreenSection>
       ))}
     </Page>
   );

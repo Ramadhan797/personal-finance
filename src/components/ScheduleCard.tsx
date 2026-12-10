@@ -1,5 +1,6 @@
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { colors } from '../design/theme';
 import { Button, ui } from './controls';
 import type { Schedule } from '../types/recurring';
 import { useHome } from '../hooks/useHome';
@@ -37,7 +38,11 @@ export function ScheduleCard({
         {book.wallets.find((w) => w.id === r.wallet_id)?.name}
         {r.category_id ? ' · ' + book.categories.find((c) => c.id === r.category_id)?.name : ''}
       </Text>
-      {next && <Text style={ui.text}>Jatuh tempo berikutnya {next}</Text>}
+      {next && (
+        <View style={styles.next}>
+          <Text style={ui.text}>Jatuh tempo berikutnya {next}</Text>
+        </View>
+      )}
       {!!r.subscription && (
         <Text style={ui.muted}>
           Estimasi {estimateText(estimated(r, true))}/bulan · {estimateText(estimated(r, false))}
@@ -53,3 +58,7 @@ export function ScheduleCard({
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  next: { padding: 10, borderRadius: 10, backgroundColor: colors.canvas },
+});
