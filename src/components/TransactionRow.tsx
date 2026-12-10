@@ -5,10 +5,12 @@ import { formatRupiah } from '@/utils/rupiah';
 import type { Entry } from '@/types/finance';
 
 export function TransactionRow({
+  compact = false,
   entry,
   accent,
   onPress,
 }: {
+  compact?: boolean;
   entry: Entry;
   accent: string;
   onPress(): void;
@@ -18,7 +20,7 @@ export function TransactionRow({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [s.row, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => [s.row, compact && s.compact, pressed && { opacity: 0.8 }]}
     >
       <View style={[s.monogram, { backgroundColor: accent + '23' }]}>
         <Text style={[s.initial, { color: accent }]}>
@@ -31,7 +33,7 @@ export function TransactionRow({
         </Text>
         <Text style={s.date}>{formatDate(entry.occurredAt)}</Text>
       </View>
-      <Text style={[s.amount, positive && { color: colors.positive }]}>
+      <Text style={[s.amount, compact && s.compactAmount, positive && { color: colors.positive }]}>
         {entry.kind === 'transfer' ? '↔ ' : positive ? '+' : '−'}
         {formatRupiah(entry.amount)}
       </Text>
@@ -51,6 +53,8 @@ const s = StyleSheet.create({
     backgroundColor: colors.canvas,
     overflow: 'hidden',
   },
+  compact: { minHeight: 62, paddingHorizontal: 10, paddingVertical: 8, gap: 8 },
+  compactAmount: { maxWidth: '52%', flexShrink: 1, textAlign: 'right' },
   monogram: {
     width: 44,
     height: 44,

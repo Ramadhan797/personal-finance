@@ -6,6 +6,8 @@ const paths = {
     'M3 7l14-4v4M4 7h15a1 1 0 0 1 1 1v3h-6v5h6v3a1 1 0 0 1-1 1H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm12 6.5h1',
   insight: 'M4 20v-8h3v8zm6.5 0V4h3v16zm6.5 0V8h3v12z',
   profile: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0zM4 21v-2a8 6 0 0 1 16 0v2',
+  transfer: 'M3 8h17m-4-4 4 4-4 4m5 4H4m4-4-4 4 4 4',
+  assistant: 'M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z',
   plus: 'M12 5v14M5 12h14',
   menu: 'M4 7h16M4 12h12M4 17h8',
   income: 'M18 6 6 18m0-9v9h9',

@@ -1,21 +1,30 @@
 import { router } from 'expo-router';
-import { ui, Button } from '../components/controls';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { GlassButton, GlassContainer, GlassSurface } from '@/components/Glass';
 import { Glyph } from '@/components/Glyph';
-
-import { UpcomingSummary } from '../components/UpcomingSummary';
-import { PlanningSummary } from '../components/PlanningSummary';
+import { PrimaryNavigation } from '@/components/PrimaryNavigation';
+import { UpcomingSummary } from '@/components/UpcomingSummary';
+import { PlanningSummary } from '@/components/PlanningSummary';
 import { BudgetSummary } from '@/components/BudgetCard';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SpendingRing } from '@/components/SpendingRing';
+import { Button, ui } from '@/components/controls';
 import { accents, colors, fonts, glass } from '@/design/theme';
-
 import { copy } from '@/localization/id';
 import { formatRupiah } from '@/utils/rupiah';
 import { useHome } from '@/hooks/useHome';
+
+const actions = [
+  { label: 'Tambah transaksi', caption: 'Catat', icon: 'plus', href: '/transaksi' },
+  {
+    label: 'Transfer antar-dompet',
+    caption: 'Transfer',
+    icon: 'transfer',
+    href: '/transaksi?kind=transfer',
+  },
+  { label: 'Asisten lokal', caption: 'Asisten', icon: 'assistant', href: '/asisten' },
+] as const;
 
 export default function Home() {
   const { book, summary, demo } = useHome();
@@ -28,201 +37,256 @@ export default function Home() {
       name: copy.other,
       amount: summary.expense - rings[0].amount - rings[1].amount,
     };
-  const bottom = Math.max(12, insets.bottom);
+  const balance = formatRupiah(summary.balance);
+
   return (
     <View style={s.page}>
       <View style={s.phone}>
         <ScrollView
+          testID="home-scroll"
+          style={s.scroll}
           contentInsetAdjustmentBehavior="never"
-          contentContainerStyle={{ flexGrow: 1, paddingBottom: bottom + 92 }}
-          showsVerticalScrollIndicator={false}
+          contentContainerStyle={{ paddingLeft: insets.left, paddingRight: insets.right }}
         >
           <LinearGradient
-            colors={['#46262F', colors.canvas, colors.canvas]}
+            colors={['#46262F', colors.canvas]}
             start={{ x: 0, y: 0 }}
-            end={{ x: 0.75, y: 0.85 }}
-            style={[s.hero, { paddingTop: insets.top + 16 }]}
+            end={{ x: 0.9, y: 0.8 }}
+            style={[s.hero, { paddingTop: insets.top + 10 }]}
           >
             <View style={s.header}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={copy.menu}
                 onPress={() => router.push('/profil')}
-                style={s.iconButton}
+                style={({ pressed }) => [s.iconButton, pressed && s.pressed]}
               >
-                <Glyph name="menu" color={colors.text} />
+                <Glyph name="menu" color={colors.text} size={20} />
               </Pressable>
               <Text accessibilityRole="header" style={s.welcome}>
                 {copy.greeting}
               </Text>
-              <View style={s.headerEnd}>
-                <Text style={s.demo}>{demo ? copy.demo : 'Mode lokal'}</Text>
-              </View>
+              <Text style={s.mode}>{demo ? copy.demo : 'Mode lokal'}</Text>
             </View>
-            <View style={s.balanceBlock}>
+            <View style={s.balanceCard}>
               <Text style={s.balanceLabel}>
                 {book.allocations.length ? 'Saldo dompet' : copy.balance}
               </Text>
-              <Text adjustsFontSizeToFit numberOfLines={1} style={s.balance}>
-                {formatRupiah(summary.balance)}
+              <Text testID="home-balance" style={[s.balance, balance.length > 16 && s.longBalance]}>
+                {balance}
               </Text>
-            </View>
-            <View style={s.flows}>
-              {(['income', 'expense'] as const).map((k) => (
-                <View style={s.flow} key={k}>
-                  <View style={s.flowLabel}>
-                    <Glyph
-                      name={k}
-                      size={15}
-                      color={k === 'income' ? colors.positive : colors.amber}
-                    />
-                    <Text style={s.label}>{copy[k]}</Text>
+              <View style={s.flows}>
+                {(['income', 'expense'] as const).map((kind) => (
+                  <View style={s.flow} key={kind}>
+                    <View style={s.flowLabel}>
+                      <Glyph
+                        name={kind}
+                        size={16}
+                        color={kind === 'income' ? colors.positive : colors.amber}
+                      />
+                      <Text style={s.muted}>{copy[kind]}</Text>
+                    </View>
+                    <Text style={s.flowValue}>{formatRupiah(summary[kind])}</Text>
                   </View>
-                  <Text style={s.flowValue}>{formatRupiah(summary[k])}</Text>
-                </View>
+                ))}
+              </View>
+            </View>
+            <View style={s.actions}>
+              {actions.map(({ label, caption, icon, href }, index) => (
+                <Pressable
+                  key={href}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  onPress={() => router.push(href)}
+                  style={({ pressed }) => [
+                    s.action,
+                    index === 0 && s.mainAction,
+                    pressed && s.pressed,
+                  ]}
+                >
+                  <Glyph name={icon} size={18} color={index === 0 ? colors.canvas : colors.gold} />
+                  <Text style={[s.actionLabel, index === 0 && s.mainActionText]}>{caption}</Text>
+                </Pressable>
               ))}
             </View>
           </LinearGradient>
           <View style={s.panel}>
-            {rings.length > 0 && (
-              <View style={s.rings} accessibilityLabel={copy.allocation}>
-                {rings.map((r, i) => (
-                  <SpendingRing
-                    key={r.id}
-                    name={r.name}
-                    fraction={r.amount / summary.expense}
-                    accent={accents[i]}
-                  />
-                ))}
-              </View>
-            )}
             <View style={s.section}>
               <Text accessibilityRole="header" style={s.sectionTitle}>
-                {copy.transactions}
+                {copy.allocation}
               </Text>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={copy.add}
-                onPress={() => router.push('/transaksi')}
-              >
-                <LinearGradient colors={[colors.amber, colors.coral]} style={s.add}>
-                  <Glyph name="plus" color={colors.text} />
-                </LinearGradient>
-              </Pressable>
+              {rings.length > 0 ? (
+                <View style={s.rings}>
+                  {rings.map((ring, index) => (
+                    <SpendingRing
+                      key={ring.id}
+                      name={ring.name}
+                      fraction={ring.amount / summary.expense}
+                      accent={accents[index]}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <Text style={s.empty}>{copy.noExpenses}</Text>
+              )}
             </View>
-            {entries.length === 0 && <Text style={s.empty}>{copy.empty}</Text>}
-            {entries.slice(0, 5).map((entry) => {
-              const color = book.categories.find((c) => c.id === entry.categoryId)?.color;
-              return (
-                <TransactionRow
-                  entry={entry}
-                  key={entry.id}
-                  accent={color ?? colors.positive}
-                  onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
-                />
-              );
-            })}
-            <Button label="Asisten lokal" onPress={() => router.push('/asisten')} />
-            <Button label="Lihat riwayat" onPress={() => router.push('/riwayat')} />
             <View style={s.section}>
-              <Text style={s.sectionTitle}>Dompet saya</Text>
-              <Button label="Kelola" onPress={() => router.push('/dompet')} />
-            </View>
-            {book.wallets.map((w) => (
-              <Pressable
-                key={w.id}
-                accessibilityRole="button"
-                onPress={() => router.push({ pathname: '/riwayat', params: { wallet: w.id } })}
-                style={[ui.card, ui.row]}
-              >
-                <Text style={ui.text}>
-                  {w.icon}　{w.name}
-                  {w.archived ? ' · Arsip' : ''}
+              <View style={s.sectionHeader}>
+                <Text accessibilityRole="header" style={s.sectionTitle}>
+                  {copy.transactions}
                 </Text>
-                <Text style={ui.text}>{formatRupiah(summary.balances.get(w.id) ?? 0)}</Text>
-              </Pressable>
-            ))}
-            <BudgetSummary compact />
-            <PlanningSummary />
-            <UpcomingSummary />
+                <Button label="Lihat riwayat" onPress={() => router.push('/riwayat')} />
+              </View>
+              {entries.length === 0 && (
+                <View style={s.emptyCard}>
+                  <Text style={ui.text}>{copy.empty}</Text>
+                  <Text style={ui.muted}>
+                    Gunakan Catat untuk menambah pemasukan atau pengeluaran.
+                  </Text>
+                </View>
+              )}
+              {entries.slice(0, 5).map((entry) => {
+                const color = book.categories.find((c) => c.id === entry.categoryId)?.color;
+                return (
+                  <TransactionRow
+                    compact
+                    entry={entry}
+                    key={entry.id}
+                    accent={color ?? colors.positive}
+                    onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
+                  />
+                );
+              })}
+            </View>
+            <View style={s.section}>
+              <View style={s.sectionHeader}>
+                <Text accessibilityRole="header" style={s.sectionTitle}>
+                  Dompet saya
+                </Text>
+                <Button label="Kelola" onPress={() => router.push('/dompet')} />
+              </View>
+              {book.wallets.map((wallet) => (
+                <Pressable
+                  key={wallet.id}
+                  accessibilityRole="button"
+                  onPress={() =>
+                    router.push({ pathname: '/riwayat', params: { wallet: wallet.id } })
+                  }
+                  style={({ pressed }) => [s.wallet, pressed && s.pressed]}
+                >
+                  <Text style={[ui.text, s.walletName]}>
+                    {wallet.icon}　{wallet.name}
+                    {wallet.archived ? ' · Arsip' : ''}
+                  </Text>
+                  <Text style={s.walletAmount}>
+                    {formatRupiah(summary.balances.get(wallet.id) ?? 0)}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={s.section}>
+              <Text accessibilityRole="header" style={s.sectionTitle}>
+                Ringkasan keuangan
+              </Text>
+              <BudgetSummary compact />
+              <PlanningSummary />
+              <UpcomingSummary />
+            </View>
           </View>
         </ScrollView>
-        <GlassContainer style={[s.nav, { bottom }]}>
-          <GlassSurface style={s.navSurface}>
-            {(['home', 'wallet', 'insight', 'profile'] as const).map((key) => (
-              <GlassButton
-                key={key}
-                accessibilityState={{ selected: key === 'home' }}
-                {...(Platform.OS === 'web' && key === 'home' ? { 'aria-current': 'page' } : {})}
-                onPress={() => {
-                  if (key !== 'home')
-                    router.push(
-                      ({ wallet: '/dompet', insight: '/statistik', profile: '/profil' } as const)[
-                        key
-                      ],
-                    );
-                }}
-                style={s.tab}
-              >
-                <Glyph name={key} color={key === 'home' ? colors.gold : colors.muted} />
-                <Text style={[s.navText, key === 'home' && { color: colors.gold }]}>
-                  {copy[key]}
-                </Text>
-              </GlassButton>
-            ))}
-          </GlassSurface>
-        </GlassContainer>
+        <PrimaryNavigation selected="home" />
       </View>
     </View>
   );
 }
+
 const s = StyleSheet.create({
-  status: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.canvas,
-  },
   page: { flex: 1, alignItems: 'center', backgroundColor: colors.backdrop },
-  phone: { width: '100%', maxWidth: 460, flex: 1, backgroundColor: colors.panel },
-  hero: { paddingHorizontal: 20, paddingBottom: 62 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  iconButton: { minWidth: 44, height: 44, alignItems: 'flex-start', justifyContent: 'center' },
-  welcome: { fontSize: 20, fontFamily: fonts.heading, color: colors.text },
-  headerEnd: { minWidth: 48, alignItems: 'flex-end' },
-  demo: { fontFamily: fonts.body, color: colors.muted, fontSize: 11 },
-  balanceBlock: { alignItems: 'center', marginTop: 24 },
-  balanceLabel: { color: colors.gold, fontFamily: fonts.bold, fontSize: 14 },
-  balance: {
-    color: colors.text,
-    fontFamily: fonts.bold,
-    fontSize: 39,
-    letterSpacing: -1.7,
-    marginTop: 2,
+  phone: { width: '100%', maxWidth: 460, flex: 1, backgroundColor: colors.canvas },
+  scroll: { flex: 1 },
+  hero: { paddingHorizontal: 18, paddingBottom: 16, gap: 12 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
+  iconButton: {
+    width: glass.target,
+    height: glass.target,
+    borderRadius: 15,
+    backgroundColor: colors.dock,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  flows: { flexDirection: 'row', justifyContent: 'center', gap: 36, marginTop: 16 },
-  flow: { gap: 2, alignItems: 'center' },
-  flowLabel: { flexDirection: 'row', gap: 4, alignItems: 'center' },
-  label: { color: colors.muted, fontFamily: fonts.body, fontSize: 12 },
-  flowValue: { color: colors.text, fontFamily: fonts.bold, fontSize: 15 },
-  panel: { gap: 8, paddingHorizontal: 20 },
-  rings: { flexDirection: 'row', gap: 8, marginTop: -42, marginBottom: 6 },
-  section: {
+  welcome: { flex: 1, fontSize: 20, fontFamily: fonts.heading, color: colors.text },
+  mode: { fontFamily: fonts.body, color: colors.muted, fontSize: 11 },
+  balanceCard: {
+    padding: 15,
+    borderRadius: 24,
+    backgroundColor: colors.canvas,
+    borderColor: colors.line,
+    borderWidth: 1,
+    gap: 4,
+  },
+  balanceLabel: { color: colors.gold, fontFamily: fonts.bold, fontSize: 13 },
+  balance: { color: colors.text, fontFamily: fonts.heading, fontSize: 34, letterSpacing: -1 },
+  longBalance: { fontSize: 23, letterSpacing: -0.3 },
+  flows: { flexDirection: 'row', gap: 8, marginTop: 7 },
+  flow: {
+    flex: 1,
+    minWidth: 0,
+    gap: 3,
+    padding: 8,
+    borderRadius: 12,
+    backgroundColor: colors.dock,
+  },
+  flowLabel: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
+  muted: { color: colors.muted, fontFamily: fonts.body, fontSize: 12 },
+  flowValue: { color: colors.text, fontFamily: fonts.bold, fontSize: 14 },
+  actions: { flexDirection: 'row', gap: 8 },
+  action: {
+    flex: 1,
+    minWidth: glass.target,
+    minHeight: glass.target,
+    borderRadius: 15,
+    padding: 6,
+    gap: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.dock,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  mainAction: { backgroundColor: colors.gold, borderColor: colors.gold },
+  actionLabel: { fontFamily: fonts.bold, color: colors.text, textAlign: 'center', fontSize: 12 },
+  mainActionText: { color: colors.canvas },
+  pressed: { opacity: 0.75 },
+  panel: { paddingHorizontal: 18, paddingBottom: 18, gap: 20 },
+  section: { gap: 8 },
+  sectionHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 12,
-    marginBottom: 5,
+    gap: 8,
+    flexWrap: 'wrap',
   },
-  sectionTitle: { fontSize: 20, fontFamily: fonts.bold, color: colors.text },
-  add: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  empty: { color: colors.muted, fontFamily: fonts.body, paddingVertical: 20 },
-  nav: {
-    position: 'absolute',
-    left: glass.spacing.edge,
-    right: glass.spacing.edge,
+  sectionTitle: { fontSize: 17, fontFamily: fonts.heading, color: colors.text },
+  rings: {
+    flexDirection: 'row',
+    gap: 6,
+    padding: 10,
+    borderRadius: 18,
+    backgroundColor: colors.dock,
   },
-  navSurface: { flexDirection: 'row', paddingVertical: glass.spacing.inset },
-  tab: { flex: 1, gap: glass.spacing.label },
-  navText: { color: colors.muted, fontFamily: fonts.body, fontSize: 11 },
+  empty: { color: colors.muted, fontFamily: fonts.body, fontSize: 13, paddingVertical: 5 },
+  emptyCard: { gap: 4, padding: 14, borderRadius: 16, backgroundColor: colors.dock },
+  wallet: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    minHeight: glass.target,
+    gap: 8,
+    padding: 12,
+    borderRadius: 16,
+    backgroundColor: colors.dock,
+  },
+  walletName: { flexShrink: 1 },
+  walletAmount: { flexShrink: 1, color: colors.text, fontFamily: fonts.bold },
 });

@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 6A.2 · Penyempurnaan Beranda
+
+Beranda menampilkan saldo dan arus kas bersama akses cepat Catat, Transfer, dan Asisten. Bilah navigasi berada di luar area gulir, dengan penanda tujuan aktif dan fallback gelap dari fondasi Liquid Glass.
+
 ## Fase 6A.1 · Fondasi Liquid Glass
 
 Bilah navigasi Beranda memakai komponen glass bersama. Efek native mengikuti dukungan iOS dan preferensi aksesibilitas. Permukaan gelap statis tersedia pada web dan perangkat yang memakai fallback.

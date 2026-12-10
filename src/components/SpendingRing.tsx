@@ -17,7 +17,7 @@ export function SpendingRing({
     <View accessible accessibilityLabel={name + ', ' + percent} style={s.root}>
       <View style={s.ring}>
         <View style={{ transform: [{ rotate: '-90deg' }] }}>
-          <Svg width={84} height={84} viewBox="0 0 84 84">
+          <Svg width={64} height={64} viewBox="0 0 84 84">
             <Circle
               cx={42}
               cy={42}
@@ -44,16 +44,16 @@ export function SpendingRing({
           <Text style={s.value}>{percent}</Text>
         </View>
       </View>
-      <Text numberOfLines={1} style={s.label}>
+      <Text numberOfLines={2} style={s.label}>
         {name}
       </Text>
     </View>
   );
 }
 const s = StyleSheet.create({
-  root: { flex: 1, alignItems: 'center', gap: 6 },
-  ring: { width: 84, height: 84 },
+  root: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6 },
+  ring: { width: 64, height: 64 },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  value: { color: colors.text, fontFamily: fonts.bold, fontSize: 19 },
-  label: { color: colors.muted, fontFamily: fonts.body, fontSize: 13 },
+  value: { color: colors.text, fontFamily: fonts.bold, fontSize: 16 },
+  label: { color: colors.muted, fontFamily: fonts.body, fontSize: 12, textAlign: 'center' },
 });
