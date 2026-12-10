@@ -68,7 +68,7 @@ def exercise(open_browser, url):
         "sha256", b"028591", bytes.fromhex(record["salt"]), 600000
     ).hex()
 
-    for path in ("/", "/transaksi?kind=transfer", "/kalender", "/pin", "/riwayat", "/cadangan", "/csv", "/pdf"):
+    for path in ("/", "/transaksi?kind=transfer", "/kalender", "/pin", "/riwayat", "/cadangan", "/csv", "/pdf", "/asisten"):
         locked(path)
     for i in range(5):
         unlock("999999")
@@ -95,7 +95,7 @@ def exercise(open_browser, url):
     click("Kunci sekarang")
     visible("Buka dengan PIN")
     unlock("028591")
-    visible("Saldo dompet Rp321.000")
+    visible("Kunci sekarang")
 
     def visibility(hidden):
         page.evaluate("""hidden => {
@@ -108,15 +108,13 @@ def exercise(open_browser, url):
     visibility(False)
     visible("Buka dengan PIN")
     unlock("028591")
-    click("Profil")
-    click("Keamanan PIN")
     click("Kunci setelah meninggalkan aplikasi")
     click("1 menit")
     expect(page.get_by_text("1 menit", exact=True)).to_be_visible()
     visibility(True)
     visible("Memeriksa status PIN…")
     visibility(False)
-    visible("Saldo dompet Rp321.000")
+    visible("Kunci sekarang")
     visibility(True)
     visible("Memeriksa status PIN…")
     later = datetime.fromtimestamp(page.evaluate("Date.now()") / 1000 + 61, tz=timezone.utc)
@@ -124,8 +122,6 @@ def exercise(open_browser, url):
     visibility(False)
     visible("Buka dengan PIN")
     unlock("028591")
-    click("Profil")
-    click("Keamanan PIN")
     click("Ubah PIN")
     fill("PIN saat ini", "028591")
     fill("PIN baru", "095127")
@@ -163,7 +159,7 @@ def exercise(open_browser, url):
     assert page.evaluate("window.ledgerReads") == 0
     ctx.close()
     assert not errors, errors
-    print("Lulus: siklus PIN, blokir persisten, delapan tautan langsung, buku terjaga dan kegagalan tertutup.")
+    print("Lulus: siklus PIN, blokir persisten, sembilan tautan langsung, buku terjaga dan kegagalan tertutup.")
 
 
 if __name__ == "__main__":
