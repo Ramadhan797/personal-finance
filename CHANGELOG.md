@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 6A.4 · Asisten, perencanaan, dan Profil
+
+Asisten menata input, draf dan hasil simulasi. Layar perencanaan memakai indikator kemajuan berlabel, kartu dan kalender yang lebih mudah dipindai. Profil mengelompokkan pengaturan dan memakai bilah navigasi utama.
+
 ## Fase 6A.3 · Transaksi dan statistik
 
 Formulir menata nominal, dompet dan kategori serta menampilkan pratinjau transfer. Riwayat menampilkan cakupan filter. Dompet dan Statistik memakai bilah navigasi utama, dengan rincian pengeluaran yang dapat dibuka ke riwayat.
