@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 6A.1 · Fondasi Liquid Glass
+
+Bilah navigasi Beranda memakai komponen glass bersama. Efek native mengikuti dukungan iOS dan preferensi aksesibilitas. Permukaan gelap statis tersedia pada web dan perangkat yang memakai fallback.
+
 ## Fase 5D — Audit asisten lokal
 
 Tautan langsung asisten kembali ke tujuan semula setelah membuka kunci. Parser mengosongkan nominal ambigu dan negasi tambahan. Jawaban tagihan dan simulasi memakai perhitungan pokok dan biaya yang sama, sementara filter tabungan memakai asal alokasi dompet.

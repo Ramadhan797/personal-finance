@@ -16,3 +16,18 @@ export const colors = {
 } as const;
 export const accents = [colors.gold, colors.teal, colors.violet] as const;
 export const fonts = { body: 'DMSans', bold: 'DMSansBold', heading: 'SyneBold' };
+
+export const glass = {
+  spacing: { edge: 14, inset: 9, label: 4 },
+  radius: { surface: 26, button: 18 },
+  elevation: '0px 6px 16px rgba(0,0,0,0.34)',
+  appearance: {
+    fill: colors.dock,
+    line: colors.line,
+    tint: 'rgba(32,31,54,0.87)',
+    pressed: '#373553',
+    scheme: 'dark',
+    effect: 'regular',
+  },
+  target: 44,
+} as const;

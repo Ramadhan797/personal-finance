@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { ui, Button } from '../components/controls';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
+import { GlassButton, GlassContainer, GlassSurface } from '@/components/Glass';
 import { Glyph } from '@/components/Glyph';
 
 import { UpcomingSummary } from '../components/UpcomingSummary';
@@ -10,7 +11,7 @@ import { PlanningSummary } from '../components/PlanningSummary';
 import { BudgetSummary } from '@/components/BudgetCard';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SpendingRing } from '@/components/SpendingRing';
-import { accents, colors, fonts } from '@/design/theme';
+import { accents, colors, fonts, glass } from '@/design/theme';
 
 import { copy } from '@/localization/id';
 import { formatRupiah } from '@/utils/rupiah';
@@ -146,27 +147,31 @@ export default function Home() {
             <UpcomingSummary />
           </View>
         </ScrollView>
-        <View style={[s.nav, { bottom }]}>
-          {(['home', 'wallet', 'insight', 'profile'] as const).map((key) => (
-            <Pressable
-              key={key}
-              accessibilityRole="button"
-              accessibilityState={{ selected: key === 'home' }}
-              onPress={() => {
-                if (key !== 'home')
-                  router.push(
-                    ({ wallet: '/dompet', insight: '/statistik', profile: '/profil' } as const)[
-                      key
-                    ],
-                  );
-              }}
-              style={s.tab}
-            >
-              <Glyph name={key} color={key === 'home' ? colors.gold : colors.muted} />
-              <Text style={[s.navText, key === 'home' && { color: colors.gold }]}>{copy[key]}</Text>
-            </Pressable>
-          ))}
-        </View>
+        <GlassContainer style={[s.nav, { bottom }]}>
+          <GlassSurface style={s.navSurface}>
+            {(['home', 'wallet', 'insight', 'profile'] as const).map((key) => (
+              <GlassButton
+                key={key}
+                accessibilityState={{ selected: key === 'home' }}
+                {...(Platform.OS === 'web' && key === 'home' ? { 'aria-current': 'page' } : {})}
+                onPress={() => {
+                  if (key !== 'home')
+                    router.push(
+                      ({ wallet: '/dompet', insight: '/statistik', profile: '/profil' } as const)[
+                        key
+                      ],
+                    );
+                }}
+                style={s.tab}
+              >
+                <Glyph name={key} color={key === 'home' ? colors.gold : colors.muted} />
+                <Text style={[s.navText, key === 'home' && { color: colors.gold }]}>
+                  {copy[key]}
+                </Text>
+              </GlassButton>
+            ))}
+          </GlassSurface>
+        </GlassContainer>
       </View>
     </View>
   );
@@ -214,16 +219,10 @@ const s = StyleSheet.create({
   empty: { color: colors.muted, fontFamily: fonts.body, paddingVertical: 20 },
   nav: {
     position: 'absolute',
-    left: 14,
-    right: 14,
-    borderRadius: 26,
-    flexDirection: 'row',
-    backgroundColor: colors.dock,
-    borderColor: colors.line,
-    borderWidth: 1,
-    paddingVertical: 9,
-    boxShadow: '0px 6px 16px rgba(0,0,0,0.34)',
+    left: glass.spacing.edge,
+    right: glass.spacing.edge,
   },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 44, gap: 4 },
+  navSurface: { flexDirection: 'row', paddingVertical: glass.spacing.inset },
+  tab: { flex: 1, gap: glass.spacing.label },
   navText: { color: colors.muted, fontFamily: fonts.body, fontSize: 11 },
 });
