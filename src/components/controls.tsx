@@ -1,6 +1,8 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
   View,
+  Keyboard,
+  type TextInputProps,
   Text,
   Pressable,
   TextInput,
@@ -25,6 +27,7 @@ export function Page({
   first = false,
   action,
   onBack,
+  footer,
 }: {
   title: string;
   subtitle?: string;
@@ -32,6 +35,7 @@ export function Page({
   first?: boolean;
   action?: ReactNode;
   onBack?: () => void;
+  footer?: ReactNode;
 }) {
   const safe = useSafeAreaInsets();
   return (
@@ -57,11 +61,12 @@ export function Page({
         </View>
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[ui.body, { paddingBottom: 32 + safe.bottom }]}
+          contentContainerStyle={[ui.body, { paddingBottom: footer ? 18 : 32 + safe.bottom }]}
         >
           {subtitle && <Text style={ui.muted}>{subtitle}</Text>}
           {children}
         </ScrollView>
+        {footer}
       </View>
     </KeyboardAvoidingView>
   );
@@ -104,6 +109,9 @@ export function Field({
   numeric = false,
   placeholder,
   multiline = false,
+  inputMode,
+  onBlur,
+  inputStyle,
 }: {
   label: string;
   value: string;
@@ -111,6 +119,9 @@ export function Field({
   numeric?: boolean;
   placeholder?: string;
   multiline?: boolean;
+  inputMode?: TextInputProps['inputMode'];
+  onBlur?: TextInputProps['onBlur'];
+  inputStyle?: TextInputProps['style'];
 }) {
   return (
     <View style={ui.field}>
@@ -123,7 +134,9 @@ export function Field({
         onChangeText={onChange}
         placeholder={placeholder}
         multiline={multiline}
-        style={ui.input}
+        inputMode={inputMode}
+        onBlur={onBlur}
+        style={[ui.input, inputStyle]}
       />
     </View>
   );
@@ -131,21 +144,28 @@ export function Field({
 export interface Option {
   value: string;
   label: string;
+  color?: string | null;
 }
 export function Pick({
   label,
   value,
   options,
   onChange,
+  emptyMessage,
 }: {
   label: string;
   value: string;
   options: Option[];
+  emptyMessage?: string;
   onChange: (s: string) => void;
 }) {
   const [open, setOpen] = useState(false),
     [search, setSearch] = useState('');
   const safe = useSafeAreaInsets();
+  const selected = options.find((option) => option.value === value);
+  const matching = options.filter((option) =>
+    option.label.toLocaleLowerCase('id').includes(search.trim().toLocaleLowerCase('id')),
+  );
   return (
     <View style={ui.field}>
       <Text style={ui.label}>{label}</Text>
@@ -153,12 +173,13 @@ export function Pick({
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={() => {
+          Keyboard.dismiss();
           setSearch('');
           setOpen(true);
         }}
         style={[ui.input, ui.row]}
       >
-        <Text style={ui.text}>{options.find((o) => o.value === value)?.label ?? 'Pilih…'}</Text>
+        <Text style={[ui.text, ui.choiceLabel]}>{selected?.label ?? 'Pilih…'}</Text>
         <Glyph name="chevron" size={16} color={c.muted} />
       </Pressable>
       {open && (
@@ -173,25 +194,26 @@ export function Pick({
                 <Field label="Cari pilihan" value={search} onChange={setSearch} />
               )}
               <ScrollView keyboardShouldPersistTaps="handled">
-                {options
-                  .filter((o) =>
-                    o.label.toLocaleLowerCase('id').includes(search.toLocaleLowerCase('id')),
-                  )
-                  .map((o) => (
-                    <Pressable
-                      key={o.value}
-                      accessibilityRole="button"
-                      onPress={() => {
-                        onChange(o.value);
-                        setOpen(false);
-                      }}
-                      style={ui.choice}
-                    >
-                      <Text style={[ui.text, value === o.value && { color: c.gold }]}>
-                        {o.label}
-                      </Text>
-                    </Pressable>
-                  ))}
+                {matching.length === 0 && (
+                  <Text style={ui.muted}>{emptyMessage ?? 'Tidak ada pilihan yang sesuai.'}</Text>
+                )}
+                {matching.map((o) => (
+                  <Pressable
+                    key={o.value}
+                    accessibilityRole="button"
+                    onPress={() => {
+                      onChange(o.value);
+                      setOpen(false);
+                    }}
+                    accessibilityState={{ selected: value === o.value }}
+                    style={[ui.choice, o.color && ui.colorChoice]}
+                  >
+                    {!!o.color && <View style={[ui.choiceDot, { backgroundColor: o.color }]} />}
+                    <Text style={[ui.text, ui.choiceLabel, value === o.value && { color: c.gold }]}>
+                      {o.label}
+                    </Text>
+                  </Pressable>
+                ))}
               </ScrollView>
             </View>
           </View>
@@ -296,6 +318,9 @@ export const ui = StyleSheet.create({
     padding: 20,
     gap: 12,
   },
+  choiceLabel: { flexShrink: 1 },
+  colorChoice: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  choiceDot: { width: 10, height: 10, borderRadius: 5 },
   choice: { padding: 14, minHeight: 44, borderBottomWidth: 1, borderColor: c.line },
   accent: { fontSize: 26, fontFamily: fonts.bold, color: c.gold },
 });

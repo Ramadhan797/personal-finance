@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
 import { categoryScope } from '../domain/budgets';
@@ -64,18 +64,39 @@ export function History({
           )
           .sort((a, b) => b.day.localeCompare(a.day) || a.id.localeCompare(b.id))
       : [];
+  const active = [
+    kind && movementLabels[kind as keyof typeof movementLabels],
+    book.wallets.find((w) => w.id === wallet)?.name,
+    book.categories.find((c) => c.id === category)?.name,
+    (from || to) && [from || 'Awal', to || 'Kini'].join(' – ') + ' WIB',
+  ].filter(Boolean);
   return (
     <Page title="Riwayat transaksi">
-      <Field
-        label="Cari transaksi"
-        value={query}
-        onChange={setQuery}
-        placeholder="Judul, kategori, atau catatan"
-      />
-      <Button
-        label={filters ? 'Tutup filter' : 'Filter transaksi'}
-        onPress={() => setFilters(!filters)}
-      />
+      <View style={ui.card}>
+        <Field
+          label="Cari transaksi"
+          value={query}
+          onChange={setQuery}
+          placeholder="Judul, kategori, atau catatan"
+          inputMode="search"
+        />
+        <View style={styles.toolbar}>
+          <Text style={ui.label}>{entries.length} transaksi</Text>
+          <Button
+            label={filters ? 'Tutup filter' : 'Filter transaksi'}
+            onPress={() => setFilters(!filters)}
+          />
+        </View>
+        {!!active.length && (
+          <View style={ui.wrap} accessibilityLabel="Filter aktif">
+            {active.map((label, index) => (
+              <Text key={index} style={[ui.label, styles.badge]}>
+                {label}
+              </Text>
+            ))}
+          </View>
+        )}
+      </View>
       {filters && (
         <View style={ui.card}>
           <Pick
@@ -117,7 +138,6 @@ export function History({
             onChange={setTo}
             placeholder="YYYY-MM-DD"
           />
-          {!valid && <Text style={ui.error}>Periksa rentang tanggal.</Text>}
           <Button
             label="Hapus filter"
             onPress={() => {
@@ -130,9 +150,14 @@ export function History({
           />
         </View>
       )}
-      <Text style={ui.label}>{entries.length} transaksi</Text>
+      {!valid && (
+        <Text accessibilityRole="alert" style={ui.error}>
+          Periksa rentang tanggal.
+        </Text>
+      )}
       {entries.map((entry) => (
         <TransactionRow
+          compact
           key={entry.id}
           entry={entry}
           accent={book.categories.find((c) => c.id === entry.categoryId)?.color ?? colors.teal}
@@ -155,9 +180,32 @@ export function History({
           />
         </View>
       ))}
-      {!entries.length && !principal.length && (
-        <Text style={ui.muted}>Tidak ada transaksi yang sesuai.</Text>
+      {valid && !entries.length && !principal.length && (
+        <View style={ui.card}>
+          <Text style={ui.title}>Tidak ada transaksi yang sesuai.</Text>
+          <Text style={ui.muted}>
+            {query || active.length
+              ? 'Coba ubah kata kunci atau filter.'
+              : 'Transaksi yang dicatat akan muncul di sini.'}
+          </Text>
+        </View>
       )}
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  toolbar: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+    flexWrap: 'wrap',
+  },
+  badge: {
+    backgroundColor: colors.ring,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+  },
+});

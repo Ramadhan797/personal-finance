@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Keyboard, StyleSheet, Text, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
 import { movementLabels, orderedCategories, availableCategory } from '../domain/catalog';
 import type { Movement } from '../types/finance';
 import { Page, Field, Pick, Button, Feedback, useAction, back, ui } from '../components/controls';
-import { parseRupiah } from '../utils/rupiah';
+import { formatRupiah, parseRupiah } from '../utils/rupiah';
 import { jakartaInput, parseJakarta } from '../utils/jakarta';
+import { colors, fonts } from '../design/theme';
+import { Glyph } from '../components/Glyph';
 import { CategoryForm } from './CategoryForm';
 
 export function TransactionForm({ id, transfer = false }: { id?: string; transfer?: boolean }) {
@@ -41,11 +43,14 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
     ),
   ).map((c) => ({
     value: c.id,
+    color: c.color,
     label: [book.categories.find((p) => p.id === c.parent_id)?.name, c.name]
       .filter(Boolean)
       .join(' / '),
   }));
+  const amountValue = parseRupiah(amount);
   async function submit() {
+    Keyboard.dismiss();
     const value = parseRupiah(amount),
       timestamp =
         old && jakartaInput(old.occurred_at) === date ? old.occurred_at : parseJakarta(date);
@@ -86,49 +91,84 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
         id ? 'Edit transaksi' : kind === 'transfer' ? 'Transfer antar-dompet' : 'Tambah transaksi'
       }
     >
-      <Pick
-        label="Jenis transaksi"
-        value={kind}
-        options={Object.entries(movementLabels).map(([value, label]) => ({ value, label }))}
-        onChange={(v) => {
-          setKind(v as Movement);
-          setCategory('');
-        }}
-      />
-      <Field
-        label="Nominal (Rp)"
-        numeric
-        value={amount}
-        onChange={setAmount}
-        placeholder="25.000"
-      />
+      <View style={[ui.card, styles.amountCard]}>
+        <Pick
+          label="Jenis transaksi"
+          value={kind}
+          options={Object.entries(movementLabels).map(([value, label]) => ({ value, label }))}
+          onChange={(v) => {
+            setKind(v as Movement);
+            setCategory('');
+          }}
+        />
+        <Field
+          label="Nominal (Rp)"
+          numeric
+          inputMode="numeric"
+          inputStyle={styles.amount}
+          value={amount}
+          onChange={setAmount}
+          onBlur={() => {
+            if (amountValue !== null) setAmount(formatRupiah(amountValue).slice(2));
+          }}
+          placeholder="25.000"
+        />
+        <Text style={ui.muted}>Rupiah bulat. Titik memisahkan ribuan.</Text>
+      </View>
       <Field
         label="Judul transaksi"
         value={title}
         onChange={setTitle}
         placeholder={kind === 'transfer' ? 'Misalnya Isi saldo' : 'Misalnya Makan siang'}
       />
-      <Pick
-        label={kind === 'transfer' ? 'Dompet asal' : 'Dompet'}
-        value={wallet}
-        options={wallets}
-        onChange={(v) => {
-          setWallet(v);
-          if (v === target) setTarget('');
-        }}
-      />
-      {(wallets.length === 0 || (kind === 'transfer' && targets.length === 0)) && (
-        <Button label="Tambah dompet" onPress={() => router.push('/dompet-form')} />
-      )}
-      {kind === 'transfer' && (
-        <Pick label="Dompet tujuan" value={target} options={targets} onChange={setTarget} />
-      )}
-      {isCashFlow && (
-        <>
-          <Pick label="Kategori" value={category} options={categories} onChange={setCategory} />
-          <Button label="Buat kategori baru" onPress={() => setCreating(true)} />
-        </>
-      )}
+      <View style={ui.card}>
+        <Pick
+          label={kind === 'transfer' ? 'Dompet asal' : 'Dompet'}
+          value={wallet}
+          options={wallets}
+          onChange={(v) => {
+            setWallet(v);
+            if (v === target) setTarget('');
+          }}
+        />
+        {kind === 'transfer' && (
+          <>
+            <Glyph name="transfer" size={18} color={colors.gold} />
+            <Pick
+              label="Dompet tujuan"
+              value={target}
+              options={targets}
+              onChange={setTarget}
+              emptyMessage="Tambahkan dompet lain sebagai tujuan transfer."
+            />
+            <Text style={ui.muted}>
+              {target && amountValue
+                ? formatRupiah(amountValue) +
+                  ' dipindahkan dari ' +
+                  (wallets.find((w) => w.value === wallet)?.label ?? 'dompet asal') +
+                  ' ke ' +
+                  (targets.find((w) => w.value === target)?.label ?? 'dompet tujuan') +
+                  '.'
+                : 'Transfer memerlukan dua dompet berbeda.'}
+            </Text>
+          </>
+        )}
+        {(wallets.length === 0 || (kind === 'transfer' && targets.length === 0)) && (
+          <Button label="Tambah dompet" onPress={() => router.push('/dompet-form')} />
+        )}
+        {isCashFlow && (
+          <>
+            <Pick
+              label="Kategori"
+              value={category}
+              options={categories}
+              onChange={setCategory}
+              emptyMessage="Buat kategori untuk jenis transaksi ini."
+            />
+            <Button label="Buat kategori baru" onPress={() => setCreating(true)} />
+          </>
+        )}
+      </View>
       <Field
         label="Tanggal dan waktu WIB"
         value={date}
@@ -145,9 +185,14 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
       <Button
         primary
         disabled={action.busy}
-        label="Simpan transaksi"
+        label={action.busy ? 'Menyimpan…' : 'Simpan transaksi'}
         onPress={() => action.run(submit)}
       />
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  amountCard: { backgroundColor: colors.panel },
+  amount: { fontFamily: fonts.heading, fontSize: 23, color: colors.gold },
+});
