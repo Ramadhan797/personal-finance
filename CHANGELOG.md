@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 6A.3 · Transaksi dan statistik
+
+Formulir menata nominal, dompet dan kategori serta menampilkan pratinjau transfer. Riwayat menampilkan cakupan filter. Dompet dan Statistik memakai bilah navigasi utama, dengan rincian pengeluaran yang dapat dibuka ke riwayat.
+
 ## Fase 6A.2 · Penyempurnaan Beranda
 
 Beranda menampilkan saldo dan arus kas bersama akses cepat Catat, Transfer, dan Asisten. Bilah navigasi berada di luar area gulir, dengan penanda tujuan aktif dan fallback gelap dari fondasi Liquid Glass.

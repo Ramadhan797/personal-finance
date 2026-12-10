@@ -8,7 +8,7 @@ def exercise(page, url, shots, width):
     field = lambda label: page.get_by_role("textbox", name=label, exact=True)
     text = lambda label: page.get_by_text(label, exact=True).filter(visible=True).first
     def pick(label, value):
-        button(label).click()
+        button(label).and_(page.locator(':not([data-testid="primary-navigation"] *)')).click()
         button(value).click()
 
     page.goto(url)
@@ -75,6 +75,7 @@ if __name__ == "__main__":
         for width,height in [(390,844),(375,812)]:
             context=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=2)
             page=context.new_page()
+            page.clock.set_fixed_time("2026-12-10T01:00:00Z")
             errors=[]
             page.on("pageerror",lambda err:errors.append(str(err)))
             try:

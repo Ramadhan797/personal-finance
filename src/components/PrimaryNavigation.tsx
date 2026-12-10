@@ -40,7 +40,9 @@ export function PrimaryNavigation({ selected }: { selected: Destination }) {
               accessibilityState={{ selected: current }}
               {...(Platform.OS === 'web' && current ? { 'aria-current': 'page' } : {})}
               onPress={() => {
-                if (!current) router.push(destinations[key]);
+                if (current) return;
+                if (key === 'home') router.dismissTo(destinations.home);
+                else router.navigate(destinations[key]);
               }}
               style={[styles.tab, current && styles.selected]}
             >

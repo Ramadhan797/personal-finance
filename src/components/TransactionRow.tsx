@@ -54,7 +54,7 @@ const s = StyleSheet.create({
     overflow: 'hidden',
   },
   compact: { minHeight: 62, paddingHorizontal: 10, paddingVertical: 8, gap: 8 },
-  compactAmount: { maxWidth: '52%', flexShrink: 1, textAlign: 'right' },
+  compactAmount: { maxWidth: '59%', flexShrink: 1, textAlign: 'right' },
   monogram: {
     width: 44,
     height: 44,

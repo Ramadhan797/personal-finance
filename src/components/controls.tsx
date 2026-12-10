@@ -195,7 +195,9 @@ export function Pick({
               )}
               <ScrollView keyboardShouldPersistTaps="handled">
                 {matching.length === 0 && (
-                  <Text style={ui.muted}>{emptyMessage ?? 'Tidak ada pilihan yang sesuai.'}</Text>
+                  <Text style={ui.muted}>
+                    {(!options.length && emptyMessage) || 'Tidak ada pilihan yang sesuai.'}
+                  </Text>
                 )}
                 {matching.map((o) => (
                   <Pressable
@@ -240,7 +242,7 @@ export function useAction() {
       setBusy(false);
     }
   }
-  return { run, error, busy };
+  return { run, error, busy, clearError: () => setError('') };
 }
 export function Feedback({ message }: { message: string }) {
   return message ? (

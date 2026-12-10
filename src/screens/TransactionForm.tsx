@@ -107,7 +107,10 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
           inputMode="numeric"
           inputStyle={styles.amount}
           value={amount}
-          onChange={setAmount}
+          onChange={(value) => {
+            setAmount(value);
+            action.clearError();
+          }}
           onBlur={() => {
             if (amountValue !== null) setAmount(formatRupiah(amountValue).slice(2));
           }}
