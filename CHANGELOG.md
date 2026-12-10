@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 5D — Audit asisten lokal
+
+Tautan langsung asisten kembali ke tujuan semula setelah membuka kunci. Parser mengosongkan nominal ambigu dan negasi tambahan. Jawaban tagihan dan simulasi memakai perhitungan pokok dan biaya yang sama, sementara filter tabungan memakai asal alokasi dompet.
+
 ## Fase 5C.2 — Simulasi keuangan lokal
 
 Asisten menyediakan tujuh simulasi baca-saja dengan asumsi yang dapat diedit, periode WIB dan ringkasan dalam rupiah. Hasil dan input dibersihkan ketika sesi terkunci.

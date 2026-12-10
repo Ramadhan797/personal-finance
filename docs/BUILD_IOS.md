@@ -51,3 +51,9 @@ Gunakan build Release dengan buku sintetis, PIN aktif, transaksi berulang, dan d
 4. Unduh atau bagikan CSV dan PDF dengan PIN benar. Ulangi dengan PIN salah, pembatalan lembar berbagi, penguncian dan penghentian paksa. Periksa direktori sementara setelah buka ulang. Verifikasi berkas yang berhasil disimpan melalui File. PDF menggunakan DM Sans tertanam dan menampilkan tanda tanya untuk glif yang tidak dicakup, termasuk sebagian emoji.
 
 Ekspor bundel Hermes pada Linux memeriksa pemaketan JavaScript. Kompilasi Swift, Keychain perangkat, kelas proteksi berkas, snapshot sistem dan integrasi File memerlukan build native.
+
+## Verifikasi perangkat untuk Fase 5
+
+Pada build Release dengan SDK Foundation Models dan compiler Swift yang didukung, buka tautan `keuanganpribadi://asisten` dengan PIN aktif. Uji peluncuran dingin di mode pesawat, masukkan PIN, buat draf sintetis, pindah ke latar belakang, lalu buka kunci kembali. Periksa destinasi asisten, draf kosong, perlindungan pemilih aplikasi, serta pembatalan saat penyimpanan SQLite atau inferensi sedang berjalan.
+
+Catat perangkat, versi iOS, status Apple Intelligence dan hasil pemeriksaan id-ID. Uji jalur aturan pada perangkat yang tidak memenuhi syarat. Pada perangkat yang mendukung locale, periksa generasi terstruktur, penolakan model, pembatalan dan sesi baru. Ukur latensi dingin dan hangat, memori puncak serta dampak termal untuk 1.000 dan 10.000 transaksi sintetis. Ekspor Hermes dan pengujian adaptor tiruan di Linux belum memverifikasi kompilasi Swift, generasi model, maupun perilaku iOS fisik.

@@ -53,3 +53,22 @@ Buka **Asisten lokal → Simulasi keuangan**. Setiap hasil memakai satu revisi b
 Periode kas mencakup hari ini hingga maksimal 92 hari. Proyeksi mengasumsikan pembayaran sesuai jadwal dan pelunasan sisa utang pada jatuh tempo. Angsuran pokok hingga jatuh tempo mengurangi sisa yang diproyeksikan, dan hanya bunga serta biaya cicilan yang memakan anggaran. Setelah pelunasan proyeksi, cicilan lanjutan atas pokok tersebut dikecualikan. Piutang masuk dalam proyeksi penerimaan apabila ada jadwal penagihan. Pendapatan historis tidak diekstrapolasi. Saldo lintas dompet mengikuti ringkasan buku, sehingga kebutuhan likuiditas tiap dompet perlu diperiksa terpisah.
 
 Identitas kejadian menghindari duplikasi antara jadwal dan pembayaran tercatat. Kejadian yang dilewati atau dibatalkan dikecualikan. Antrean tanggal lampau yang belum diproses, kejadian yang perlu ditinjau, atau saldo yang sudah mencakup entri bertanggal mendatang memerlukan peninjauan sebelum proyeksi kas ditampilkan.
+
+## Hasil audit Fase 5D
+
+Navigator mempertahankan alamat layar selama siklus kunci. PinGate melepas provider, buku, percakapan, dan hasil dari pohon tampilan. Konfirmasi draf membawa ID draf, revisi yang ditinjau, dan sinyal sesi hingga transaksi penyimpanan. Audit kode provider JavaScript dan modul Swift tidak menemukan pencatatan prompt, persistensi percakapan atau permintaan layanan jaringan. Uji Chromium luring mengonfirmasi buku IndexedDB tetap identik setelah bertanya, mengubah harga simulasi, mengunci, dan membuka kembali asisten.
+
+Filter tabungan per dompet memakai asal alokasi. Proyeksi jawaban tagihan dan simulasi memakai sisa pokok yang sama setelah cicilan. Filter kategori menghitung bagian pengeluaran berupa bunga dan biaya pada cicilan. Untuk pinjaman dengan pokok Rp500.000, pembayaran pokok Rp100.000 beserta bunga dan biaya Rp20.000 menghasilkan pembayaran terjadwal Rp120.000 dan sisa pokok jatuh tempo Rp400.000.
+
+### Pengukuran deterministik pada Linux
+
+Jalankan `node scripts/measure-assistant.mjs` pada checkout ini. Pengukuran memakai Node 24.22.3, Linux x64, lima pemanasan lalu 31 pengulangan per operasi. Tabel menampilkan median dan persentil ke-95 dalam milidetik. Buku sintetis berisi dua dompet, 25 kategori, 60 hari aktivitas, anggaran, alokasi, pokok utang dan satu jadwal mingguan. Waktu pembuatan ringkasan dari buku di memori diukur terpisah. Parser menerima katalog dompet/kategori. Pertanyaan pengeluaran terfilter dan tujuh simulasi memakai ringkasan yang sudah tersedia.
+
+| Operasi | 1.000 transaksi, median / P95 | 10.000 transaksi, median / P95 |
+| --- | ---: | ---: |
+| Ringkasan buku di memori | 0,338 / 0,703 | 2,754 / 12,781 |
+| Parser deterministik | 0,095 / 0,244 | 0,060 / 0,093 |
+| Pertanyaan pengeluaran | 0,773 / 2,320 | 5,639 / 6,816 |
+| Ketujuh simulasi berurutan | 4,027 / 4,897 | 43,458 / 50,856 |
+
+Pengukuran mencakup komputasi JavaScript. Pembacaan basis data, perenderan layar, dan inferensi Foundation Models memerlukan pengukuran tersendiri. Skrip juga membandingkan seluruh buku dengan salinannya setelah pengukuran. Angka perangkat fisik masih menunggu build Release iOS.
