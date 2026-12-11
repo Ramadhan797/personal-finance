@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 import { freshBook } from '../src/domain/catalog.ts';
+import { analyze, periodRange } from '../src/domain/analytics.ts';
 import { overview } from '../src/domain/summary.ts';
 import { parseTransaction } from '../src/services/ai/parser.ts';
 import { answerInsight } from '../src/services/ai/insights.ts';
@@ -101,6 +102,7 @@ for (const count of [1000, 10000]) {
   const context = { wallets: book.wallets, categories: book.categories, now };
   const result = {
     snapshot: measure(() => overview(book)),
+    analytics: measure(() => analyze(summary.entries, periodRange('month', now))),
     parser: measure(() =>
       parseTransaction('Beli 25rb pakai Bank Uji kategori Makanan kemarin', context),
     ),
