@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 6B.2 · Aksesibilitas dan tata letak responsif
+
+Pemilih formulir melaporkan pilihan dan menjaga fokus papan ketik di web. Riwayat menyebut jenis, nominal, dan tanggal transaksi. Grafik Statistik memakai baris interaktif yang lebih mudah dijangkau, dan indikator anggaran serta tabungan melaporkan nilai ke teknologi bantu. Judul dan nominal mendapat ruang untuk membungkus pada layar sempit.
+
 ## Fase 6B.1 · Kinerja buku besar
 
 Riwayat merender baris sesuai area gulir. Statistik memakai kembali laporan selama filter dan snapshot sama. Perhitungan batas hari WIB pada analitik dan simulasi lebih cepat pada buku sintetis 1.000 dan 10.000 transaksi. [Hasil pengukuran](docs/PERFORMANCE.md)

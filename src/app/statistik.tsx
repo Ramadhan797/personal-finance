@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Text, View, Pressable, StyleSheet } from 'react-native';
+import { Text, View, Pressable, StyleSheet, Platform } from 'react-native';
 import Svg, { Circle, G, Polyline, Line } from 'react-native-svg';
 import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
@@ -440,7 +440,12 @@ const s = StyleSheet.create({
     minHeight: glass.target,
     gap: 4,
   },
-  cashNumber: { fontFamily: fonts.bold, color: colors.text, fontSize: 15 },
+  cashNumber: {
+    fontFamily: fonts.bold,
+    color: colors.text,
+    fontSize: 15,
+    ...Platform.select({ web: { overflowWrap: 'anywhere' } }),
+  },
   pressed: { opacity: 0.75 },
   compareRow: {
     flexDirection: 'row',

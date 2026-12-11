@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { colors } from '../design/theme';
 
 export function ProgressMeter({
@@ -11,6 +11,7 @@ export function ProgressMeter({
   color: string;
 }) {
   const fill = Math.max(0, Math.min(100, percent));
+  const value = percent.toLocaleString('id-ID') + '%';
   return (
     <View
       accessible
@@ -20,8 +21,16 @@ export function ProgressMeter({
         min: 0,
         max: 100,
         now: fill,
-        text: percent.toLocaleString('id-ID') + '%',
+        text: value,
       }}
+      {...(Platform.OS === 'web'
+        ? {
+            'aria-valuemin': 0,
+            'aria-valuemax': 100,
+            'aria-valuenow': fill,
+            'aria-valuetext': value,
+          }
+        : undefined)}
       style={styles.track}
     >
       <View style={[styles.fill, { width: `${fill}%`, backgroundColor: color }]} />
