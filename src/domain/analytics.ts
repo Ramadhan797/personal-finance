@@ -1,6 +1,6 @@
 import type { Entry } from '../types/finance.ts';
 import { summarize } from './summary.ts';
-import { dateKey, parseJakarta } from '../utils/jakarta.ts';
+import { dateKey, parseJakarta, startOfJakartaDay } from '../utils/jakarta.ts';
 
 export const periods = {
   today: 'Hari ini',
@@ -81,7 +81,7 @@ export function analyze(
       row = wallets.get(id) ?? { id, name: e.wallet, amount: 0 };
     row.amount += e.amount;
     wallets.set(id, row);
-    const bin = bucketStart(midnight(dateKey(e.occurredAt))!, interval);
+    const bin = bucketStart(startOfJakartaDay(e.occurredAt), interval);
     trend.set(bin, (trend.get(bin) ?? 0) + e.amount);
   }
   // Bandingkan bulan pada akhir rentang dengan durasi kalender setara bulan sebelumnya.

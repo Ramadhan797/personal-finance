@@ -28,6 +28,7 @@ export function Page({
   action,
   onBack,
   footer,
+  scroll = true,
 }: {
   title: string;
   subtitle?: string;
@@ -36,6 +37,7 @@ export function Page({
   action?: ReactNode;
   onBack?: () => void;
   footer?: ReactNode;
+  scroll?: boolean;
 }) {
   const safe = useSafeAreaInsets();
   return (
@@ -59,13 +61,17 @@ export function Page({
           </Text>
           {action}
         </View>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[ui.body, { paddingBottom: footer ? 18 : 32 + safe.bottom }]}
-        >
-          {subtitle && <Text style={ui.muted}>{subtitle}</Text>}
-          {children}
-        </ScrollView>
+        {scroll ? (
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[ui.body, { paddingBottom: footer ? 18 : 32 + safe.bottom }]}
+          >
+            {subtitle && <Text style={ui.muted}>{subtitle}</Text>}
+            {children}
+          </ScrollView>
+        ) : (
+          children
+        )}
         {footer}
       </View>
     </KeyboardAvoidingView>

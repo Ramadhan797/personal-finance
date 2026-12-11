@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { Text, View, Pressable, StyleSheet } from 'react-native';
 import Svg, { Circle, G, Polyline, Line } from 'react-native-svg';
 import { router } from 'expo-router';
@@ -68,13 +68,8 @@ function SliceRow({
   );
 }
 export default function Stats() {
-  const { summary, book } = useHome();
-  const [now, setNow] = useState(() => Date.now()),
-    [period, setPeriod] = useState<Period>('month');
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 60000);
-    return () => clearInterval(timer);
-  }, []);
+  const { summary, book, today: now } = useHome();
+  const [period, setPeriod] = useState<Period>('month');
   const [from, setFrom] = useState(dateKey(now).slice(0, 7) + '-01'),
     [to, setTo] = useState(dateKey(now));
   const [wallet, setWallet] = useState(''),
@@ -82,8 +77,11 @@ export default function Stats() {
     [filters, setFilters] = useState(false);
   const [unit, setUnit] = useState<Interval>('day'),
     [pages, setPages] = useState<number[]>([]);
-  const range = periodRange(period, now, from, to);
-  const report = range ? analyze(summary.entries, range, wallet, category, unit) : null;
+  const range = useMemo(() => periodRange(period, now, from, to), [period, now, from, to]);
+  const report = useMemo(
+    () => (range ? analyze(summary.entries, range, wallet, category, unit) : null),
+    [summary.entries, range, wallet, category, unit],
+  );
   const all = { value: '', label: 'Semua' };
   function history(kind: string, overrides: Record<string, string> = {}) {
     if (range)

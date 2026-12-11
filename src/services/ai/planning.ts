@@ -7,7 +7,7 @@ import { outstanding } from '../../domain/obligations.ts';
 import { funds, goalStats } from '../../domain/savings.ts';
 import { safeMoney, ensure, validDay } from '../../domain/planValidation.ts';
 import type { overview } from '../../domain/summary.ts';
-import { dateKey } from '../../utils/jakarta.ts';
+import { dateKey, startOfJakartaDay } from '../../utils/jakarta.ts';
 import { formatRupiah as rp } from '../../utils/rupiah.ts';
 
 export const planNames = {
@@ -95,8 +95,9 @@ export function calculatePlan(book: Snapshot, summary: Summary, s: Scenario, now
       ],
     };
   }
+  const tomorrow = startOfJakartaDay(now) + DAY;
   ensure(
-    !summary.entries.some((e) => dateKey(e.occurredAt) > today),
+    !summary.entries.some((e) => e.occurredAt >= tomorrow),
     'Saldo buku mencakup transaksi bertanggal mendatang. Tinjau tanggalnya sebelum memakai simulasi saldo.',
   );
   if (s.kind === 'emergency') {

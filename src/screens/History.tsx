@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
 import { categoryScope } from '../domain/budgets';
@@ -22,6 +23,7 @@ export function History({
   };
 }) {
   const { book, summary } = useHome();
+  const insets = useSafeAreaInsets();
   const [query, setQuery] = useState(''),
     [wallet, setWallet] = useState(initial.wallet ?? ''),
     [kind, setKind] = useState(initial.kind ?? ''),
@@ -33,45 +35,72 @@ export function History({
     start = from ? parseJakarta(from + ' 00:00') : 0,
     end = to ? parseJakarta(to + ' 00:00') : 0;
   const valid = start !== null && end !== null && (!from || !to || start <= end);
-  const records = new Map(book.entries.map((t) => [t.id, t]));
-  const descendants = initial.tree && category ? categoryScope(book, category) : null;
-  const entries = summary.entries.filter((e) => {
-    const row = records.get(e.id)!;
-    return (
-      valid &&
-      (!kind || row.kind === kind) &&
-      (!wallet || [row.wallet_id, row.target_id].includes(wallet)) &&
-      (!category ||
-        row.category_id === category ||
-        (row.category_id && descendants?.has(row.category_id))) &&
-      (!from || row.occurred_at >= start) &&
-      (!to || row.occurred_at < end + 86400000) &&
-      [row.title, row.notes, e.category, e.wallet]
-        .join(' ')
-        .toLocaleLowerCase('id')
-        .includes(query.trim().toLocaleLowerCase('id'))
-    );
-  });
-  const principal =
-    valid && !kind && !category
-      ? summary.movements
-          .filter(
-            (m) =>
-              (!wallet || m.walletId === wallet) &&
-              (!from || m.day >= from) &&
-              (!to || m.day <= to) &&
-              m.title.toLocaleLowerCase('id').includes(query.trim().toLocaleLowerCase('id')),
-          )
-          .sort((a, b) => b.day.localeCompare(a.day) || a.id.localeCompare(b.id))
-      : [];
+  const records = useMemo(() => new Map(book.entries.map((t) => [t.id, t])), [book.entries]);
+  const needle = query.trim().toLocaleLowerCase('id');
+  const entries = useMemo(() => {
+    if (!valid) return [];
+    if (!kind && !wallet && !category && !from && !to && !needle) return summary.entries;
+    const descendants = initial.tree && category ? categoryScope(book, category) : null;
+    return summary.entries.filter((e) => {
+      const row = records.get(e.id)!;
+      return (
+        (!kind || row.kind === kind) &&
+        (!wallet || row.wallet_id === wallet || row.target_id === wallet) &&
+        (!category ||
+          row.category_id === category ||
+          (row.category_id && descendants?.has(row.category_id))) &&
+        (!from || row.occurred_at >= start!) &&
+        (!to || row.occurred_at < end! + 86400000) &&
+        (!needle ||
+          [row.title, row.notes, e.category, e.wallet]
+            .join(' ')
+            .toLocaleLowerCase('id')
+            .includes(needle))
+      );
+    });
+  }, [
+    book,
+    summary.entries,
+    records,
+    kind,
+    wallet,
+    category,
+    from,
+    to,
+    start,
+    end,
+    valid,
+    needle,
+    initial.tree,
+  ]);
+  const principal = useMemo(
+    () =>
+      valid && !kind && !category
+        ? summary.movements
+            .filter(
+              (m) =>
+                (!wallet || m.walletId === wallet) &&
+                (!from || m.day >= from) &&
+                (!to || m.day <= to) &&
+                (!needle || m.title.toLocaleLowerCase('id').includes(needle)),
+            )
+            .sort((a, b) => b.day.localeCompare(a.day) || a.id.localeCompare(b.id))
+        : [],
+    [summary.movements, valid, kind, category, wallet, from, to, needle],
+  );
+  type Row = (typeof entries)[number] | (typeof principal)[number] | 'principal';
+  const rows = useMemo<readonly Row[]>(
+    () => (principal.length ? [...entries, 'principal' as const, ...principal] : entries),
+    [entries, principal],
+  );
   const active = [
     kind && movementLabels[kind as keyof typeof movementLabels],
     book.wallets.find((w) => w.id === wallet)?.name,
     book.categories.find((c) => c.id === category)?.name,
     (from || to) && [from || 'Awal', to || 'Kini'].join(' – ') + ' WIB',
   ].filter(Boolean);
-  return (
-    <Page title="Riwayat transaksi">
+  const header = (
+    <View style={styles.sections}>
       <View style={ui.card}>
         <Field
           label="Cari transaksi"
@@ -155,46 +184,69 @@ export function History({
           Periksa rentang tanggal.
         </Text>
       )}
-      {entries.map((entry) => (
-        <TransactionRow
-          compact
-          key={entry.id}
-          entry={entry}
-          accent={book.categories.find((c) => c.id === entry.categoryId)?.color ?? colors.teal}
-          onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
-        />
-      ))}
-      {!!principal.length && <Text style={ui.title}>Mutasi pokok pinjaman</Text>}
-      {principal.map((m) => (
-        <View key={m.id} style={ui.card}>
+    </View>
+  );
+  function renderRow({ item }: { item: Row }) {
+    if (item === 'principal') return <Text style={ui.title}>Mutasi pokok pinjaman</Text>;
+    if ('obligationId' in item)
+      return (
+        <View style={ui.card}>
           <Text style={ui.label}>
-            {m.day} · {book.wallets.find((w) => w.id === m.walletId)?.name}
+            {item.day} · {book.wallets.find((w) => w.id === item.walletId)?.name}
           </Text>
-          <Text style={ui.text}>{m.title}</Text>
-          <Text style={ui.title}>{formatRupiah(m.amount)}</Text>
+          <Text style={ui.text}>{item.title}</Text>
+          <Text style={ui.title}>{formatRupiah(item.amount)}</Text>
           <Button
             label="Lihat kewajiban"
             onPress={() =>
-              router.push({ pathname: '/kewajiban-detail', params: { id: m.obligationId } })
+              router.push({ pathname: '/kewajiban-detail', params: { id: item.obligationId } })
             }
           />
         </View>
-      ))}
-      {valid && !entries.length && !principal.length && (
-        <View style={ui.card}>
-          <Text style={ui.title}>Tidak ada transaksi yang sesuai.</Text>
-          <Text style={ui.muted}>
-            {query || active.length
-              ? 'Coba ubah kata kunci atau filter.'
-              : 'Transaksi yang dicatat akan muncul di sini.'}
-          </Text>
-        </View>
-      )}
+      );
+    return (
+      <TransactionRow
+        compact
+        entry={item}
+        accent={book.categories.find((c) => c.id === item.categoryId)?.color ?? colors.teal}
+        onPress={() => router.push({ pathname: '/detail', params: { id: item.id } })}
+      />
+    );
+  }
+  return (
+    <Page title="Riwayat transaksi" scroll={false}>
+      <FlatList<Row>
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[ui.body, { paddingBottom: 32 + insets.bottom }]}
+        data={rows}
+        keyExtractor={(item) =>
+          item === 'principal'
+            ? 'section-principal'
+            : ('obligationId' in item ? 'movement-' : 'entry-') + item.id
+        }
+        initialNumToRender={14}
+        windowSize={7}
+        renderItem={renderRow}
+        ListHeaderComponent={header}
+        ListEmptyComponent={
+          valid ? (
+            <View style={ui.card}>
+              <Text style={ui.title}>Tidak ada transaksi yang sesuai.</Text>
+              <Text style={ui.muted}>
+                {query || active.length
+                  ? 'Coba ubah kata kunci atau filter.'
+                  : 'Transaksi yang dicatat akan muncul di sini.'}
+              </Text>
+            </View>
+          ) : undefined
+        }
+      />
     </Page>
   );
 }
 
 const styles = StyleSheet.create({
+  sections: { gap: 16 },
   toolbar: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -95,14 +95,21 @@ def run(browser, url, size, samples, check_window):
             assert page.get_by_text(f"{size} transaksi", exact=True).is_visible()
             if check_window:
                 assert rows < 100
-                # Scroll beyond the initial render window and open the oldest entry.
-                page.get_by_label("Cari transaksi").evaluate("""el => {
-                  let p=el.parentElement;
-                  while(p && p.scrollHeight <= p.clientHeight+200) p=p.parentElement;
-                  p.scrollTop=p.scrollHeight;
-                }""")
-                last = page.get_by_text(f"Uji #{size-1}", exact=True)
-                last.wait_for(timeout=15000)
+                search = page.get_by_label("Cari transaksi")
+                # Lewati jendela pertama, lalu cari transaksi tertua pada seluruh buku.
+                scroll = """(el, pos) => {
+                  let p = el.parentElement;
+                  while (p && !['auto','scroll'].includes(getComputedStyle(p).overflowY))
+                    p = p.parentElement;
+                  p.scrollTop = pos;
+                }"""
+                search.evaluate(scroll, 2000)
+                page.get_by_text("Uji #30", exact=True).wait_for()
+                search.evaluate(scroll, 0)
+                last_title = f"Uji #{size-1}"
+                search.fill(last_title)
+                assert page.get_by_text("1 transaksi", exact=True).is_visible()
+                last = page.get_by_text(last_title, exact=True)
                 last.click()
                 page.wait_for_url("**/detail?id=test-*")
         page.close()
