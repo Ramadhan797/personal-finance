@@ -2,6 +2,79 @@
 
 Proyek memakai Expo SDK 58, React Native 0.88 dan Node 24 LTS. JavaScript, ekspor web, pengujian SQLite dalam memori, dan bundling Hermes untuk iOS dapat dilakukan di Linux. Kompilasi native membutuhkan macOS dengan Xcode, iOS SDK dan CocoaPods yang kompatibel dengan SDK Expo pilihan.
 
+## Release EAS Cloud dari Windows · Fase 6C.1
+
+Nama aplikasi **Keuangan Pribadi**, bundle identifier `com.ramadhan797.personalfinance`, dan skema `keuanganpribadi` berada di `app.json`. EAS menghasilkan proyek iOS dari konfigurasi ini. Ikon RGB 1024 × 1024 dan logo peluncuran transparan bersumber dari `assets/brand/`. Storyboard menempatkan logo emas di tengah latar `#141326`.
+
+| Profil EAS | Artefak dan penggunaan | Prasyarat |
+| --- | --- | --- |
+| `release-simulator` | Aplikasi Release untuk Simulator iOS pada Mac | Proyek Expo tertaut, akses EAS Build dan kuota |
+| `internal` | IPA Release ad hoc untuk iPhone terdaftar | Apple Developer Program, sertifikat distribusi, profil ad hoc yang mencakup UDID perangkat |
+| `production` | IPA Release untuk distribusi App Store | Tim Apple, App ID eksplisit dan profil distribusi App Store untuk bundle ID tersebut |
+
+**Versi yang dipilih.** Dokumentasi SDK 58 menetapkan RN 0.88, React 19.3, Node minimal 22.13.x, deployment target iOS 16.4 dan Xcode minimal 26.4. Proyek memakai Expo 58.1.2, RN 0.88.2, Node 24.22.3 dan EAS CLI 28.2.0. Ketiga profil memakai image bernama `macos-tahoe-26.6-xcode-27.1`. Pada saat audit, Expo memetakan `sdk-58` ke image tersebut dengan macOS 26.6.2, Xcode 27.1 **RC** (27A9275) dan CocoaPods 1.17.0. Profil menetapkan Node sesuai proyek. Apple mencantumkan compiler Swift 6.4 untuk Xcode 27.1. Sebelum distribusi, periksa kembali image, build Xcode sebenarnya pada log EAS dan persyaratan App Store yang berlaku. [SDK Expo](https://docs.expo.dev/versions/v58.0.0/) · [Image EAS](https://docs.expo.dev/build-reference/infrastructure/) · [Matriks Xcode dan Swift](https://developer.apple.com/support/xcode/)
+
+### Langkah PowerShell
+
+Dari checkout repositori dengan Git dan Node 24.22.3, siapkan pohon kerja bersih. Akun Expo yang sudah ada perlu akses ke proyek dan hak EAS Build. Jalankan pemeriksaan berikut dari akar proyek.
+
+```powershell
+git status --short --branch
+git switch feat/ios-polish
+git pull --ff-only origin feat/ios-polish
+node --version
+npm ci
+npx expo install --check
+npx --yes eas-cli@28.2.0 --version
+npx --yes eas-cli@28.2.0 login
+npx --yes eas-cli@28.2.0 whoami
+```
+
+Konfigurasi di checkpoint ini belum menyertakan UUID proyek Expo. Pemilik perlu memastikan identitas proyek dan tim Expo. Untuk menautkan **proyek yang sudah ada**, ambil UUID yang benar dari dasbor Expo. Jalankan blok berikut satu kali, periksa perubahan `extra.eas.projectId` serta pemilik, lalu simpan konfigurasi tautan yang disetujui ke Git. Pada checkout yang sudah tertaut, cukup jalankan `project:info`.
+
+```powershell
+$projectId = Read-Host 'UUID proyek Expo yang sudah ada'
+npx --yes eas-cli@28.2.0 init --id $projectId --non-interactive
+npx --yes eas-cli@28.2.0 project:info
+git diff -- app.json
+```
+
+**Pilih satu profil ketika build telah diotorisasi.** Setiap perintah build mengirim sumber proyek ke EAS dan memakai kuota akun. Untuk perangkat, kelola kredensial distribusi melalui tim dan penyimpanan kredensial EAS. Untuk profil internal, daftarkan UDID terlebih dahulu (`npx --yes eas-cli@28.2.0 device:create`) dan sediakan profil ad hoc yang memuat UDID itu. Mode noninteraktif membutuhkan kredensial siap pakai. Untuk produksi, cocokkan nomor build jarak jauh dengan riwayat App Store Connect sebelum memakai `autoIncrement`. Gunakan `build:version:get --platform ios --profile production` melalui CLI yang sama untuk memeriksa nomor terkait.
+
+```powershell
+npx --yes eas-cli@28.2.0 build --platform ios --profile release-simulator --non-interactive
+```
+
+```powershell
+npx --yes eas-cli@28.2.0 build --platform ios --profile internal --non-interactive
+```
+
+```powershell
+npx --yes eas-cli@28.2.0 build --platform ios --profile production --non-interactive
+```
+
+```powershell
+npx --yes eas-cli@28.2.0 build:list --platform ios --limit 5
+```
+
+Windows dapat memicu dan memantau build. Untuk menjalankan artefak simulator gunakan Simulator Xcode di Mac. Untuk build internal, buka tautan instalasi EAS pada iPhone yang UDID-nya tercantum dalam profil. Build produksi menghasilkan arsip distribusi. Pengiriman ke App Store adalah langkah terpisah. Token CI berada di penyimpanan rahasia CI. `credentials.json`, kunci privat, sertifikat dan provisioning profile dikecualikan dari Git. [Konfigurasi EAS](https://docs.expo.dev/eas/json/) · [Distribusi internal](https://docs.expo.dev/build/internal-distribution/)
+
+### Hasil inspeksi native dan batas verifikasi
+
+- Prebuild iOS berjalan di salinan terisolasi dengan template SDK terpasang dan `--no-install`. Proyek berisi SceneDelegate, Podfile dengan target 16.4, Info.plist dengan skema URL dan alasan Face ID berbahasa Indonesia, katalog ikon, serta storyboard peluncuran. Tiga profil lolos validasi dan pewarisan konfigurasi oleh pustaka EAS CLI.
+- Autolinking Apple menemukan 21 paket tanpa duplikat terlapor. Provider terarah memuat `PinKdfModule` serta `AssistantCapabilityModule` dari framework statis lokal, berikut SecureStore, autentikasi lokal, font, glass dan splash. Target aplikasi memakai mode Swift 5. Pod lokal mendeklarasikan `swift_version = '5.9'` seperti beberapa pod SDK, sedangkan ExpoModulesCore mendeklarasikan 6.0. Pada Linux, perintah pembuatan provider **lengkap** berhenti karena autolinker SDK ini hanya menjalankan pemindaian kelas makro Apple di Darwin. Pemindaian langsung menemukan `SQLiteModule`. Periksa provider lengkap (termasuk ExpoSQLite dan ExpoModulesCore), instalasi pod, kompilasi Swift, serta link Release pada macOS.
+- Foundation Models memerlukan SDK yang dapat mengimpor framework, compiler minimal 6.2, iOS 26+, model yang tersedia dan dukungan bahasa `id-ID`. Uji jalur aturan pada perangkat tanpa kemampuan itu. Komponen Glass memeriksa `isLiquidGlassAvailable`, `isGlassEffectAPIAvailable` serta preferensi aksesibilitas. Periksa kedua jalur pada perangkat.
+- Ekspor iOS menghasilkan bytecode Hermes dan metadata aset. Ketiga TTF DM Sans Regular, DM Sans Bold dan Syne Bold cocok byte per byte dengan sumber di keluaran ekspor iOS maupun `export:embed`. Pembaruan OTA dinonaktifkan pada konfigurasi native hasil prebuild. Setelah memasang build Release, matikan Metro dan aktifkan mode pesawat **sebelum pembukaan pertama**. Periksa ikon, perpindahan splash ke onboarding atau PIN, tipografi, pembuatan dompet, penulisan SQLite dan pembukaan kembali.
+- Manifest privasi aplikasi menyatakan alasan `35F9.1` untuk `systemUptime` yang mengukur durasi sejak aplikasi meninggalkan keadaan aktif. Manifest hasil prebuild menyatakan tracking nonaktif. Agregasi manifest dependensi aktif di Podfile. Tinjau laporan privasi arsip dan seluruh required-reason API setelah instalasi pods. Tim distribusi perlu menilai deklarasi ekspor kriptografi untuk cadangan AES-256-GCM sebelum rilis. [Manifest privasi Apple](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files) · [Kepatuhan ekspor](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/)
+
+### Risiko SQLite dan cadangan sistem
+
+Buku SQLite v5 dibuka pada lokasi default Expo `Documents/SQLite/keuangan.db`. Aplikasi tidak mengonfigurasi SQLCipher, kunci basis data, kelas Data Protection khusus untuk buku atau pengecualian dari cadangan sistem. PIN membatasi rute aplikasi dan kredensial Keychain menggunakan akses khusus perangkat. Siapa pun yang memperoleh salinan berkas SQLite yang dapat dibaca dapat mengakses isi buku. Jurnal, WAL dan SHM, bila terbentuk, juga dapat memuat data atau metadata keuangan. Perlindungan efektif bergantung pada konfigurasi iOS, perangkat dan keadaan kuncinya.
+
+Direktori Documents berpotensi disertakan dalam cadangan iCloud atau Finder. Cadangan sistem berjalan terpisah dari ekspor `.kpc` yang memakai frasa sandi. Pada pemulihan ke perangkat lain, buku dan penanda PIN dapat terbawa sedangkan kredensial Keychain khusus perangkat tidak ikut berpindah. Ekspor native sementara memakai penulisan atomik dengan `.completeFileProtection`; CSV/PDF yang disimpan pengguna tetap berupa laporan terbaca. [Perlindungan data Apple](https://support.apple.com/guide/security/data-protection-overview-secf6276da8a/web) · [Pengecualian cadangan](https://developer.apple.com/documentation/foundation/urlresourcevalues/isexcludedfrombackup)
+
+Pada build pengujian dengan buku sintetis, catat `PRAGMA journal_mode` dan periksa direktori, buku, basis preferensi serta sidecar yang benar-benar muncul setelah transaksi. Baca `FileManager.attributesOfItem(atPath:)` untuk `.protectionKey` dan `URLResourceValues.isExcludedFromBackup` untuk URL yang bersangkutan. Periksa keterbacaan sebelum buka kunci pertama, sesudah buka kunci, dan setelah perangkat dikunci kembali. Uji pemulihan cadangan iCloud dan Finder (terenkripsi dan, bila tersedia, tanpa enkripsi), perilaku PIN tujuan dan penghapusan berkas ekspor sementara setelah proses terhenti. Catat hasil sebelum menentukan kebijakan proteksi dan pengecualian backup untuk instalasi lama. Info.plist hasil prebuild tidak mengaktifkan berbagi direktori Documents melalui Files.
+
 ## Pengembangan dan build lokal
 
 1. Pada Mac, pilih versi Xcode yang mendukung SDK 58 dan perangkat sasaran. Jalankan npm ci di akar repositori.
@@ -10,7 +83,7 @@ Proyek memakai Expo SDK 58, React Native 0.88 dan Node 24 LTS. JavaScript, ekspo
 4. Jalankan npx expo run:ios --configuration Release --device untuk menguji build yang memuat bundel JS dan font secara lokal. Untuk TestFlight, arsipkan skema Release melalui Xcode, gunakan signing yang sesuai dan unggah melalui Organizer. EAS Build merupakan pilihan bila build dikerjakan di macOS jarak jauh.
 5. Putuskan jaringan dan matikan Metro. Pada instalasi baru, buka aplikasi dari ikon, buat dompet awal dan catat pengeluaran Rp25.000. Tutup paksa, buka kembali dan cocokkan saldo serta riwayat. Uji migrasi dengan aplikasi versi sebelumnya dan salinan data pengujian.
 
-Repositori tidak memuat sertifikat, provisioning profile, akun Apple atau kunci distribusi. Verifikasi Face ID memerlukan iPhone yang mendukung dan integrasi alur penguncian pada fase berikutnya. Ekspor iOS dari Linux menghasilkan bundel JS/Hermes dan aset; instalasi, signing dan perilaku native perlu dicatat setelah pengujian terpisah.
+Repositori tidak memuat sertifikat, provisioning profile, akun Apple atau kunci distribusi. Verifikasi Face ID dan alur penguncian memerlukan iPhone yang mendukung. Ekspor iOS dari Linux menghasilkan bundel JS/Hermes dan aset; instalasi, signing dan perilaku native perlu dicatat setelah pengujian terpisah.
 
 ## Verifikasi perangkat untuk Fase 3
 
