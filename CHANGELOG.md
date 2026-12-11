@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 6B.1 · Kinerja buku besar
+
+Riwayat merender baris sesuai area gulir. Statistik memakai kembali laporan selama filter dan snapshot sama. Perhitungan batas hari WIB pada analitik dan simulasi lebih cepat pada buku sintetis 1.000 dan 10.000 transaksi. [Hasil pengukuran](docs/PERFORMANCE.md)
+
 ## Fase 6A.4 · Asisten, perencanaan, dan Profil
 
 Asisten menata input, draf dan hasil simulasi. Layar perencanaan memakai indikator kemajuan berlabel, kartu dan kalender yang lebih mudah dipindai. Profil mengelompokkan pengaturan dan memakai bilah navigasi utama.
