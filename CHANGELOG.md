@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Fase 6C.1 · Persiapan Release iOS
+
+Build Release memiliki profil EAS untuk simulator, distribusi internal, dan produksi. Ikon buku emas dan layar peluncuran ungu gelap dibundel sebagai aset native.
+
 ## Fase 6B.2 · Aksesibilitas dan tata letak responsif
 
 Pemilih formulir melaporkan pilihan dan menjaga fokus papan ketik di web. Riwayat menyebut jenis, nominal, dan tanggal transaksi. Grafik Statistik memakai baris interaktif yang lebih mudah dijangkau, dan indikator anggaran serta tabungan melaporkan nilai ke teknologi bantu. Judul dan nominal mendapat ruang untuk membungkus pada layar sempit.

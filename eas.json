@@ -1,0 +1,16 @@
+{
+  "cli": { "version": "28.2.0", "appVersionSource": "remote" },
+  "build": {
+    "release-base": {
+      "node": "24.22.3",
+      "ios": { "image": "macos-tahoe-26.6-xcode-27.1", "buildConfiguration": "Release" }
+    },
+    "release-simulator": {
+      "extends": "release-base",
+      "distribution": "internal",
+      "ios": { "simulator": true }
+    },
+    "internal": { "extends": "release-base", "distribution": "internal" },
+    "production": { "extends": "release-base", "distribution": "store", "autoIncrement": true }
+  }
+}

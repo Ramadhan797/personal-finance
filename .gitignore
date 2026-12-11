@@ -13,3 +13,9 @@ android/
 *.p12
 *.mobileprovision
 .DS_Store
+credentials.json
+*.cer
+*.pem
+*.key
+*.provisionprofile
+*.pfx
