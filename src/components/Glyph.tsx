@@ -25,7 +25,7 @@ export function Glyph({
   size?: number;
 }) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
+    <Svg aria-hidden accessible={false} width={size} height={size} viewBox="0 0 24 24">
       <Path
         d={paths[name]}
         stroke={color}

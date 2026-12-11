@@ -62,7 +62,11 @@ export function BudgetCard({
             <Text style={s.amount}>{formatRupiah(metric.used)}</Text>
             <Text style={ui.muted}>dari {formatRupiah(metric.amount)}</Text>
           </View>
-          <ProgressMeter label="Penggunaan anggaran" percent={metric.percent} color={tone} />
+          <ProgressMeter
+            label={'Penggunaan anggaran ' + budget.name}
+            percent={metric.percent}
+            color={tone}
+          />
           <View style={ui.row}>
             <Text style={[s.remaining, metric.over > 0 && { color: '#FFAFAB' }]}>
               {metric.over
@@ -82,6 +86,9 @@ export function BudgetCard({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={'Detail ' + budget.name}
+      accessibilityHint={
+        metric ? formatRupiah(metric.used) + ' dari ' + formatRupiah(metric.amount) : undefined
+      }
       onPress={() => router.push({ pathname: '/anggaran-detail', params: { id: budget.id } })}
       style={({ pressed }) => [s.card, { opacity: pressed ? 0.8 : 1 }]}
     >

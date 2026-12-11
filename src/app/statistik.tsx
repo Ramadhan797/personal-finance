@@ -223,7 +223,12 @@ export default function Stats() {
             <Text style={ui.title}>Komposisi pengeluaran</Text>
             {report.expense > 0 ? (
               <>
-                <View style={s.donut}>
+                <View
+                  style={s.donut}
+                  aria-hidden
+                  accessibilityElementsHidden
+                  importantForAccessibility="no-hide-descendants"
+                >
                   <Svg width={138} height={138} viewBox="0 0 120 120">
                     <Circle
                       cx={60}
@@ -248,7 +253,6 @@ export default function Stats() {
                             stroke={keyColor(i)}
                             strokeDasharray={[arc, circumference]}
                             strokeDashoffset={-offset}
-                            onPress={() => history('expense', { category: c.id })}
                           />
                         );
                       })}
@@ -318,12 +322,15 @@ export default function Stats() {
             ))}
           </View>
           <View style={ui.card}>
-            <Text style={ui.title}>Tren pengeluaran</Text>
+            <Text accessibilityRole="header" style={ui.title}>
+              Tren pengeluaran
+            </Text>
             <View style={ui.wrap}>
               {(['day', 'week', 'month'] as const).map((v, i) => (
                 <Button
                   key={v}
                   primary={unit === v}
+                  selected={unit === v}
                   label={['Harian', 'Mingguan', 'Bulanan'][i]}
                   onPress={() => {
                     setUnit(v);
@@ -337,7 +344,7 @@ export default function Stats() {
                 <Text style={ui.muted}>
                   Puncak pada tampilan ini {rp(Math.max(0, ...bins.map((b) => b.amount)))}
                 </Text>
-                <Svg width="100%" height={110} viewBox="0 0 300 100">
+                <Svg aria-hidden accessible={false} width="100%" height={110} viewBox="0 0 300 100">
                   <Line
                     x1={8}
                     x2={292}
@@ -362,19 +369,7 @@ export default function Stats() {
                     strokeWidth={3}
                   />
                   {points.map((p, i) => (
-                    <Circle
-                      key={i}
-                      cx={p.x}
-                      cy={p.y}
-                      r={4}
-                      fill={colors.gold}
-                      onPress={() =>
-                        history('expense', {
-                          from: dateKey(bins[i].start),
-                          to: dateKey(bins[i].end - 1),
-                        })
-                      }
-                    />
+                    <Circle key={i} cx={p.x} cy={p.y} r={4} fill={colors.gold} />
                   ))}
                 </Svg>
               </>

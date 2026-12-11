@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Text, View, Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Text, View, Pressable, ScrollView, StyleSheet, Platform } from 'react-native';
 import { router } from 'expo-router';
 import { Page, Button, ui } from '../components/controls';
 import { ScreenSection } from '../components/ScreenSection';
@@ -63,6 +63,7 @@ export default function Calendar() {
                   accessibilityRole="button"
                   accessibilityLabel={d + ' · ' + count + ' agenda'}
                   accessibilityState={{ selected: d === day }}
+                  aria-pressed={Platform.OS === 'web' ? d === day : undefined}
                   onPress={() => setDay(d)}
                   style={({ pressed }) => [
                     styles.cell,

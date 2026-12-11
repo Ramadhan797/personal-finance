@@ -21,7 +21,11 @@ export function GoalCard({ goal: g }: { goal: Goal }) {
       <Text style={ui.muted}>
         dari {rp(g.target)} · {s.percent.toLocaleString('id-ID')}%
       </Text>
-      <ProgressMeter label="Kemajuan target tabungan" percent={s.percent} color={g.color} />
+      <ProgressMeter
+        label={'Kemajuan target tabungan ' + g.name}
+        percent={s.percent}
+        color={g.color}
+      />
       <Text style={ui.text}>Sisa target {rp(s.remaining)}</Text>
       {g.due && (
         <Text style={ui.muted}>

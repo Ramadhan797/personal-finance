@@ -268,6 +268,7 @@ const s = StyleSheet.create({
   },
   sectionTitle: { fontSize: 17, fontFamily: fonts.heading, color: colors.text },
   rings: {
+    flexWrap: 'wrap',
     flexDirection: 'row',
     gap: 6,
     padding: 10,

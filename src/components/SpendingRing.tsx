@@ -14,9 +14,13 @@ export function SpendingRing({
   const circumference = 2 * Math.PI * 36;
   const percent = Math.round(fraction * 100) + '%';
   return (
-    <View accessible accessibilityLabel={name + ', ' + percent} style={s.root}>
+    <View
+      accessible
+      accessibilityLabel={name + ', ' + percent + ' dari total pengeluaran'}
+      style={s.root}
+    >
       <View style={s.ring}>
-        <View style={{ transform: [{ rotate: '-90deg' }] }}>
+        <View aria-hidden accessibilityElementsHidden style={s.graphic}>
           <Svg width={64} height={64} viewBox="0 0 84 84">
             <Circle
               cx={42}
@@ -40,20 +44,16 @@ export function SpendingRing({
             )}
           </Svg>
         </View>
-        <View style={s.center}>
-          <Text style={s.value}>{percent}</Text>
-        </View>
+        <Text style={s.value}>{percent}</Text>
       </View>
-      <Text numberOfLines={2} style={s.label}>
-        {name}
-      </Text>
+      <Text style={s.label}>{name}</Text>
     </View>
   );
 }
 const s = StyleSheet.create({
-  root: { flex: 1, minWidth: 0, alignItems: 'center', gap: 6 },
-  ring: { width: 64, height: 64 },
-  center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  value: { color: colors.text, fontFamily: fonts.bold, fontSize: 16 },
+  root: { flexGrow: 1, flexBasis: 76, minWidth: 76, alignItems: 'center', gap: 6 },
+  ring: { width: '100%', minHeight: 64, alignItems: 'center', justifyContent: 'center' },
+  graphic: { position: 'absolute', transform: [{ rotate: '-90deg' }] },
+  value: { color: colors.text, fontFamily: fonts.bold, fontSize: 16, textAlign: 'center' },
   label: { color: colors.muted, fontFamily: fonts.body, fontSize: 12, textAlign: 'center' },
 });

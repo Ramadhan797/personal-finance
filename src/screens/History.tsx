@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
@@ -110,7 +110,9 @@ export function History({
           inputMode="search"
         />
         <View style={styles.toolbar}>
-          <Text style={ui.label}>{entries.length} transaksi</Text>
+          <Text aria-live={Platform.OS === 'web' ? 'polite' : undefined} style={ui.label}>
+            {entries.length} transaksi
+          </Text>
           <Button
             label={filters ? 'Tutup filter' : 'Filter transaksi'}
             onPress={() => setFilters(!filters)}
@@ -187,7 +189,12 @@ export function History({
     </View>
   );
   function renderRow({ item }: { item: Row }) {
-    if (item === 'principal') return <Text style={ui.title}>Mutasi pokok pinjaman</Text>;
+    if (item === 'principal')
+      return (
+        <Text accessibilityRole="header" style={ui.title}>
+          Mutasi pokok pinjaman
+        </Text>
+      );
     if ('obligationId' in item)
       return (
         <View style={ui.card}>
@@ -217,7 +224,14 @@ export function History({
     <Page title="Riwayat transaksi" scroll={false}>
       <FlatList<Row>
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[ui.body, { paddingBottom: 32 + insets.bottom }]}
+        contentContainerStyle={[
+          ui.body,
+          {
+            paddingLeft: 20 + insets.left,
+            paddingRight: 20 + insets.right,
+            paddingBottom: 32 + insets.bottom,
+          },
+        ]}
         data={rows}
         keyExtractor={(item) =>
           item === 'principal'
