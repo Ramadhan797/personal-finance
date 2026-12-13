@@ -5,11 +5,13 @@ import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
 import { movementLabels, orderedCategories, availableCategory } from '../domain/catalog';
 import type { Movement } from '../types/finance';
-import { Page, Field, Pick, Button, Feedback, useAction, back, ui } from '../components/controls';
+import { Field, Pick, Button, useAction, back, ui } from '../components/controls';
 import { formatRupiah, parseRupiah } from '../utils/rupiah';
 import { jakartaInput, parseJakarta } from '../utils/jakarta';
-import { colors, fonts } from '../design/theme';
+import { colors, space, type } from '../design/theme';
 import { Glyph } from '../components/Glyph';
+import { FrostedCard } from '../components/HomeCards';
+import { FinanceForm, FormGroup } from './FinanceForm';
 import { CategoryForm } from './CategoryForm';
 
 export function TransactionForm({ id, transfer = false }: { id?: string; transfer?: boolean }) {
@@ -86,12 +88,16 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
       />
     );
   return (
-    <Page
+    <FinanceForm
+      label="Simpan transaksi"
+      busy={action.busy}
+      error={action.error}
+      onSave={() => action.run(submit)}
       title={
         id ? 'Edit transaksi' : kind === 'transfer' ? 'Transfer antar-dompet' : 'Tambah transaksi'
       }
     >
-      <View style={[ui.card, styles.amountCard]}>
+      <View style={styles.typeSelector}>
         <Pick
           label="Jenis transaksi"
           value={kind}
@@ -101,11 +107,13 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
             setCategory('');
           }}
         />
+      </View>
+      <FrostedCard>
         <Field
           label="Nominal (Rp)"
           numeric
           inputMode="numeric"
-          inputStyle={styles.amount}
+          inputStyle={[styles.amount, amount.length > 13 && styles.longAmount]}
           value={amount}
           onChange={(value) => {
             setAmount(value);
@@ -117,15 +125,16 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
           placeholder="25.000"
         />
         <Text style={ui.muted}>Rupiah bulat. Titik memisahkan ribuan.</Text>
-      </View>
-      <Field
-        label="Judul transaksi"
-        value={title}
-        onChange={setTitle}
-        placeholder={kind === 'transfer' ? 'Misalnya Isi saldo' : 'Misalnya Makan siang'}
-      />
-      <View style={ui.card}>
+      </FrostedCard>
+      <FormGroup title="Rincian transaksi">
+        <Field
+          label="Judul transaksi"
+          value={title}
+          onChange={setTitle}
+          placeholder={kind === 'transfer' ? 'Misalnya Isi saldo' : 'Misalnya Makan siang'}
+        />
         <Pick
+          searchable
           label={kind === 'transfer' ? 'Dompet asal' : 'Dompet'}
           value={wallet}
           options={wallets}
@@ -138,6 +147,7 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
           <>
             <Glyph name="transfer" size={18} color={colors.gold} />
             <Pick
+              searchable
               label="Dompet tujuan"
               value={target}
               options={targets}
@@ -162,6 +172,7 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
         {isCashFlow && (
           <>
             <Pick
+              searchable
               label="Kategori"
               value={category}
               options={categories}
@@ -171,31 +182,34 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
             <Button label="Buat kategori baru" onPress={() => setCreating(true)} />
           </>
         )}
-      </View>
-      <Field
-        label="Tanggal dan waktu WIB"
-        value={date}
-        onChange={setDate}
-        placeholder="2026-12-03 14:30"
-      />
-      <Field label="Catatan (opsional)" value={notes} onChange={setNotes} multiline />
+      </FormGroup>
+      <FormGroup title="Waktu dan catatan">
+        <Field
+          label="Tanggal dan waktu WIB"
+          value={date}
+          onChange={setDate}
+          placeholder="2026-12-03 14:30"
+        />
+        <Field label="Catatan (opsional)" value={notes} onChange={setNotes} multiline />
+      </FormGroup>
       {(kind === 'increase' || kind === 'decrease') && (
         <Text style={ui.muted}>
           Koreksi mengubah saldo dompet dan dicatat terpisah dari arus pemasukan dan pengeluaran.
         </Text>
       )}
-      <Feedback message={action.error} />
-      <Button
-        primary
-        disabled={action.busy}
-        label={action.busy ? 'Menyimpan…' : 'Simpan transaksi'}
-        onPress={() => action.run(submit)}
-      />
-    </Page>
+    </FinanceForm>
   );
 }
 
 const styles = StyleSheet.create({
-  amountCard: { backgroundColor: colors.panel },
-  amount: { ...fonts.heading, fontSize: 23, color: colors.gold },
+  typeSelector: { backgroundColor: colors.dock, padding: space.md, borderRadius: 18 },
+  amount: {
+    ...type.hero,
+    color: colors.text,
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    paddingHorizontal: 0,
+    paddingVertical: space.sm,
+  },
+  longAmount: { fontSize: 24, letterSpacing: 0 },
 });

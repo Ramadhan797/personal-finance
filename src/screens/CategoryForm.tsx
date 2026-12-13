@@ -3,7 +3,8 @@ import { randomUUID } from 'expo-crypto';
 import { useHome } from '../hooks/useHome';
 import { availableCategory, icons, palette, orderedCategories } from '../domain/catalog';
 import type { Kind } from '../types/finance';
-import { Page, Field, Pick, Button, Feedback, useAction, back } from '../components/controls';
+import { Field, Pick, useAction, back } from '../components/controls';
+import { FinanceForm, FormGroup } from './FinanceForm';
 import { Appearance } from '../components/Appearance';
 export function CategoryForm({
   id,
@@ -42,39 +43,43 @@ export function CategoryForm({
     else back();
   }
   return (
-    <Page title={old ? 'Ubah kategori' : 'Tambah kategori'} onBack={cancel}>
-      <Field label="Nama kategori" value={name} onChange={setName} />
-      {!old && !finish && (
+    <FinanceForm
+      title={old ? 'Ubah kategori' : 'Tambah kategori'}
+      onBack={cancel}
+      label="Simpan kategori"
+      busy={action.busy}
+      error={action.error}
+      onSave={() => action.run(submit)}
+    >
+      <FormGroup title="Rincian kategori">
+        <Field label="Nama kategori" value={name} onChange={setName} />
+        {!old && !finish && (
+          <Pick
+            label="Jenis kategori"
+            value={kind}
+            options={[
+              { value: 'expense', label: 'Pengeluaran' },
+              { value: 'income', label: 'Pemasukan' },
+            ]}
+            onChange={(v) => {
+              setKind(v as Kind);
+              setParent('');
+            }}
+          />
+        )}
         <Pick
-          label="Jenis kategori"
-          value={kind}
+          label="Kategori induk"
+          value={parent}
           options={[
-            { value: 'expense', label: 'Pengeluaran' },
-            { value: 'income', label: 'Pemasukan' },
+            { value: '', label: 'Kategori utama' },
+            ...parents.map((c) => ({ value: c.id, label: c.name })),
           ]}
-          onChange={(v) => {
-            setKind(v as Kind);
-            setParent('');
-          }}
+          onChange={setParent}
         />
-      )}
-      <Pick
-        label="Kategori induk"
-        value={parent}
-        options={[
-          { value: '', label: 'Kategori utama' },
-          ...parents.map((c) => ({ value: c.id, label: c.name })),
-        ]}
-        onChange={setParent}
-      />
-      <Appearance {...{ icon, color, setIcon, setColor }} />
-      <Feedback message={action.error} />
-      <Button
-        primary
-        label="Simpan kategori"
-        disabled={action.busy}
-        onPress={() => action.run(submit)}
-      />
-    </Page>
+      </FormGroup>
+      <FormGroup title="Tampilan kategori">
+        <Appearance {...{ icon, color, setColor, setIcon }} />
+      </FormGroup>
+    </FinanceForm>
   );
 }

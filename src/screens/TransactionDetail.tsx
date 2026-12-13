@@ -5,7 +5,8 @@ import { useHome } from '../hooks/useHome';
 import { Page, Button, ui, Feedback, useAction, back } from '../components/controls';
 import { movementLabels } from '../domain/catalog';
 import { formatRupiah } from '../utils/rupiah';
-import { colors, fonts } from '../design/theme';
+import { colors, type, space } from '../design/theme';
+import { FrostedCard } from '../components/HomeCards';
 import { jakartaInput } from '../utils/jakarta';
 export function TransactionDetail({ id }: { id: string }) {
   const { book, save } = useHome(),
@@ -14,7 +15,7 @@ export function TransactionDetail({ id }: { id: string }) {
     action = useAction();
   if (!entry)
     return (
-      <Page title="Detail transaksi">
+      <Page title="Detail transaksi" largeTitle>
         <View style={ui.card}>
           <Text style={ui.title}>Transaksi tidak tersedia.</Text>
         </View>
@@ -30,12 +31,12 @@ export function TransactionDetail({ id }: { id: string }) {
     ['Catatan', entry.notes],
   ];
   return (
-    <Page title="Detail transaksi">
-      <View style={[ui.card, styles.hero]}>
+    <Page title="Detail transaksi" largeTitle>
+      <FrostedCard>
         <Text style={ui.label}>{movementLabels[entry.kind]}</Text>
         <Text style={styles.amount}>{formatRupiah(entry.amount)}</Text>
         <Text style={ui.title}>{entry.title}</Text>
-      </View>
+      </FrostedCard>
       <View style={ui.card}>
         {metadata
           .filter(([, v]) => v)
@@ -93,7 +94,11 @@ export function TransactionDetail({ id }: { id: string }) {
 }
 
 const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.panel },
-  amount: { color: colors.gold, ...fonts.heading, fontSize: 26 },
-  metadata: { gap: 4, borderBottomWidth: 1, borderColor: colors.line, paddingBottom: 8 },
+  amount: { color: colors.text, ...type.hero },
+  metadata: {
+    gap: 4,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.separator,
+    paddingBottom: space.sm,
+  },
 });

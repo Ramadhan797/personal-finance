@@ -8,6 +8,7 @@ def exercise(page, url, shots):
     page.on("pageerror", lambda error: errors.append(str(error)))
     btn = lambda label: page.get_by_role("button", name=label, exact=True)
     box = lambda label: page.get_by_label(label, exact=True)
+    balance_card = page.get_by_test_id("home-balance").locator("..")
     def click(label):
         btn(label).click()
     def select(label, choice):
@@ -109,7 +110,7 @@ def exercise(page, url, shots):
     home()
     page.reload()
     expect(page.get_by_text("Rp1.290.000",exact=True).filter(visible=True)).to_be_visible()
-    expect(page.get_by_text("Rp60.000",exact=True).filter(visible=True)).to_be_visible()
+    expect(balance_card.get_by_text("Rp60.000", exact=True)).to_be_visible()
     click("Tambah transaksi")
     click("Kategori")
     expect(btn("Bensin")).to_have_count(0)
@@ -146,8 +147,8 @@ def exercise(page, url, shots):
     home()
     page.reload()
     expect(page.get_by_text("Rp1.290.000", exact=True).filter(visible=True)).to_be_visible()
-    expect(page.get_by_text("Rp350.000", exact=True).filter(visible=True)).to_be_visible()
-    expect(page.get_by_text("Rp60.000", exact=True).filter(visible=True)).to_be_visible()
+    expect(balance_card.get_by_text("Rp350.000", exact=True)).to_be_visible()
+    expect(balance_card.get_by_text("Rp60.000", exact=True)).to_be_visible()
 
     # Muat formulir yang sama pada dua tab dengan revisi awal yang sama.
     click("Dompet")

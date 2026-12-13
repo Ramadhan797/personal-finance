@@ -5,8 +5,9 @@ import { useHome } from '../hooks/useHome';
 import { walletTypes, availableCategory, orderedCategories } from '../domain/catalog';
 import { formatRupiah } from '../utils/rupiah';
 import { Page, Field, Pick, Button, Feedback, useAction, ui } from '../components/controls';
-import { colors, fonts } from '../design/theme';
+import { colors, type, space } from '../design/theme';
 import { PrimaryNavigation } from '../components/PrimaryNavigation';
+import { FrostedCard } from '../components/HomeCards';
 import type { Kind } from '../types/finance';
 
 export function Management({ wallets = false }: { wallets?: boolean }) {
@@ -33,15 +34,15 @@ export function Management({ wallets = false }: { wallets?: boolean }) {
     );
   return (
     <Page
+      largeTitle
       title={wallets ? 'Dompet saya' : 'Kategori'}
       footer={wallets ? <PrimaryNavigation selected="wallet" /> : undefined}
-      action={<Button label={'Tambah ' + label} onPress={() => edit()} />}
     >
       {wallets && (
-        <View style={[ui.card, styles.total]}>
+        <FrostedCard>
           <Text style={ui.label}>Total semua dompet</Text>
-          <Text style={ui.accent}>{formatRupiah(summary.balance)}</Text>
-        </View>
+          <Text style={styles.total}>{formatRupiah(summary.balance)}</Text>
+        </FrostedCard>
       )}
       {!wallets && (
         <Pick
@@ -55,9 +56,20 @@ export function Management({ wallets = false }: { wallets?: boolean }) {
         />
       )}
       <View style={ui.card}>
+        <Button label={'Tambah ' + label} onPress={() => edit()} />
         <View style={ui.wrap}>
-          <Button label="Aktif" primary={!archived} onPress={() => setArchived(false)} />
-          <Button label="Diarsipkan" primary={archived} onPress={() => setArchived(true)} />
+          <Button
+            label="Aktif"
+            primary={!archived}
+            selected={!archived}
+            onPress={() => setArchived(false)}
+          />
+          <Button
+            label="Diarsipkan"
+            primary={archived}
+            selected={archived}
+            onPress={() => setArchived(true)}
+          />
         </View>
         <Field label={'Cari ' + label} value={search} onChange={setSearch} inputMode="search" />
       </View>
@@ -87,10 +99,18 @@ export function Management({ wallets = false }: { wallets?: boolean }) {
           : [];
         const pos = siblings.findIndex((c) => c.id === x.id);
         return (
-          <View key={x.id} style={ui.card}>
+          <View key={x.id} style={[ui.card, styles.record]}>
             <View style={styles.identity}>
-              <View style={[styles.icon, { borderColor: x.color ?? colors.line }]}>
-                <Text style={[ui.title, { color: x.color ?? colors.gold }]}>{x.icon ?? '◈'}</Text>
+              <View
+                style={[
+                  styles.icon,
+                  {
+                    backgroundColor:
+                      x.color && /^#[a-f0-9]{6}$/i.test(x.color) ? x.color + '29' : colors.panel,
+                  },
+                ]}
+              >
+                <Text style={ui.title}>{x.icon ?? '◈'}</Text>
               </View>
               <View style={styles.names}>
                 <Text style={ui.title}>{x.name}</Text>
@@ -107,7 +127,10 @@ export function Management({ wallets = false }: { wallets?: boolean }) {
               </View>
             </View>
             {wallet && (
-              <Text style={styles.balance}>{formatRupiah(summary.balances.get(x.id) ?? 0)}</Text>
+              <View style={styles.amountArea}>
+                <Text style={ui.label}>Saldo saat ini</Text>
+                <Text style={styles.balance}>{formatRupiah(summary.balances.get(x.id) ?? 0)}</Text>
+              </View>
             )}
             <View style={ui.wrap}>
               {!archived && <Button label="Ubah" onPress={() => edit(x.id)} />}
@@ -146,16 +169,22 @@ export function Management({ wallets = false }: { wallets?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  total: { backgroundColor: colors.panel },
+  total: { ...type.hero, color: colors.text },
+  record: { borderRadius: 22, padding: space.lg, gap: space.md },
+  amountArea: {
+    gap: space.xs,
+    paddingVertical: space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.separator,
+  },
   identity: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   icon: {
     width: 44,
     height: 44,
-    borderWidth: 1,
     borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   names: { flex: 1, gap: 3 },
-  balance: { ...fonts.heading, color: colors.gold, fontSize: 23 },
+  balance: { ...type.money, color: colors.text, fontSize: 25 },
 });

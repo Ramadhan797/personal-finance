@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { colors as c, fonts } from '../design/theme';
+import { colors as c, fonts, type } from '../design/theme';
 import { Glyph } from './Glyph';
 export function back() {
   if (router.canGoBack()) router.back();
@@ -29,6 +29,7 @@ export function Page({
   onBack,
   footer,
   scroll = true,
+  largeTitle = false,
 }: {
   title: string;
   subtitle?: string;
@@ -38,6 +39,7 @@ export function Page({
   onBack?: () => void;
   footer?: ReactNode;
   scroll?: boolean;
+  largeTitle?: boolean;
 }) {
   const safe = useSafeAreaInsets();
   return (
@@ -56,7 +58,10 @@ export function Page({
               </View>
             </Pressable>
           )}
-          <Text accessibilityRole="header" style={ui.heading}>
+          <Text
+            accessibilityRole="header"
+            style={[ui.heading, largeTitle && { ...type.page, fontSize: 28, paddingVertical: 8 }]}
+          >
             {title}
           </Text>
           {action}
@@ -170,11 +175,13 @@ export function Pick({
   options,
   onChange,
   emptyMessage,
+  searchable = false,
 }: {
   label: string;
   value: string;
   options: Option[];
   emptyMessage?: string;
+  searchable?: boolean;
   onChange: (s: string) => void;
 }) {
   const [open, setOpen] = useState(false),
@@ -231,7 +238,7 @@ export function Pick({
                 <Text style={ui.heading}>{label}</Text>
                 <Button label="Tutup" onPress={() => setOpen(false)} />
               </View>
-              {options.length > 8 && (
+              {(searchable || options.length > 8) && (
                 <Field label="Cari pilihan" value={search} onChange={setSearch} />
               )}
               <ScrollView keyboardShouldPersistTaps="handled">

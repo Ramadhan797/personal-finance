@@ -36,12 +36,14 @@ const savedSymbols = new Map<string, SymbolName>([
 
 export function TransactionRow({
   compact = false,
+  dateGrouped = false,
   entry,
   accent,
   category,
   onPress,
 }: {
   compact?: boolean;
+  dateGrouped?: boolean;
   entry: Entry;
   category?: Category;
   accent: import('react-native').ColorValue;
@@ -89,7 +91,9 @@ export function TransactionRow({
         <Text numberOfLines={2} style={s.title}>
           {entry.title}
         </Text>
-        <Text style={s.date}>{compact ? entry.wallet + ' · ' + date : date}</Text>
+        <Text style={s.date}>
+          {dateGrouped ? entry.wallet : compact ? entry.wallet + ' · ' + date : date}
+        </Text>
       </View>
       <Text style={[s.amount, compact && s.compactAmount, { color: tone }]}>
         {entry.kind === 'transfer' ? '↔ ' : positive ? '+' : '−'}

@@ -5,11 +5,12 @@ import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
 import { categoryScope } from '../domain/budgets';
 import { movementLabels } from '../domain/catalog';
-import { parseJakarta } from '../utils/jakarta';
+import { dateKey, parseJakarta } from '../utils/jakarta';
 import { Page, Field, Pick, Button, ui } from '../components/controls';
 import { TransactionRow } from '../components/TransactionRow';
 import { formatRupiah } from '../utils/rupiah';
-import { colors } from '../design/theme';
+import { colors, space, type } from '../design/theme';
+import { formatDate } from '../localization/id';
 export function History({
   initial,
 }: {
@@ -36,6 +37,10 @@ export function History({
     end = to ? parseJakarta(to + ' 00:00') : 0;
   const valid = start !== null && end !== null && (!from || !to || start <= end);
   const records = useMemo(() => new Map(book.entries.map((t) => [t.id, t])), [book.entries]);
+  const categories = useMemo(
+    () => new Map(book.categories.map((row) => [row.id, row])),
+    [book.categories],
+  );
   const needle = query.trim().toLocaleLowerCase('id');
   const entries = useMemo(() => {
     if (!valid) return [];
@@ -99,6 +104,13 @@ export function History({
     book.categories.find((c) => c.id === category)?.name,
     (from || to) && [from || 'Awal', to || 'Kini'].join(' – ') + ' WIB',
   ].filter(Boolean);
+  const clearFilters = () => {
+    setWallet('');
+    setCategory('');
+    setKind('');
+    setFrom('');
+    setTo('');
+  };
   const header = (
     <View style={styles.sections}>
       <View style={ui.card}>
@@ -115,16 +127,18 @@ export function History({
           </Text>
           <Button
             label={filters ? 'Tutup filter' : 'Filter transaksi'}
+            selected={filters}
             onPress={() => setFilters(!filters)}
           />
         </View>
         {!!active.length && (
-          <View style={ui.wrap} accessibilityLabel="Filter aktif">
+          <View style={ui.wrap} role="group" accessibilityLabel="Filter aktif">
             {active.map((label, index) => (
               <Text key={index} style={[ui.label, styles.badge]}>
                 {label}
               </Text>
             ))}
+            {!filters && <Button label="Hapus filter" onPress={clearFilters} />}
           </View>
         )}
       </View>
@@ -169,16 +183,7 @@ export function History({
             onChange={setTo}
             placeholder="YYYY-MM-DD"
           />
-          <Button
-            label="Hapus filter"
-            onPress={() => {
-              setWallet('');
-              setCategory('');
-              setKind('');
-              setFrom('');
-              setTo('');
-            }}
-          />
+          <Button label="Hapus filter" onPress={clearFilters} />
         </View>
       )}
       {!valid && (
@@ -188,7 +193,7 @@ export function History({
       )}
     </View>
   );
-  function renderRow({ item }: { item: Row }) {
+  function renderRow({ item, index }: { item: Row; index: number }) {
     if (item === 'principal')
       return (
         <Text accessibilityRole="header" style={ui.title}>
@@ -211,24 +216,42 @@ export function History({
           />
         </View>
       );
+    const category = categories.get(item.categoryId);
+    const day = dateKey(item.occurredAt);
+    const previous = entries[index - 1];
+    const next = entries[index + 1];
+    const startsDay = !previous || dateKey(previous.occurredAt) !== day;
+    const endsDay = !next || dateKey(next.occurredAt) !== day;
     return (
-      <TransactionRow
-        compact
-        entry={item}
-        accent={book.categories.find((c) => c.id === item.categoryId)?.color ?? colors.teal}
-        onPress={() => router.push({ pathname: '/detail', params: { id: item.id } })}
-      />
+      <>
+        {startsDay && (
+          <Text accessibilityRole="header" style={styles.dateHeading}>
+            {formatDate(item.occurredAt)}
+          </Text>
+        )}
+        <View style={[styles.groupRow, startsDay && styles.firstRow, endsDay && styles.lastRow]}>
+          <TransactionRow
+            compact
+            dateGrouped
+            entry={item}
+            category={category}
+            accent={category?.color ?? colors.teal}
+            onPress={() => router.push({ pathname: '/detail', params: { id: item.id } })}
+          />
+        </View>
+      </>
     );
   }
   return (
-    <Page title="Riwayat transaksi" scroll={false}>
+    <Page title="Riwayat transaksi" largeTitle scroll={false}>
       <FlatList<Row>
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[
           ui.body,
           {
-            paddingLeft: 20 + insets.left,
-            paddingRight: 20 + insets.right,
+            gap: 0,
+            paddingLeft: 18 + insets.left,
+            paddingRight: 18 + insets.right,
             paddingBottom: 32 + insets.bottom,
           },
         ]}
@@ -260,7 +283,19 @@ export function History({
 }
 
 const styles = StyleSheet.create({
-  sections: { gap: 16 },
+  sections: { gap: space.md, paddingBottom: space.md },
+  dateHeading: {
+    ...type.secondary,
+    fontWeight: '600',
+    color: colors.muted,
+    marginTop: space.lg,
+    marginBottom: space.sm,
+    paddingHorizontal: space.xs,
+  },
+  groupRow: { overflow: 'hidden', backgroundColor: colors.dock },
+  firstRow: { borderTopLeftRadius: 20, borderTopRightRadius: 20 },
+  lastRow: { borderBottomLeftRadius: 20, borderBottomRightRadius: 20 },
+
   toolbar: {
     flexDirection: 'row',
     justifyContent: 'space-between',

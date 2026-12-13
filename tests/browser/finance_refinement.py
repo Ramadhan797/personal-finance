@@ -64,7 +64,13 @@ def exercise(page, url, width, shots):
     expect(field("Nominal (Rp)")).to_have_value("123.456.789.012.345")
     expect(page.get_by_role("alert")).to_have_count(0)
     field("Judul transaksi").fill("Transfer contoh")
-    pick("Dompet tujuan", "Tunai")
+    click("Dompet tujuan")
+    expect(page.get_by_role("dialog")).to_be_visible()
+    field("Cari pilihan").fill("Tun")
+    click("Tunai")
+    expect(button("Dompet tujuan")).to_be_focused()
+    # Footer masih dapat dijangkau tanpa menggulir ke akhir formulir.
+    expect(button("Simpan transaksi")).to_be_in_viewport(ratio=1)
     visible("Rp123.456.789.012.345 dipindahkan dari Bank contoh ke Tunai.")
     if width == 390:
         button("Jenis transaksi").evaluate("(element) => element.scrollIntoView({block: 'start'})")
@@ -84,6 +90,8 @@ def exercise(page, url, width, shots):
     expect(page).to_have_url(url + "/")
     click("Lihat riwayat")
     visible("2 transaksi")
+    expect(page.get_by_role("heading", name="10 Des 2026", exact=True)).to_have_count(1)
+    expect(page.get_by_role("button", name="Belanja contoh,", exact=False).filter(visible=True).get_by_test_id("transaction-category-icon").locator("svg")).to_be_visible()
     click("Filter transaksi")
     pick("Jenis transaksi", "Transfer")
     click("Tutup filter")
@@ -128,12 +136,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://localhost:3000")
     parser.add_argument("--screenshots", type=Path)
+    parser.add_argument("--scheme", choices=["light", "dark"], default="light")
     args = parser.parse_args()
     with sync_playwright() as playwright:
         with playwright.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"]) as browser:
             for size in [(390, 844), (375, 812)]:
                 context = browser.new_context(
-                    viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce"
+                    viewport={"width": size[0], "height": size[1]}, reduced_motion="reduce", color_scheme=args.scheme
                 )
                 try:
                     exercise(context.new_page(), args.url, size[0], args.screenshots)
