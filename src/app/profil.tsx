@@ -1,3 +1,4 @@
+import { AppearanceSelector } from '../components/AppearanceSelector';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Page, ui } from '../components/controls';
@@ -41,6 +42,7 @@ export default function Profile() {
       subtitle={demo ? 'Mode demo · sementara' : 'Mode lokal · tersimpan di perangkat'}
       footer={<PrimaryNavigation selected="profile" />}
     >
+      <AppearanceSelector />
       <ScreenSection title="Keamanan">
         <Setting
           label="Keamanan PIN"

@@ -9,7 +9,7 @@ export function SpendingRing({
 }: {
   name: string;
   fraction: number;
-  accent: string;
+  accent: import('react-native').ColorValue;
 }) {
   const circumference = 2 * Math.PI * 36;
   const percent = Math.round(fraction * 100) + '%';
@@ -54,6 +54,6 @@ const s = StyleSheet.create({
   root: { flexGrow: 1, flexBasis: 76, minWidth: 76, alignItems: 'center', gap: 6 },
   ring: { width: '100%', minHeight: 64, alignItems: 'center', justifyContent: 'center' },
   graphic: { position: 'absolute', transform: [{ rotate: '-90deg' }] },
-  value: { color: colors.text, fontFamily: fonts.bold, fontSize: 16, textAlign: 'center' },
-  label: { color: colors.muted, fontFamily: fonts.body, fontSize: 12, textAlign: 'center' },
+  value: { color: colors.text, ...fonts.bold, fontSize: 16, textAlign: 'center' },
+  label: { color: colors.muted, ...fonts.body, fontSize: 12, textAlign: 'center' },
 });

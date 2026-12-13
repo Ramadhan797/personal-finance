@@ -21,7 +21,7 @@ export function Glyph({
   size = 22,
 }: {
   name: keyof typeof paths;
-  color: string;
+  color: import('react-native').ColorValue;
   size?: number;
 }) {
   return (

@@ -157,5 +157,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   names: { flex: 1, gap: 3 },
-  balance: { fontFamily: fonts.heading, color: colors.gold, fontSize: 23 },
+  balance: { ...fonts.heading, color: colors.gold, fontSize: 23 },
 });

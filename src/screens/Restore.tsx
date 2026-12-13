@@ -1,5 +1,6 @@
+import { ThemedInput } from '../design/ThemeProvider';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AppState, Text, TextInput, View } from 'react-native';
+import { AppState, Text,  View } from 'react-native';
 import { Button, Page, Feedback, ui, useAction } from '../components/controls';
 import { PinInput } from '../components/PinInput';
 import { inspectBackup, maxBytes, requiresSafety } from '../backup/restore';
@@ -150,7 +151,7 @@ export function Restore({
           {file && (
             <View style={ui.field}>
               <Text style={ui.label}>Frasa sandi berkas terpilih</Text>
-              <TextInput
+              <ThemedInput
                 accessibilityLabel="Frasa sandi berkas terpilih"
                 secureTextEntry
                 autoCapitalize="none"

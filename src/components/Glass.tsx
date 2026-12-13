@@ -1,3 +1,4 @@
+import { useAppearance } from '../design/ThemeProvider';
 import { createContext, useContext, useEffect, useState } from 'react';
 import {
   AccessibilityInfo,
@@ -14,7 +15,7 @@ import {
   isGlassEffectAPIAvailable,
   isLiquidGlassAvailable,
 } from 'expo-glass-effect';
-import { glass } from '../design/theme';
+import { glass, colors, light, dark } from '../design/theme';
 
 const GlassEnabled = createContext<boolean | undefined>(undefined);
 
@@ -84,21 +85,30 @@ export function GlassContainer({ children, ...props }: ViewProps) {
 
 export function GlassSurface({ style, children, ...props }: ViewProps) {
   const enabled = useNativeGlass(useContext(GlassEnabled));
+  const { scheme } = useAppearance();
+  const palette = scheme === 'dark' ? dark : light;
 
   return (
-    <View {...props} style={[styles.surface, enabled && styles.nativeSurface, style]}>
+    <View
+      {...props}
+      style={[
+        styles.surface,
+        { boxShadow: palette.shadow },
+        enabled && styles.nativeSurface,
+        style,
+      ]}
+    >
       {enabled && (
         <>
           <GlassView
             accessible={false}
             pointerEvents="none"
             style={styles.effect}
-            colorScheme={glass.appearance.scheme}
-            glassEffectStyle={glass.appearance.effect}
-            tintColor={glass.appearance.fill}
+            colorScheme={scheme}
+            glassEffectStyle={'regular'}
+            tintColor={palette.glass + '40'}
             isInteractive={false}
           />
-          <View accessible={false} pointerEvents="none" style={[styles.effect, styles.scrim]} />
         </>
       )}
       {children}
@@ -122,14 +132,14 @@ export function GlassButton({ style, ...props }: PressableProps) {
 
 const styles = StyleSheet.create({
   surface: {
-    backgroundColor: glass.appearance.fill,
-    borderColor: glass.appearance.line,
+    backgroundColor: colors.glass,
+    borderColor: colors.separator,
     borderWidth: 1,
     borderRadius: glass.radius.surface,
-    boxShadow: glass.elevation,
+    overflow: 'hidden',
   },
   nativeSurface: { backgroundColor: 'transparent' },
-  scrim: { backgroundColor: glass.appearance.tint },
+
   effect: {
     ...StyleSheet.absoluteFill,
     borderRadius: glass.radius.surface,
@@ -141,5 +151,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { backgroundColor: glass.appearance.pressed },
+  pressed: { backgroundColor: colors.ring },
 });

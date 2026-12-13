@@ -60,5 +60,5 @@ const styles = StyleSheet.create({
   surface: { flexDirection: 'row', padding: 5, gap: 4 },
   tab: { flex: 1, flexBasis: 0, gap: glass.spacing.label, paddingVertical: 5 },
   selected: { backgroundColor: colors.ring },
-  label: { fontFamily: fonts.bold, textAlign: 'center', fontSize: 11, maxWidth: '100%' },
+  label: { ...fonts.bold, textAlign: 'center', fontSize: 11, maxWidth: '100%' },
 });

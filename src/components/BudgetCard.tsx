@@ -43,12 +43,12 @@ export function BudgetCard({
   const rule = period?.rule ?? latestRule(book, budget.id);
   const metric = period ? performance(book, period, today) : null;
   const cat = book.categories.find((c) => c.id === rule.category_id);
-  const tone = metric?.over ? '#FFAFAB' : metric?.reached.length ? c.gold : (cat?.color ?? c.teal);
+  const tone = metric?.over ? c.destructive : metric?.reached.length ? c.gold : (cat?.color ?? c.teal);
   const inner = (
     <>
       <View style={ui.row}>
         <Text style={s.eyebrow}>{cadences[rule.cadence].toLocaleUpperCase('id')}</Text>
-        <Text style={[s.tag, { color: metric?.over ? '#FFAFAB' : c.muted }]}>
+        <Text style={[s.tag, { color: metric?.over ? c.destructive : c.muted }]}>
           {budget.archived
             ? 'Diarsipkan'
             : (metric?.status ?? (rule.start > today ? 'Terjadwal' : 'Berakhir'))}
@@ -68,7 +68,7 @@ export function BudgetCard({
             color={tone}
           />
           <View style={ui.row}>
-            <Text style={[s.remaining, metric.over > 0 && { color: '#FFAFAB' }]}>
+            <Text style={[s.remaining, metric.over > 0 && { color: c.destructive }]}>
               {metric.over
                 ? 'Melebihi ' + formatRupiah(metric.over)
                 : 'Sisa ' + formatRupiah(metric.remaining)}
@@ -149,11 +149,11 @@ const s = StyleSheet.create({
     padding: 17,
     gap: 7,
   },
-  eyebrow: { fontFamily: fonts.bold, fontSize: 11, color: c.gold, letterSpacing: 1.2 },
-  tag: { fontFamily: fonts.body, fontSize: 12 },
-  title: { fontFamily: fonts.heading, fontSize: 23, color: c.text },
-  amount: { fontFamily: fonts.bold, color: c.text, fontSize: 24 },
+  eyebrow: { ...fonts.bold, fontSize: 11, color: c.gold, letterSpacing: 1.2 },
+  tag: { ...fonts.body, fontSize: 12 },
+  title: { ...fonts.heading, fontSize: 23, color: c.text },
+  amount: { ...fonts.bold, color: c.text, fontSize: 24 },
   values: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 5, marginTop: 5 },
-  remaining: { flexShrink: 1, color: c.text, fontFamily: fonts.bold, fontSize: 14 },
-  notice: { color: c.gold, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
+  remaining: { flexShrink: 1, color: c.text, ...fonts.bold, fontSize: 14 },
+  notice: { color: c.gold, ...fonts.body, fontSize: 14, lineHeight: 20 },
 });

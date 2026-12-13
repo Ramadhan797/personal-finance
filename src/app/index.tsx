@@ -214,8 +214,8 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  welcome: { flex: 1, fontSize: 20, fontFamily: fonts.heading, color: colors.text },
-  mode: { fontFamily: fonts.body, color: colors.muted, fontSize: 11 },
+  welcome: { flex: 1, fontSize: 20, ...fonts.heading, color: colors.text },
+  mode: { ...fonts.body, color: colors.muted, fontSize: 11 },
   balanceCard: {
     padding: 15,
     borderRadius: 24,
@@ -224,8 +224,8 @@ const s = StyleSheet.create({
     borderWidth: 1,
     gap: 4,
   },
-  balanceLabel: { color: colors.gold, fontFamily: fonts.bold, fontSize: 13 },
-  balance: { color: colors.text, fontFamily: fonts.heading, fontSize: 34, letterSpacing: -1 },
+  balanceLabel: { color: colors.gold, ...fonts.bold, fontSize: 13 },
+  balance: { color: colors.text, ...fonts.heading, fontSize: 34, letterSpacing: -1 },
   longBalance: { fontSize: 23, letterSpacing: -0.3 },
   flows: { flexDirection: 'row', gap: 8, marginTop: 7 },
   flow: {
@@ -237,8 +237,8 @@ const s = StyleSheet.create({
     backgroundColor: colors.dock,
   },
   flowLabel: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-  muted: { color: colors.muted, fontFamily: fonts.body, fontSize: 12 },
-  flowValue: { color: colors.text, fontFamily: fonts.bold, fontSize: 14 },
+  muted: { color: colors.muted, ...fonts.body, fontSize: 12 },
+  flowValue: { color: colors.text, ...fonts.bold, fontSize: 14 },
   actions: { flexDirection: 'row', gap: 8 },
   action: {
     flex: 1,
@@ -254,7 +254,7 @@ const s = StyleSheet.create({
     borderColor: colors.line,
   },
   mainAction: { backgroundColor: colors.gold, borderColor: colors.gold },
-  actionLabel: { fontFamily: fonts.bold, color: colors.text, textAlign: 'center', fontSize: 12 },
+  actionLabel: { ...fonts.bold, color: colors.text, textAlign: 'center', fontSize: 12 },
   mainActionText: { color: colors.canvas },
   pressed: { opacity: 0.75 },
   panel: { paddingHorizontal: 18, paddingBottom: 18, gap: 20 },
@@ -266,7 +266,7 @@ const s = StyleSheet.create({
     gap: 8,
     flexWrap: 'wrap',
   },
-  sectionTitle: { fontSize: 17, fontFamily: fonts.heading, color: colors.text },
+  sectionTitle: { fontSize: 17, ...fonts.heading, color: colors.text },
   rings: {
     flexWrap: 'wrap',
     flexDirection: 'row',
@@ -275,7 +275,7 @@ const s = StyleSheet.create({
     borderRadius: 18,
     backgroundColor: colors.dock,
   },
-  empty: { color: colors.muted, fontFamily: fonts.body, fontSize: 13, paddingVertical: 5 },
+  empty: { color: colors.muted, ...fonts.body, fontSize: 13, paddingVertical: 5 },
   emptyCard: { gap: 4, padding: 14, borderRadius: 16, backgroundColor: colors.dock },
   wallet: {
     flexDirection: 'row',
@@ -289,5 +289,5 @@ const s = StyleSheet.create({
     backgroundColor: colors.dock,
   },
   walletName: { flexShrink: 1 },
-  walletAmount: { flexShrink: 1, color: colors.text, fontFamily: fonts.bold },
+  walletAmount: { flexShrink: 1, color: colors.text, ...fonts.bold },
 });

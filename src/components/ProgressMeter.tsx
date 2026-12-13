@@ -8,7 +8,7 @@ export function ProgressMeter({
 }: {
   label: string;
   percent: number;
-  color: string;
+  color: import('react-native').ColorValue;
 }) {
   const fill = Math.max(0, Math.min(100, percent));
   const value = percent.toLocaleString('id-ID') + '%';

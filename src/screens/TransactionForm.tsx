@@ -197,5 +197,5 @@ export function TransactionForm({ id, transfer = false }: { id?: string; transfe
 
 const styles = StyleSheet.create({
   amountCard: { backgroundColor: colors.panel },
-  amount: { fontFamily: fonts.heading, fontSize: 23, color: colors.gold },
+  amount: { ...fonts.heading, fontSize: 23, color: colors.gold },
 });

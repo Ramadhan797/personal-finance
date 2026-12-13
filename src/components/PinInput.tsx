@@ -1,4 +1,5 @@
-import { Text, TextInput, View } from 'react-native';
+import { ThemedInput } from '../design/ThemeProvider';
+import { Text,  View } from 'react-native';
 import { ui } from './controls';
 
 export function PinInput({
@@ -13,7 +14,7 @@ export function PinInput({
   return (
     <View style={ui.field}>
       <Text style={ui.label}>{label}</Text>
-      <TextInput
+      <ThemedInput
         accessibilityLabel={label}
         secureTextEntry
         keyboardType="number-pad"

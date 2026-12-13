@@ -5,7 +5,7 @@
     "scheme": "keuanganpribadi",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "platforms": [
       "ios",
       "web"

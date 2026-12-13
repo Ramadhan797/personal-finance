@@ -1,6 +1,7 @@
+import { ThemedInput } from '../design/ThemeProvider';
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { AppState, Text, TextInput, View } from 'react-native';
+import { AppState, Text,  View } from 'react-native';
 import { Button, Feedback, Page, ui, useAction } from '../components/controls';
 import { PinInput } from '../components/PinInput';
 import { useHome } from '../hooks/useHome';
@@ -105,7 +106,7 @@ export default function Backup() {
           {(['Frasa sandi cadangan', 'Ulangi frasa sandi'] as const).map((label, i) => (
             <View key={label} style={ui.field}>
               <Text style={ui.label}>{label}</Text>
-              <TextInput
+              <ThemedInput
                 accessibilityLabel={label}
                 secureTextEntry
                 autoComplete="off"

@@ -1,3 +1,4 @@
+import { ThemedInput } from '../design/ThemeProvider';
 import { useId, useRef, useState, type ReactNode } from 'react';
 import {
   View,
@@ -5,7 +6,6 @@ import {
   type TextInputProps,
   Text,
   Pressable,
-  TextInput,
   ScrollView,
   StyleSheet,
   Modal,
@@ -112,7 +112,9 @@ export function Button({
         { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
       ]}
     >
-      <Text style={[ui.buttonText, primary && { color: c.canvas }, danger && { color: '#FFADAA' }]}>
+      <Text
+        style={[ui.buttonText, primary && { color: c.dock }, danger && { color: c.destructive }]}
+      >
         {label}
       </Text>
     </Pressable>
@@ -142,7 +144,7 @@ export function Field({
   return (
     <View style={ui.field}>
       <Text style={ui.label}>{label}</Text>
-      <TextInput
+      <ThemedInput
         accessibilityLabel={label}
         keyboardType={numeric ? 'number-pad' : 'default'}
         placeholderTextColor={c.muted}
@@ -312,7 +314,7 @@ export const ui = StyleSheet.create({
   },
   back: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
   heading: {
-    fontFamily: fonts.heading,
+    ...fonts.heading,
     fontSize: 23,
     color: c.text,
     flexShrink: 1,
@@ -321,10 +323,10 @@ export const ui = StyleSheet.create({
   },
   body: { padding: 20, gap: 16 },
   field: { gap: 6 },
-  label: { fontFamily: fonts.bold, color: c.muted, fontSize: 13 },
-  text: { fontFamily: fonts.body, color: c.text, fontSize: 15 },
-  muted: { fontFamily: fonts.body, color: c.muted, fontSize: 13, lineHeight: 19 },
-  title: { fontFamily: fonts.bold, color: c.text, fontSize: 18 },
+  label: { ...fonts.bold, color: c.muted, fontSize: 13 },
+  text: { ...fonts.body, color: c.text, fontSize: 17 },
+  muted: { ...fonts.body, color: c.muted, fontSize: 13, lineHeight: 19 },
+  title: { ...fonts.bold, color: c.text, fontSize: 18 },
   input: {
     backgroundColor: c.dock,
     borderWidth: 1,
@@ -334,7 +336,7 @@ export const ui = StyleSheet.create({
     minHeight: 46,
     fontSize: 16,
     color: c.text,
-    fontFamily: fonts.body,
+    ...fonts.body,
   },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -349,12 +351,12 @@ export const ui = StyleSheet.create({
     backgroundColor: c.panel,
   },
   primary: { backgroundColor: c.gold },
-  buttonText: { fontFamily: fonts.bold, color: c.text, fontSize: 14, textAlign: 'center' },
-  error: { color: '#FFB5B2', fontFamily: fonts.body },
+  buttonText: { ...fonts.bold, color: c.text, fontSize: 16, textAlign: 'center' },
+  error: { color: c.destructive, ...fonts.body },
   card: { padding: 16, borderRadius: 20, gap: 10, backgroundColor: c.dock },
   overlay: {
     flex: 1,
-    backgroundColor: '#090918AA',
+    backgroundColor: c.overlay,
     alignItems: 'center',
     justifyContent: 'flex-end',
   },
@@ -372,5 +374,5 @@ export const ui = StyleSheet.create({
   colorChoice: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   choiceDot: { width: 10, height: 10, borderRadius: 5 },
   choice: { padding: 14, minHeight: 44, borderBottomWidth: 1, borderColor: c.line },
-  accent: { fontSize: 26, fontFamily: fonts.bold, color: c.gold },
+  accent: { fontSize: 26, ...fonts.bold, color: c.gold },
 });

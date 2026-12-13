@@ -13,7 +13,7 @@ export function TransactionRow({
 }: {
   compact?: boolean;
   entry: Entry;
-  accent: string;
+  accent: import('react-native').ColorValue;
   onPress(): void;
 }) {
   const positive = entry.kind === 'income' || entry.kind === 'increase';
@@ -26,7 +26,7 @@ export function TransactionRow({
       onPress={onPress}
       style={({ pressed }) => [s.row, compact && s.compact, pressed && { opacity: 0.8 }]}
     >
-      <View style={[s.monogram, { backgroundColor: accent + '23' }]}>
+      <View style={[s.monogram, { backgroundColor: colors.panel }]}>
         <Text style={[s.initial, { color: accent }]}>
           {entry.title.charAt(0).toLocaleUpperCase('id-ID')}
         </Text>
@@ -67,15 +67,15 @@ const s = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: 14,
   },
-  initial: { fontFamily: fonts.heading, fontSize: 22 },
+  initial: { ...fonts.heading, fontSize: 22 },
   info: { flexGrow: 1, flexBasis: 90, minWidth: 0, gap: 3 },
-  title: { color: colors.text, fontFamily: fonts.bold, fontSize: 15 },
-  date: { color: colors.muted, fontFamily: fonts.body, fontSize: 12 },
+  title: { color: colors.text, ...fonts.bold, fontSize: 15 },
+  date: { color: colors.muted, ...fonts.body, fontSize: 12 },
   amount: {
     marginLeft: 'auto',
     flexShrink: 1,
     maxWidth: '100%',
-    fontFamily: fonts.bold,
+    ...fonts.bold,
     color: colors.text,
     fontSize: 14,
   },

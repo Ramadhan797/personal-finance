@@ -1,6 +1,7 @@
+import { ThemedInput } from '../design/ThemeProvider';
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { ActivityIndicator, Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, StyleSheet, Text,  View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Button, Feedback, Field, Page, Pick, ui, useAction } from '../components/controls';
 import { ScreenSection } from '../components/ScreenSection';
@@ -226,7 +227,7 @@ function AssistantTransaction({
       <ScreenSection style={styles.composer}>
         <View style={ui.field}>
           <Text style={ui.label}>Ceritakan transaksi</Text>
-          <TextInput
+          <ThemedInput
             accessibilityLabel="Ceritakan transaksi"
             value={input}
             onChangeText={setInput}
@@ -367,6 +368,6 @@ function AssistantTransaction({
 
 const styles = StyleSheet.create({
   composer: { backgroundColor: colors.panel },
-  amount: { color: colors.gold, fontFamily: fonts.heading, fontSize: 25 },
+  amount: { color: colors.gold, ...fonts.heading, fontSize: 25 },
   status: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

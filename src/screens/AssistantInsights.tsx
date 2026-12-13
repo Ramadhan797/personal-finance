@@ -1,5 +1,6 @@
+import { ThemedInput } from '../design/ThemeProvider';
 import { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Keyboard, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, Text,  View } from 'react-native';
 import { useFocusEffect } from 'expo-router';
 import { Button, Feedback, Page, ui, useAction } from '../components/controls';
 import { MetricRows, ScreenSection } from '../components/ScreenSection';
@@ -56,7 +57,7 @@ export function AssistantInsights({
       <ScreenSection style={{ backgroundColor: colors.panel }}>
         <View style={ui.field}>
           <Text style={ui.label}>Pertanyaan keuangan</Text>
-          <TextInput
+          <ThemedInput
             accessibilityLabel="Pertanyaan keuangan"
             value={input}
             onChangeText={setInput}

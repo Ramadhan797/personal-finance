@@ -427,7 +427,7 @@ export default function Stats() {
 }
 const s = StyleSheet.create({
   hero: { backgroundColor: colors.panel, padding: 20 },
-  heroValue: { fontSize: 32, fontFamily: fonts.heading, color: colors.gold },
+  heroValue: { fontSize: 32, ...fonts.heading, color: colors.gold },
   heroLong: { fontSize: 23 },
   periodCard: { borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 10, gap: 6 },
   periodRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
@@ -441,7 +441,7 @@ const s = StyleSheet.create({
     gap: 4,
   },
   cashNumber: {
-    fontFamily: fonts.bold,
+    ...fonts.bold,
     color: colors.text,
     fontSize: 15,
     ...Platform.select({ web: { overflowWrap: 'anywhere' } }),
@@ -459,7 +459,7 @@ const s = StyleSheet.create({
   share: { height: '100%', borderRadius: 4 },
   divider: { height: 1, backgroundColor: colors.line, marginVertical: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  number: { fontFamily: fonts.bold, color: colors.text, fontSize: 18 },
+  number: { ...fonts.bold, color: colors.text, fontSize: 18 },
   metric: {
     flex: 1,
     minWidth: 0,

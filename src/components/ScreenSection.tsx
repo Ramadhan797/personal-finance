@@ -36,5 +36,5 @@ export function MetricRows({ rows }: { rows: readonly { label: string; value: st
 const styles = StyleSheet.create({
   section: { borderWidth: 1, borderColor: colors.line, gap: 12 },
   metric: { paddingVertical: 10, borderTopWidth: 1, borderColor: colors.line, gap: 3 },
-  value: { color: colors.text, fontFamily: fonts.bold, fontSize: 17 },
+  value: { color: colors.text, ...fonts.bold, fontSize: 17 },
 });

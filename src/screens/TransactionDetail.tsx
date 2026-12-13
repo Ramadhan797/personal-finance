@@ -94,6 +94,6 @@ export function TransactionDetail({ id }: { id: string }) {
 
 const styles = StyleSheet.create({
   hero: { backgroundColor: colors.panel },
-  amount: { color: colors.gold, fontFamily: fonts.heading, fontSize: 26 },
+  amount: { color: colors.gold, ...fonts.heading, fontSize: 26 },
   metadata: { gap: 4, borderBottomWidth: 1, borderColor: colors.line, paddingBottom: 8 },
 });
