@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Redesign R2 · Transaksi, riwayat, dan dompet
+
+Formulir transaksi, transfer, dompet dan kategori memakai bidang berkelompok dan tombol simpan tetap. Riwayat mengelompokkan transaksi menurut tanggal WIB dengan ikon kategori dan indikator filter. Dompet menampilkan ringkasan total serta saldo masing-masing dompet.
+
 ## Redesign R1.1 · Polesan Beranda
 
 Kartu saldo memakai gradasi lembut, pintasan memakai kontrol Glass bundar, dan grafik arus kas menampilkan nominal saat hari dipilih. Ikon transaksi terbaru mengikuti kategori dan warna yang tersimpan.
