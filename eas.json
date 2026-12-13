@@ -3,7 +3,7 @@
   "build": {
     "release-base": {
       "node": "24.22.3",
-      "ios": { "image": "macos-tahoe-26.6-xcode-27.1", "buildConfiguration": "Release" }
+      "ios": { "image": "macos-tahoe-26.6-xcode-27.2", "buildConfiguration": "Release" }
     },
     "release-simulator": {
       "extends": "release-base",
