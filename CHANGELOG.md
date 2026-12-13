@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Redesign R1.1 · Polesan Beranda
+
+Kartu saldo memakai gradasi lembut, pintasan memakai kontrol Glass bundar, dan grafik arus kas menampilkan nominal saat hari dipilih. Ikon transaksi terbaru mengikuti kategori dan warna yang tersimpan.
+
 ## Redesign R1 · Beranda dan tampilan
 
 Profil menyediakan pilihan Sistem, Terang, dan Gelap. Beranda memisahkan saldo dan total seluruh riwayat dari arus kas tujuh hari WIB. Dock utama dilengkapi tombol tambah transaksi terpisah.

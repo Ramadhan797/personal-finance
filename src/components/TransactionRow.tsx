@@ -1,25 +1,63 @@
+import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Glyph } from './Glyph';
 import { colors, fonts, type } from '@/design/theme';
 import { formatDate } from '@/localization/id';
 import { formatRupiah } from '@/utils/rupiah';
-import { movementLabels } from '@/domain/catalog';
-import type { Entry } from '@/types/finance';
+import { movementLabels, nameKey } from '@/domain/catalog';
+import type { Category, Entry } from '@/types/finance';
+
+type SymbolName = ComponentProps<typeof Glyph>['name'];
+const categorySymbols = new Map<string, SymbolName>([
+  ['makanan', 'meal'],
+  ['minuman', 'cup'],
+  ['nongkrong', 'cup'],
+  ['bensin', 'car'],
+  ['parkir', 'car'],
+  ['transportasi', 'car'],
+  ['perawatan kendaraan', 'car'],
+  ['belanja', 'bag'],
+  ['kebutuhan harian', 'bag'],
+  ['kesehatan', 'health'],
+  ['pendidikan', 'book'],
+  ['tagihan', 'bill'],
+  ['langganan', 'bill'],
+  ['internet dan pulsa', 'bill'],
+  ['gaji', 'wallet'],
+  ['freelance', 'wallet'],
+  ['bisnis', 'wallet'],
+]);
+const savedSymbols = new Map<string, SymbolName>([
+  ['☕', 'cup'],
+  ['★', 'spark'],
+  ['♥', 'heart'],
+  ['▣', 'wallet'],
+]);
 
 export function TransactionRow({
   compact = false,
   entry,
   accent,
+  category,
   onPress,
 }: {
   compact?: boolean;
   entry: Entry;
+  category?: Category;
   accent: import('react-native').ColorValue;
   onPress(): void;
 }) {
   const positive = entry.kind === 'income' || entry.kind === 'increase';
   const transfer = entry.kind === 'transfer';
   const tone = transfer ? colors.link : positive ? colors.incomeText : colors.expense;
+  const symbol =
+    category &&
+    (categorySymbols.get(nameKey(category.name)) ?? savedSymbols.get(category.icon ?? ''));
+  const savedIcon = category?.icon?.trim();
+  const tint =
+    category?.color && /^#[0-9a-f]{6}$/i.test(category.color)
+      ? category.color + '29'
+      : colors.panel;
   const date = formatDate(entry.occurredAt);
   const amount = formatRupiah(entry.amount);
   return (
@@ -29,16 +67,21 @@ export function TransactionRow({
       onPress={onPress}
       style={({ pressed }) => [s.row, compact && s.compact, pressed && { opacity: 0.8 }]}
     >
-      <View style={[s.monogram, { backgroundColor: colors.panel }]}>
-        {compact ? (
+      <View
+        testID={compact ? 'transaction-category-icon' : undefined}
+        aria-hidden
+        accessibilityElementsHidden
+        style={[s.monogram, { backgroundColor: compact ? tint : colors.panel }]}
+      >
+        {compact && (symbol || !savedIcon || savedIcon.length > 4) ? (
           <Glyph
-            name={transfer ? 'transfer' : positive ? 'income' : 'expense'}
-            color={tone}
-            size={20}
+            name={symbol || (transfer ? 'transfer' : positive ? 'income' : 'expense')}
+            color={colors.text}
+            size={18}
           />
         ) : (
-          <Text style={[s.initial, { color: colors.text }]}>
-            {entry.title.charAt(0).toLocaleUpperCase('id-ID')}
+          <Text style={[s.initial, { color: colors.text }]} numberOfLines={1}>
+            {(compact && savedIcon) || entry.title.charAt(0).toLocaleUpperCase('id-ID')}
           </Text>
         )}
       </View>

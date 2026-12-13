@@ -17,7 +17,7 @@ import { BudgetSummary } from '@/components/BudgetCard';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SpendingRing } from '@/components/SpendingRing';
 import { ui } from '@/components/controls';
-import { accents, colors, type, glass } from '@/design/theme';
+import { accents, colors, space, type, glass } from '@/design/theme';
 import { copy } from '@/localization/id';
 import { formatRupiah } from '@/utils/rupiah';
 import { useHome } from '@/hooks/useHome';
@@ -96,7 +96,9 @@ export default function Home() {
                   onPress={() => router.push(href)}
                   style={s.action}
                 >
-                  <Glyph name={icon} size={21} color={colors.link} />
+                  <GlassSurface style={s.actionCircle} accessible={false}>
+                    <Glyph name={icon} size={22} color={colors.link} />
+                  </GlassSurface>
                   <Text style={s.actionLabel}>{caption}</Text>
                 </GlassButton>
               ))}
@@ -118,13 +120,14 @@ export default function Home() {
                   />
                 )}
                 {entries.slice(0, 5).map((entry) => {
-                  const color = book.categories.find((c) => c.id === entry.categoryId)?.color;
+                  const category = book.categories.find((c) => c.id === entry.categoryId);
                   return (
                     <TransactionRow
                       compact
                       entry={entry}
                       key={entry.id}
-                      accent={color ?? colors.positive}
+                      accent={category?.color ?? colors.positive}
+                      category={category}
                       onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
                     />
                   );
@@ -198,18 +201,25 @@ const s = StyleSheet.create({
   pageTitle: { ...type.page, color: colors.text, flexShrink: 1 },
   balanceLabel: { ...type.secondary, color: colors.text },
   balance: { ...type.hero, color: colors.text },
-  period: { ...type.secondary, color: colors.muted, marginBottom: 8 },
-  flows: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  actions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  action: {
-    flexBasis: 90,
-    flexGrow: 1,
-    backgroundColor: colors.dock,
-    borderRadius: 18,
-    paddingVertical: 12,
-    gap: 5,
+  period: { ...type.secondary, color: colors.muted },
+  flows: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    paddingTop: space.md,
+    marginTop: space.sm,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.separator,
   },
-  actionLabel: { ...type.secondary, fontWeight: '600', color: colors.text },
+  actions: { flexDirection: 'row', gap: 8, justifyContent: 'space-evenly' },
+  action: {
+    flexShrink: 1,
+    paddingVertical: space.xs,
+    paddingHorizontal: space.sm,
+    gap: space.sm,
+  },
+  actionCircle: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
+  actionLabel: { ...type.secondary, fontWeight: '600', color: colors.text, textAlign: 'center' },
   panel: { padding: 16, gap: 16 },
   section: { gap: 6 },
   rows: { backgroundColor: colors.dock, borderRadius: 22, overflow: 'hidden' },

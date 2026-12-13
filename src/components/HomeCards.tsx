@@ -1,6 +1,5 @@
-import { useMemo, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { useMemo, useState, type ReactNode } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppearance } from '../design/ThemeProvider';
 import { router } from 'expo-router';
@@ -17,24 +16,12 @@ export function FrostedCard({ children }: { children: ReactNode }) {
   const palette = useAppearance().scheme === 'light' ? light : dark;
   return (
     <LinearGradient
-      colors={[palette.dock, palette.frost]}
-      start={{ x: 0, y: 1 }}
-      end={{ x: 1, y: 0 }}
+      colors={[palette.dock, palette.frost, palette.dock]}
+      locations={[0, 0.68, 1]}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
       style={s.frost}
     >
-      <View pointerEvents="none" aria-hidden style={s.art}>
-        <Svg width={184} height={110}>
-          {Array.from({ length: 17 }, (_, i) => (
-            <Path
-              key={i}
-              d={`M-12 ${-36 + i * 2} C100 ${-40 + i * 3} 76 ${98 + i} 200 ${25 + i * 4}`}
-              stroke={colors.accent}
-              opacity={0.25}
-              fill="none"
-            />
-          ))}
-        </Svg>
-      </View>
       {children}
     </LinearGradient>
   );
@@ -97,6 +84,7 @@ export function EmptyState({ title, detail }: { title: string; detail?: string }
 const weekday = new Intl.DateTimeFormat('id-ID', { weekday: 'short', timeZone });
 export function RoundedBarChart() {
   const { summary, today } = useHome();
+  const [selectedDate, selectDate] = useState<number>();
   const days = useMemo(() => {
     const start = today - 6 * DAY;
     const buckets = Array.from({ length: 7 }, () => [] as typeof summary.entries);
@@ -106,6 +94,7 @@ export function RoundedBarChart() {
     }
     return buckets.map((rows, index) => ({ date: start + index * DAY, ...summarize(rows) }));
   }, [summary, today]);
+  const selected = days.find((day) => day.date === selectedDate) ?? days[6];
   const max = Math.max(...days.flatMap((d) => [d.income, d.expense]));
   return (
     <View style={s.chart}>
@@ -126,73 +115,73 @@ export function RoundedBarChart() {
       {max === 0 ? (
         <EmptyState title="Belum ada arus kas selama 7 hari ini." />
       ) : (
-        <View style={s.plot}>
-          {[0, 36, 72].map((top) => (
-            <View key={top} style={[s.grid, { top }]} />
-          ))}
-          {days.map((day) => (
-            <View
-              key={day.date}
-              accessible
-              accessibilityLabel={
-                formatDate(day.date) +
-                ', pemasukan ' +
-                rp(day.income) +
-                ', pengeluaran ' +
-                rp(day.expense)
-              }
-              style={s.day}
-            >
-              <View style={s.pair}>
-                {(['income', 'expense'] as const).map((kind) => (
-                  <View
-                    key={kind}
-                    style={{
-                      height: day[kind] ? Math.max(2, (72 * day[kind]) / max) : 0,
-                      width: 11,
-                      borderRadius: 5,
-                      backgroundColor: kind === 'income' ? colors.chartIncome : colors.chartExpense,
-                    }}
-                  />
-                ))}
-              </View>
-              <Text
-                style={[s.label, day.date === today && { color: colors.link, fontWeight: '600' }]}
-              >
-                {weekday.format(day.date)}
-              </Text>
-            </View>
-          ))}
-        </View>
-      )}
-      <View style={s.legend}>
-        {(['income', 'expense'] as const).map((kind) => (
-          <View key={kind} style={s.row}>
-            <View
-              style={[
-                s.dot,
-                { backgroundColor: kind === 'income' ? colors.chartIncome : colors.chartExpense },
-              ]}
-            />
-            <Text style={s.label}>{copy[kind]}</Text>
+        <>
+          <View
+            style={s.plot}
+            role="group"
+            accessibilityLabel="Diagram pemasukan dan pengeluaran, 7 hari WIB"
+          >
+            {[4, 42, 80].map((top) => (
+              <View key={top} style={[s.grid, { top }]} />
+            ))}
+            {days.map((day) => {
+              const active = day.date === selected.date;
+              return (
+                <Pressable
+                  key={day.date}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  aria-pressed={Platform.OS === 'web' ? active : undefined}
+                  accessibilityLabel={`${formatDate(day.date)}, pemasukan ${rp(day.income)}, pengeluaran ${rp(day.expense)}`}
+                  onPress={() => selectDate(day.date)}
+                  style={({ pressed }) => [s.day, active && s.selectedDay, pressed && s.pressed]}
+                >
+                  <View style={s.pair}>
+                    {(['income', 'expense'] as const).map((kind) => (
+                      <View
+                        key={kind}
+                        style={[
+                          s.bar,
+                          {
+                            height: day[kind] ? Math.max(2, (76 * day[kind]) / max) : 0,
+                            backgroundColor:
+                              kind === 'income' ? colors.chartIncome : colors.chartExpense,
+                          },
+                        ]}
+                      />
+                    ))}
+                  </View>
+                  <Text style={[s.dayLabel, active && s.activeLabel]}>
+                    {weekday.format(day.date)}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
-        ))}
-      </View>
+          <View style={s.dayDetail} role="status" accessibilityLiveRegion="polite">
+            <Text style={s.detailDate}>{formatDate(selected.date)} · WIB</Text>
+            <View style={s.detailMetrics}>
+              <MetricCard kind="income" amount={selected.income} />
+              <MetricCard kind="expense" amount={selected.expense} />
+            </View>
+          </View>
+        </>
+      )}
     </View>
   );
 }
 const s = StyleSheet.create({
   frost: {
     overflow: 'hidden',
-    padding: space.lg,
+    paddingHorizontal: space.lg,
+    paddingVertical: 18,
     borderRadius: glass.radius.card,
     backgroundColor: colors.frost,
     borderWidth: 1,
-    borderColor: colors.dock,
+    borderColor: colors.separator,
     gap: 4,
   },
-  art: { position: 'absolute', top: 0, right: 0 },
-  metric: { flexGrow: 1, flexBasis: 125, gap: 4 },
+  metric: { flexGrow: 1, flexBasis: 121, gap: 5 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -211,10 +200,27 @@ const s = StyleSheet.create({
     gap: 12,
   },
   plot: { flexDirection: 'row' },
-  grid: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: colors.separator },
-  day: { flex: 1, alignItems: 'center', gap: 6 },
-  pair: { height: 72, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
-  legend: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 16 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  grid: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.line,
+  },
+  day: { flex: 1, minWidth: 0, alignItems: 'center', gap: 4, paddingVertical: 4, borderRadius: 10 },
+  selectedDay: { backgroundColor: colors.selected },
+  pressed: { opacity: 0.65 },
+  pair: { height: 76, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
+  bar: { width: 9, borderRadius: 5 },
+  dayLabel: { ...type.secondary, color: colors.muted, textAlign: 'center' },
+  activeLabel: { color: colors.link, fontWeight: '600' },
+  dayDetail: {
+    gap: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.separator,
+    paddingTop: 8,
+  },
+  detailDate: { ...type.secondary, fontWeight: '600', color: colors.text },
+  detailMetrics: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   empty: { backgroundColor: colors.dock, padding: 16, gap: 4, borderRadius: 20 },
 });
