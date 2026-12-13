@@ -373,3 +373,7 @@ Investigasi fokus membandingkan baseline R1.1 dan ekspor R2 pada 375 × 812 deng
 Catatan Expo Doctor R1.1 (17/20) tetap berlaku sebagai catatan dependensi. Pemeriksaan skema dan React Native Directory gagal karena layanan eksternal. Rekomendasi versi pada audit tersebut adalah Expo ~58.1.3 (terpasang 58.1.2), Expo Router ~58.1.0 (58.0.35), FileSystem ~58.0.18 (58.0.17), dan SQLite ~58.0.19 (58.0.18). R2 mempertahankan versi dan lockfile. Keyboard native, safe area, VoiceOver, Dynamic Type, dan Liquid Glass masih perlu diuji pada iPhone.
 
 [Transfer](media/redesign-r2/transfer.png) · [Riwayat](media/redesign-r2/riwayat.png) · [Dompet](media/redesign-r2/dompet.png) · [Kategori](media/redesign-r2/kategori.png)
+
+## Pemasangan skill resmi Expo
+
+Pada basis R2 `815fbaebfac19202d42cb19a386d2543c37e21a1` di `feat/ui-redesign`, dipasang 25 skill dari snapshot resmi Expo `6ec5639dbb9c75b2e5ee89ff7f0b2c1c0bae9f1f`. ZIP cocok dengan arsip commit upstream. Semua 25 frontmatter, metadata agen, lisensi, dan 138 berkas skill dipertahankan. Tiga skrip pendamping dibaca tanpa dijalankan. [Asal arsip, lisensi dan catatan audit](../.agents/skills/README.md)

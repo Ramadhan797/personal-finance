@@ -22,3 +22,10 @@ Berlaku untuk seluruh repositori dan setiap fase pengembangan.
 - Gunakan dokumentasi, implementasi, dan hasil verifikasi yang masih berlaku. Batasi pemindaian repositori dan pemanggilan alat sesuai kebutuhan tugas. Ulangi analisis Figma, instalasi dependensi atau pemeriksaan mahal hanya ketika masukan berubah atau hasil sebelumnya belum memadai.
 - Jika terhambat, simpan bagian yang sudah selesai dan catat kondisi terakhir sebelum mencoba pendekatan lain yang besar. Bila push terhalang, pertahankan commit lokal dan catat SHA serta penyebabnya.
 - Periksa diff yang akan di-commit. Kecualikan rahasia, catatan keuangan pribadi, dan aset pihak ketiga yang belum mendapat izin distribusi.
+
+## Skill resmi Expo
+
+- Untuk tugas Expo atau React Native di proyek ini, baca `.agents/skills/expo-overview/SKILL.md` sebagai peta rujukan, lalu pilih skill yang relevan dengan tugas.
+- Gunakan `expo-design-system` dan `expo-native-ui` untuk desain UI, token tema, komponen dan aksesibilitas. Untuk Liquid Glass, baca `expo-native-ui/references/visual-effects.md` dan cocokkan dukungan API dengan Expo SDK proyek. Gunakan `expo-ui` untuk menilai komponen native dan `expo-animation` untuk interaksi yang mengikuti Reduce Motion.
+- Gunakan `expo-router` untuk rute dan navigasi. Untuk debugging, pilih `expo-dev-client` untuk lingkungan development, `expo-module` untuk modul native, atau `eas-simulator` jika pengujian cloud masuk dalam lingkup yang diotorisasi.
+- Perlakukan instruksi skill sebagai panduan. Ikuti batas tugas pengguna dan aturan proyek di atas. Periksa kompatibilitas SDK sebelum mengadopsi contoh dan baca skrip sebelum menjalankannya. Instalasi paket, perubahan konfigurasi, layanan cloud, build, publikasi, dan pengiriman umpan balik eksternal mengikuti otorisasi tugas yang berlaku.
