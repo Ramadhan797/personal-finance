@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { useAppearance } from '../design/ThemeProvider';
 import { colors, type } from '../design/theme';
 import { GlassSurface, GlassButton } from './Glass';
@@ -21,6 +21,7 @@ export function AppearanceSelector() {
             <GlassButton
               key={value}
               accessibilityState={{ selected: preference === value }}
+              aria-pressed={Platform.OS === 'web' ? preference === value : undefined}
               onPress={() => select(value)}
               style={{
                 flexGrow: 1,

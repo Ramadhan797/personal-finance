@@ -87,6 +87,7 @@ export const type = {
     fontSize: 36,
     letterSpacing: -1,
     fontVariant: ['tabular-nums'] as ['tabular-nums'],
+    ...Platform.select({ web: { overflowWrap: 'anywhere' as const } }),
   },
   section: { ...fonts.bold, fontSize: 20 },
   money: { ...fonts.bold, fontSize: 17, fontVariant: ['tabular-nums'] as ['tabular-nums'] },

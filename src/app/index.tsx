@@ -1,7 +1,14 @@
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import { GlassButton, GlassSurface } from '../components/Glass';
+import {
+  FrostedCard,
+  MetricCard,
+  RoundedBarChart,
+  SectionHeader,
+  EmptyState,
+} from '../components/HomeCards';
 import { Glyph } from '@/components/Glyph';
 import { PrimaryNavigation } from '@/components/PrimaryNavigation';
 import { UpcomingSummary } from '@/components/UpcomingSummary';
@@ -9,14 +16,14 @@ import { PlanningSummary } from '@/components/PlanningSummary';
 import { BudgetSummary } from '@/components/BudgetCard';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SpendingRing } from '@/components/SpendingRing';
-import { Button, ui } from '@/components/controls';
-import { accents, colors, fonts, glass } from '@/design/theme';
+import { ui } from '@/components/controls';
+import { accents, colors, type, glass } from '@/design/theme';
 import { copy } from '@/localization/id';
 import { formatRupiah } from '@/utils/rupiah';
 import { useHome } from '@/hooks/useHome';
 
 const actions = [
-  { label: 'Tambah transaksi', caption: 'Catat', icon: 'plus', href: '/transaksi' },
+  { label: 'Catat transaksi', caption: 'Catat', icon: 'plus', href: '/transaksi' },
   {
     label: 'Transfer antar-dompet',
     caption: 'Transfer',
@@ -48,73 +55,84 @@ export default function Home() {
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={{ paddingLeft: insets.left, paddingRight: insets.right }}
         >
-          <LinearGradient
-            colors={['#46262F', colors.canvas]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0.9, y: 0.8 }}
-            style={[s.hero, { paddingTop: insets.top + 10 }]}
-          >
+          <View style={[s.hero, { paddingTop: insets.top + 12 }]}>
             <View style={s.header}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={copy.menu}
-                onPress={() => router.push('/profil')}
-                style={({ pressed }) => [s.iconButton, pressed && s.pressed]}
-              >
-                <Glyph name="menu" color={colors.text} size={20} />
-              </Pressable>
-              <Text accessibilityRole="header" style={s.welcome}>
-                {copy.greeting}
+              <Text accessibilityRole="header" style={s.pageTitle}>
+                Beranda
               </Text>
-              <Text style={s.mode}>{demo ? copy.demo : 'Mode lokal'}</Text>
+              <GlassSurface>
+                <GlassButton
+                  accessibilityLabel="Buka kalender keuangan"
+                  onPress={() => router.push('/kalender')}
+                >
+                  <Glyph name="calendar" color={colors.link} />
+                </GlassButton>
+              </GlassSurface>
             </View>
-            <View style={s.balanceCard}>
+            <FrostedCard>
               <Text style={s.balanceLabel}>
                 {book.allocations.length ? 'Saldo dompet' : copy.balance}
               </Text>
-              <Text testID="home-balance" style={[s.balance, balance.length > 16 && s.longBalance]}>
+              <Text
+                testID="home-balance"
+                style={[
+                  s.balance,
+                  balance.length > 14 && { fontSize: balance.length > 18 ? 21 : 27 },
+                ]}
+              >
                 {balance}
               </Text>
+              <Text style={s.period}>{demo ? copy.demo : 'Seluruh riwayat'}</Text>
               <View style={s.flows}>
-                {(['income', 'expense'] as const).map((kind) => (
-                  <View style={s.flow} key={kind}>
-                    <View style={s.flowLabel}>
-                      <Glyph
-                        name={kind}
-                        size={16}
-                        color={kind === 'income' ? colors.positive : colors.amber}
-                      />
-                      <Text style={s.muted}>{copy[kind]}</Text>
-                    </View>
-                    <Text style={s.flowValue}>{formatRupiah(summary[kind])}</Text>
-                  </View>
-                ))}
+                <MetricCard kind="income" amount={summary.income} />
+                <MetricCard kind="expense" amount={summary.expense} />
               </View>
-            </View>
+            </FrostedCard>
             <View style={s.actions}>
-              {actions.map(({ label, caption, icon, href }, index) => (
-                <Pressable
+              {actions.map(({ label, caption, icon, href }) => (
+                <GlassButton
                   key={href}
-                  accessibilityRole="button"
                   accessibilityLabel={label}
                   onPress={() => router.push(href)}
-                  style={({ pressed }) => [
-                    s.action,
-                    index === 0 && s.mainAction,
-                    pressed && s.pressed,
-                  ]}
+                  style={s.action}
                 >
-                  <Glyph name={icon} size={18} color={index === 0 ? colors.canvas : colors.gold} />
-                  <Text style={[s.actionLabel, index === 0 && s.mainActionText]}>{caption}</Text>
-                </Pressable>
+                  <Glyph name={icon} size={21} color={colors.link} />
+                  <Text style={s.actionLabel}>{caption}</Text>
+                </GlassButton>
               ))}
             </View>
-          </LinearGradient>
+            <RoundedBarChart />
+          </View>
           <View style={s.panel}>
             <View style={s.section}>
-              <Text accessibilityRole="header" style={s.sectionTitle}>
-                {copy.allocation}
-              </Text>
+              <SectionHeader
+                title="Transaksi terbaru"
+                action="Lihat riwayat"
+                onPress={() => router.push('/riwayat')}
+              />
+              <View style={s.rows}>
+                {entries.length === 0 && (
+                  <EmptyState
+                    title={copy.empty}
+                    detail="Gunakan Catat untuk menambah pemasukan atau pengeluaran."
+                  />
+                )}
+                {entries.slice(0, 5).map((entry) => {
+                  const color = book.categories.find((c) => c.id === entry.categoryId)?.color;
+                  return (
+                    <TransactionRow
+                      compact
+                      entry={entry}
+                      key={entry.id}
+                      accent={color ?? colors.positive}
+                      onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
+                    />
+                  );
+                })}
+              </View>
+            </View>
+            <View style={s.section}>
+              <SectionHeader title={copy.allocation} />
               {rings.length > 0 ? (
                 <View style={s.rings}>
                   {rings.map((ring, index) => (
@@ -131,40 +149,11 @@ export default function Home() {
               )}
             </View>
             <View style={s.section}>
-              <View style={s.sectionHeader}>
-                <Text accessibilityRole="header" style={s.sectionTitle}>
-                  {copy.transactions}
-                </Text>
-                <Button label="Lihat riwayat" onPress={() => router.push('/riwayat')} />
-              </View>
-              {entries.length === 0 && (
-                <View style={s.emptyCard}>
-                  <Text style={ui.text}>{copy.empty}</Text>
-                  <Text style={ui.muted}>
-                    Gunakan Catat untuk menambah pemasukan atau pengeluaran.
-                  </Text>
-                </View>
-              )}
-              {entries.slice(0, 5).map((entry) => {
-                const color = book.categories.find((c) => c.id === entry.categoryId)?.color;
-                return (
-                  <TransactionRow
-                    compact
-                    entry={entry}
-                    key={entry.id}
-                    accent={color ?? colors.positive}
-                    onPress={() => router.push({ pathname: '/detail', params: { id: entry.id } })}
-                  />
-                );
-              })}
-            </View>
-            <View style={s.section}>
-              <View style={s.sectionHeader}>
-                <Text accessibilityRole="header" style={s.sectionTitle}>
-                  Dompet saya
-                </Text>
-                <Button label="Kelola" onPress={() => router.push('/dompet')} />
-              </View>
+              <SectionHeader
+                title="Dompet saya"
+                action="Kelola"
+                onPress={() => router.push('/dompet')}
+              />
               {book.wallets.map((wallet) => (
                 <Pressable
                   key={wallet.id}
@@ -204,79 +193,36 @@ const s = StyleSheet.create({
   page: { flex: 1, alignItems: 'center', backgroundColor: colors.backdrop },
   phone: { width: '100%', maxWidth: 460, flex: 1, backgroundColor: colors.canvas },
   scroll: { flex: 1 },
-  hero: { paddingHorizontal: 18, paddingBottom: 16, gap: 12 },
-  header: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
-  iconButton: {
-    width: glass.target,
-    height: glass.target,
-    borderRadius: 15,
-    backgroundColor: colors.dock,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  welcome: { flex: 1, fontSize: 20, ...fonts.heading, color: colors.text },
-  mode: { ...fonts.body, color: colors.muted, fontSize: 11 },
-  balanceCard: {
-    padding: 15,
-    borderRadius: 24,
-    backgroundColor: colors.canvas,
-    borderColor: colors.line,
-    borderWidth: 1,
-    gap: 4,
-  },
-  balanceLabel: { color: colors.gold, ...fonts.bold, fontSize: 13 },
-  balance: { color: colors.text, ...fonts.heading, fontSize: 34, letterSpacing: -1 },
-  longBalance: { fontSize: 23, letterSpacing: -0.3 },
-  flows: { flexDirection: 'row', gap: 8, marginTop: 7 },
-  flow: {
-    flex: 1,
-    minWidth: 0,
-    gap: 3,
-    padding: 8,
-    borderRadius: 12,
-    backgroundColor: colors.dock,
-  },
-  flowLabel: { flexDirection: 'row', alignItems: 'center', gap: 4, flexWrap: 'wrap' },
-  muted: { color: colors.muted, ...fonts.body, fontSize: 12 },
-  flowValue: { color: colors.text, ...fonts.bold, fontSize: 14 },
-  actions: { flexDirection: 'row', gap: 8 },
+  hero: { paddingHorizontal: 16, gap: 14 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  pageTitle: { ...type.page, color: colors.text, flexShrink: 1 },
+  balanceLabel: { ...type.secondary, color: colors.text },
+  balance: { ...type.hero, color: colors.text },
+  period: { ...type.secondary, color: colors.muted, marginBottom: 8 },
+  flows: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  actions: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   action: {
-    flex: 1,
-    minWidth: glass.target,
-    minHeight: glass.target,
-    borderRadius: 15,
-    padding: 6,
-    gap: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexBasis: 90,
+    flexGrow: 1,
     backgroundColor: colors.dock,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderRadius: 18,
+    paddingVertical: 12,
+    gap: 5,
   },
-  mainAction: { backgroundColor: colors.gold, borderColor: colors.gold },
-  actionLabel: { ...fonts.bold, color: colors.text, textAlign: 'center', fontSize: 12 },
-  mainActionText: { color: colors.canvas },
-  pressed: { opacity: 0.75 },
-  panel: { paddingHorizontal: 18, paddingBottom: 18, gap: 20 },
-  section: { gap: 8 },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-    flexWrap: 'wrap',
-  },
-  sectionTitle: { fontSize: 17, ...fonts.heading, color: colors.text },
+  actionLabel: { ...type.secondary, fontWeight: '600', color: colors.text },
+  panel: { padding: 16, gap: 16 },
+  section: { gap: 6 },
+  rows: { backgroundColor: colors.dock, borderRadius: 22, overflow: 'hidden' },
+  sectionTitle: { ...type.section, color: colors.text },
   rings: {
     flexWrap: 'wrap',
     flexDirection: 'row',
     gap: 6,
-    padding: 10,
-    borderRadius: 18,
+    padding: 12,
+    borderRadius: 22,
     backgroundColor: colors.dock,
   },
-  empty: { color: colors.muted, ...fonts.body, fontSize: 13, paddingVertical: 5 },
-  emptyCard: { gap: 4, padding: 14, borderRadius: 16, backgroundColor: colors.dock },
+  empty: { ...type.secondary, color: colors.muted },
   wallet: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -284,10 +230,11 @@ const s = StyleSheet.create({
     flexWrap: 'wrap',
     minHeight: glass.target,
     gap: 8,
-    padding: 12,
-    borderRadius: 16,
+    padding: 16,
+    borderRadius: 20,
     backgroundColor: colors.dock,
   },
   walletName: { flexShrink: 1 },
-  walletAmount: { flexShrink: 1, color: colors.text, ...fonts.bold },
+  walletAmount: { ...type.money, flexShrink: 1, color: colors.text },
+  pressed: { opacity: 0.7 },
 });

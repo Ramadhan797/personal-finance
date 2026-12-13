@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Redesign R1 · Beranda dan tampilan
+
+Profil menyediakan pilihan Sistem, Terang, dan Gelap. Beranda memisahkan saldo dan total seluruh riwayat dari arus kas tujuh hari WIB. Dock utama dilengkapi tombol tambah transaksi terpisah.
+
 ## Fase 6C.1 · Persiapan Release iOS
 
 Build Release memiliki profil EAS untuk simulator, distribusi internal, dan produksi. Ikon buku emas dan layar peluncuran ungu gelap dibundel sebagai aset native.

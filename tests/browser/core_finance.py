@@ -21,7 +21,7 @@ def exercise(page, url, shots):
         # Buka ulang dari dokumen baru agar transisi layar sebelumnya selesai.
         page.goto("about:blank")
         page.goto(url)
-        expect(page.get_by_role("heading", name="Selamat datang")).to_be_visible()
+        expect(page.get_by_role("heading", name="Beranda")).to_be_visible()
     def add(title, amount, category, income=False):
         click("Tambah transaksi")
         if income:
@@ -39,7 +39,7 @@ def exercise(page, url, shots):
     box("Saldo awal (Rp)").fill("1.000.000")
     select("Jenis dompet", "Rekening bank")
     click("Mulai mencatat")
-    expect(page.get_by_text("Selamat datang", exact=True).filter(visible=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Beranda", exact=True).filter(visible=True)).to_be_visible()
     add("Makan siang", "25.000", "Makanan")
     add("Isi bensin", "50.000", "Bensin")
     add("Honor desain", "350.000", "Freelance", income=True)

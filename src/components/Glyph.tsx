@@ -1,6 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 
 const paths = {
+  calendar: 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M8 3v4m8-4v4M3 10h18m-13 5h2m4 0h2',
   home: 'm3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
   wallet:
     'M3 7l14-4v4M4 7h15a1 1 0 0 1 1 1v3h-6v5h6v3a1 1 0 0 1-1 1H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2zm12 6.5h1',

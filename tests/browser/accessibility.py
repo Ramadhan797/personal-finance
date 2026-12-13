@@ -95,11 +95,11 @@ def exercise(browser, origin, width, height, large):
           const bg = getComputedStyle(el.parentElement).backgroundColor;
           const floor = luma(bg === 'rgba(0, 0, 0, 0)'
             ? getComputedStyle(el.parentElement.parentElement).backgroundColor : bg);
-          return (fg+.05)/(floor+.05) >= 4.5;
+          return (Math.max(fg,floor)+.05)/(Math.min(fg,floor)+.05) >= 4.5;
         }""")
     assert nav.evaluate("""el => {
       const style=getComputedStyle(el.firstElementChild);
-      return style.backdropFilter === 'none' && style.backgroundColor === 'rgb(32, 31, 54)';
+      return style.backdropFilter === 'none' && ['rgb(255, 255, 255)', 'rgb(32, 32, 37)'].includes(style.backgroundColor);
     }""")
 
     button("Tambah transaksi").click()

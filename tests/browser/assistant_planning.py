@@ -35,7 +35,7 @@ def exercise(browser):
     fill("Nama dompet", "Tunai uji")
     fill("Saldo awal (Rp)", "1000000")
     click("Mulai mencatat")
-    visible("Transaksi saya")
+    visible("Transaksi terbaru")
     page.goto(url + "/pin")
     fill("PIN baru", "125689")
     fill("Konfirmasi PIN baru", "125689")

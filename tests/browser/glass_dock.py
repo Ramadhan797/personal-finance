@@ -7,7 +7,7 @@ from playwright.sync_api import expect, sync_playwright
 
 def exercise(browser, url, screenshot):
     context = browser.new_context(
-        viewport={"width": 390, "height": 844}, reduced_motion="reduce"
+        viewport={"width": 390, "height": 844}, reduced_motion="reduce", color_scheme="light"
     )
     page = context.new_page()
     errors = []
@@ -33,7 +33,7 @@ def exercise(browser, url, screenshot):
             const surface = getComputedStyle(element.parentElement);
             return [surface.backgroundColor, surface.backdropFilter];
         }""")
-        assert appearance == ["rgb(32, 31, 54)", "none"], appearance
+        assert appearance == ["rgb(255, 255, 255)", "none"], appearance
 
     for label, route in (("Dompet", "/dompet"), ("Statistik", "/statistik"), ("Profil", "/profil")):
         button(label).click()
