@@ -85,7 +85,7 @@ export const colors = {
 };
 export const accents = [colors.link, colors.teal, colors.violet] as const;
 const fontFamily = Platform.select({
-  web: 'Arial, "Liberation Sans", sans-serif',
+  web: 'Inter, Arial, "Liberation Sans", sans-serif',
   ios: 'System',
   default: 'sans-serif',
 });
