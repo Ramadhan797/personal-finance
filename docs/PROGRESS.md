@@ -429,3 +429,7 @@ Basis `d20d163dc4bf1cdc6420a9efe6e2d41c51898bd1` pada `feat/ui-redesign`. Showca
 Empat tab mencakup NativeTabs, kontrol SwiftUI dan Liquid Glass regular/prominent, Segmented Picker, daftar berkelompok dengan SF Symbols, formulir, menu, sheet, saldo frosted, dan grafik batang. Browser memakai padanan interaktif dengan label simulasi. TypeScript, ESLint, ekspor web, dan ekspor JavaScript Hermes iOS lulus. Chromium menguji tema Terang dan Gelap pada lebar 390 dan 320, termasuk pemilihan grafik, kontrol, perubahan data fixture, pembukaan sheet dan tidak adanya akses IndexedDB atau data tersimpan. Ekspor Hermes menguji bundling. Kompilasi Xcode dan tampilan iPhone tetap belum diverifikasi.
 
 [Petunjuk showcase dan tangkapan layar](UI_SHOWCASE.md)
+
+### Diagnostik visual · Viewport 390 × 844
+
+Basis `8f4ab138cbc9950d81e15e1439c3cba0d006fc8c` pada `feat/ui-redesign`. Rute showcase `/showcase/diagnostics/` membandingkan dua komponen produksi dengan simulasi browser independen, material di atas motif yang digulir, dan CSS terhitung. Semua tangkapan baru berukuran 390 × 844. Uji Chromium lulus di kedua tema, termasuk render font Inter Variable, piksel kaca yang berubah saat motif bergulir, fallback solid, dan kedua batas simulasi safe area. Regresi showcase, TypeScript, ESLint, serta ekspor web lulus. Portal preview memerlukan sesi pemilik. Perilaku native masih memerlukan build iOS dan uji perangkat. [Hasil dan tangkapan layar](UI_SHOWCASE.md#diagnostik-fidelitas-web)

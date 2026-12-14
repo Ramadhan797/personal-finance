@@ -33,11 +33,7 @@ def exercise(browser, url, scheme, width, screenshots):
             if screenshots and width == 390:
                 screenshots.mkdir(parents=True, exist_ok=True)
                 page.evaluate("document.fonts.ready")
-                content = page.get_by_test_id("showcase-scroll").evaluate("e => e.scrollHeight")
-                dock = page.get_by_test_id("showcase-navigation").bounding_box()
-                page.set_viewport_size({"width": width, "height": int(content + 844 - dock["y"])})
                 page.screenshot(path=screenshots / f"{section}-{scheme.lower()}.png", animations="disabled")
-                page.set_viewport_size({"width": width, "height": 844})
 
         shot("ringkasan")
         zero = page.get_by_role("button", name="Sen, Rp0", exact=True)

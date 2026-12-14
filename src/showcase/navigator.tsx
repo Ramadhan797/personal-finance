@@ -12,28 +12,30 @@ export function ShowcaseNavigator() {
   return (
     <View style={s.root}>
       <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
-      <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, space.sm) }]}>
-        <Material style={s.bar} testID="showcase-navigation">
-          {tabs.map((tab) => {
-            const active = current === tab.href;
-            const color = active ? colors.link : colors.muted;
-            return (
-              <Pressable
-                key={tab.route}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                onPress={() => {
-                  if (!active) router.replace(tab.href);
-                }}
-                style={[s.tab, active && s.selected]}
-              >
-                <HomeIcon name={tab.icon} color={color} size={20} />
-                <Text style={[s.label, { color }]}>{tab.title}</Text>
-              </Pressable>
-            );
-          })}
-        </Material>
-      </View>
+      {current !== '/diagnostics' && (
+        <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, space.sm) }]}>
+          <Material style={s.bar} testID="showcase-navigation">
+            {tabs.map((tab) => {
+              const active = current === tab.href;
+              const color = active ? colors.link : colors.muted;
+              return (
+                <Pressable
+                  key={tab.route}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => {
+                    if (!active) router.replace(tab.href);
+                  }}
+                  style={[s.tab, active && s.selected]}
+                >
+                  <HomeIcon name={tab.icon} color={color} size={20} />
+                  <Text style={[s.label, { color }]}>{tab.title}</Text>
+                </Pressable>
+              );
+            })}
+          </Material>
+        </View>
+      )}
     </View>
   );
 }

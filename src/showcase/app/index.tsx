@@ -1,3 +1,4 @@
+import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Text } from 'react-native';
 import { trend } from '../fixtures';
@@ -13,6 +14,7 @@ export default function Index() {
       title="Showcase komponen"
       subtitle="Perbandingan Apple Glass 3.2 dengan usulan native. Semua nominal memakai buku sintetis yang sama."
     >
+      <Link href="/diagnostics">Buka diagnostik visual · 390 × 844</Link>
       <Pair
         title="Saldo dan tipografi"
         current={<SampleBalance />}
