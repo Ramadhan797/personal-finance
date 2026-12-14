@@ -1,0 +1,121 @@
+name: Verifikasi autentikasi Expo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout checkpoint showcase
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: 57c8dfd90c2d22345a51678827378a9837b75493
+          persist-credentials: false
+
+      - name: Siapkan Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+
+      - name: Pasang EAS CLI
+        working-directory: ${{ runner.temp }}
+        run: npm install --prefix "$RUNNER_TEMP/expo-auth-cli" --no-audit --no-fund --ignore-scripts --no-save eas-cli@28.3.1
+
+      - name: Verifikasi akses dan tautan proyek
+        working-directory: src/showcase
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_NO_TELEMETRY: '1'
+          NO_COLOR: '1'
+        run: |
+          node <<'NODE'
+          const { spawnSync } = require('node:child_process');
+          const { existsSync, readFileSync } = require('node:fs');
+          const { join } = require('node:path');
+
+          const organization = 'ramsuys-team';
+          const slug = 'personal-finance-showcase';
+          const eas = join(process.env.RUNNER_TEMP, 'expo-auth-cli/node_modules/.bin/eas');
+
+          class VerificationError extends Error {}
+
+          function runEas(...args) {
+            // Tampilkan hanya status yang dipilih di bawah, termasuk saat CLI gagal.
+            return spawnSync(eas, args, { encoding: 'utf8' });
+          }
+
+          function verify() {
+            if (!process.env.EXPO_TOKEN?.trim()) {
+              throw new VerificationError('Secret EXPO_TOKEN tidak tersedia untuk job ini.');
+            }
+
+            const identity = runEas('whoami', '--json', '--non-interactive');
+            const account = JSON.parse(identity.stdout || '{}');
+            if (identity.status !== 0 || account.status !== 'signed-in') {
+              const reason = account.status === 'token-rejected'
+                ? 'Expo menolak token.'
+                : 'Status autentikasi tidak dapat dikonfirmasi.';
+              throw new VerificationError(reason);
+            }
+            console.log('Autentikasi Expo berhasil.');
+            if (!account.accounts?.some(({ name }) => name === organization)) {
+              throw new VerificationError('Organisasi ramsuys-team tidak tercantum pada akun yang dapat diakses.');
+            }
+            console.log('Akses organisasi ramsuys-team terverifikasi.');
+
+            const alternateConfigs = ['app.config.js', 'app.config.ts', 'app.config.json'];
+            if (alternateConfigs.some(file => existsSync(file))) {
+              throw new VerificationError('Konfigurasi Expo alternatif perlu ditinjau sebelum pengecekan tautan.');
+            }
+
+            const { expo } = JSON.parse(readFileSync('app.json', 'utf8'));
+            if (expo?.slug !== slug || (expo.owner !== undefined && expo.owner !== organization)) {
+              throw new VerificationError('Identitas showcase pada app.json tidak cocok.');
+            }
+
+            const projectId = expo.extra?.eas?.projectId;
+            if (projectId === undefined) {
+              console.log('Showcase belum tertaut di app.json. Pemeriksaan simulator dilewati.');
+              return;
+            }
+            if (typeof projectId !== 'string' ||
+                !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(projectId)) {
+              throw new VerificationError('Format ID proyek EAS tidak valid.');
+            }
+
+            // Kedua perintah berikut hanya dipanggil jika ID proyek sudah ada.
+            const project = runEas('project:info');
+            const fullName = project.stdout?.match(/^fullName\s+([^\s]+)\s*$/m)?.[1];
+            if (project.status !== 0 ||
+                fullName !== `@${organization}/${slug}`) {
+              throw new VerificationError('Tautan proyek tidak dapat dikonfirmasi sebagai showcase ramsuys-team.');
+            }
+            console.log('Tautan proyek showcase terverifikasi.');
+
+            const simulator = runEas('simulator:availability', '--json', '--non-interactive');
+            const result = JSON.parse(simulator.stdout || '{}');
+            if (simulator.status !== 0 ||
+                result.accountName !== organization || typeof result.available !== 'boolean') {
+              throw new VerificationError('Status ketersediaan simulator tidak dapat dikonfirmasi.');
+            }
+            console.log(JSON.stringify({ available: result.available, accountName: organization }));
+          }
+
+          try {
+            verify();
+          } catch (error) {
+            // Pesan parser JSON dan kegagalan sistem dapat memuat keluaran mentah.
+            const message = error instanceof VerificationError
+              ? error.message
+              : 'Pemeriksaan gagal memproses respons atau konfigurasi.';
+            console.error(message);
+            process.exitCode = 1;
+          }
+          NODE
