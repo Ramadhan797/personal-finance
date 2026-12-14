@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Apple Glass 3.1 · Beranda produksi
+
+Beranda memakai palet Apple White dan Midnight Dark, kartu saldo frosted, kontrol untuk menyembunyikan nominal saldo utama, pintasan bundar, dan grafik batang berpasangan dengan detail harian WIB. Dock dan tombol tambah mengambang di luar area gulir. Baris transaksi terbaru memakai simbol kategori dan tampilan yang lebih ringkas.
+
 ## Redesign R2 · Transaksi, riwayat, dan dompet
 
 Formulir transaksi, transfer, dompet dan kategori memakai bidang berkelompok dan tombol simpan tetap. Riwayat mengelompokkan transaksi menurut tanggal WIB dengan ikon kategori dan indikator filter. Dompet menampilkan ringkasan total serta saldo masing-masing dompet.

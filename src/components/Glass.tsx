@@ -15,6 +15,8 @@ import {
   isGlassEffectAPIAvailable,
   isLiquidGlassAvailable,
 } from 'expo-glass-effect';
+import { useHomeGlass } from '../design/homeGlass';
+import { LinearGradient } from 'expo-linear-gradient';
 import { glass, colors, light, dark } from '../design/theme';
 
 const GlassEnabled = createContext<boolean | undefined>(undefined);
@@ -83,21 +85,39 @@ export function GlassContainer({ children, ...props }: ViewProps) {
   );
 }
 
-export function GlassSurface({ style, children, ...props }: ViewProps) {
+export function GlassSurface({
+  style,
+  children,
+  material,
+  ...props
+}: ViewProps & { material?: 'home' | 'homeTinted' }) {
   const enabled = useNativeGlass(useContext(GlassEnabled));
   const { scheme } = useAppearance();
   const palette = scheme === 'dark' ? dark : light;
+  const home = useHomeGlass();
+  const tinted = material === 'homeTinted';
 
   return (
     <View
       {...props}
       style={[
         styles.surface,
-        { boxShadow: palette.shadow },
+        { boxShadow: material ? home.shadow : palette.shadow },
+        material && { borderColor: home.line, backgroundColor: home.dock, overflow: 'visible' },
         enabled && styles.nativeSurface,
         style,
       ]}
     >
+      {!enabled && material && (
+        <View pointerEvents="none" accessible={false} style={styles.materialLayer}>
+          <LinearGradient
+            colors={tinted ? [home.edge, home.tint] : [home.edge, home.dock]}
+            start={{ x: 0.15, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+      )}
       {enabled && (
         <>
           <GlassView
@@ -106,7 +126,7 @@ export function GlassSurface({ style, children, ...props }: ViewProps) {
             style={styles.effect}
             colorScheme={scheme}
             glassEffectStyle={'regular'}
-            tintColor={palette.glass + '40'}
+            tintColor={tinted ? home.tint : material ? home.dock : palette.glass + '40'}
             isInteractive={false}
           />
         </>
@@ -140,6 +160,11 @@ const styles = StyleSheet.create({
   },
   nativeSurface: { backgroundColor: 'transparent' },
 
+  materialLayer: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: glass.radius.surface,
+    overflow: 'hidden',
+  },
   effect: {
     ...StyleSheet.absoluteFill,
     borderRadius: glass.radius.surface,

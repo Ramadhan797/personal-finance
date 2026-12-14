@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { GlassButton, GlassSurface } from '../components/Glass';
@@ -9,7 +10,8 @@ import {
   SectionHeader,
   EmptyState,
 } from '../components/HomeCards';
-import { Glyph } from '@/components/Glyph';
+import { HomeIcon } from '@/components/HomeIcon';
+import { useHomeGlass } from '@/design/homeGlass';
 import { PrimaryNavigation } from '@/components/PrimaryNavigation';
 import { UpcomingSummary } from '@/components/UpcomingSummary';
 import { PlanningSummary } from '@/components/PlanningSummary';
@@ -36,6 +38,8 @@ const actions = [
 export default function Home() {
   const { book, summary, demo } = useHome();
   const { entries } = summary;
+  const home = useHomeGlass();
+  const [balanceHidden, setBalanceHidden] = useState(false);
   const insets = useSafeAreaInsets();
   const rings = summary.categories.slice(0, 3);
   if (summary.categories.length > 3)
@@ -47,43 +51,61 @@ export default function Home() {
   const balance = formatRupiah(summary.balance);
 
   return (
-    <View style={s.page}>
-      <View style={s.phone}>
+    <View style={[s.page, { backgroundColor: home.canvas }]}>
+      <View style={[s.phone, { backgroundColor: home.canvas }]}>
         <ScrollView
           testID="home-scroll"
           style={s.scroll}
+          showsVerticalScrollIndicator={false}
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={{ paddingLeft: insets.left, paddingRight: insets.right }}
         >
-          <View style={[s.hero, { paddingTop: insets.top + 12 }]}>
+          <View style={[s.hero, { paddingTop: insets.top + 6 }]}>
             <View style={s.header}>
-              <Text accessibilityRole="header" style={s.pageTitle}>
+              <Text accessibilityRole="header" style={[s.pageTitle, { color: home.ink }]}>
                 Beranda
               </Text>
-              <GlassSurface>
+              <GlassSurface material="home">
                 <GlassButton
                   accessibilityLabel="Buka kalender keuangan"
                   onPress={() => router.push('/kalender')}
                 >
-                  <Glyph name="calendar" color={colors.link} />
+                  <HomeIcon name="calendar" color={home.blue} />
                 </GlassButton>
               </GlassSurface>
             </View>
-            <FrostedCard>
-              <Text style={s.balanceLabel}>
-                {book.allocations.length ? 'Saldo dompet' : copy.balance}
-              </Text>
+            <FrostedCard home>
+              <View style={s.balanceHeader}>
+                <Text style={[s.balanceLabel, { color: home.muted }]}>
+                  {book.allocations.length ? 'Saldo dompet' : copy.balance}
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={balanceHidden ? 'Tampilkan saldo' : 'Sembunyikan saldo'}
+                  onPress={() => setBalanceHidden((hidden) => !hidden)}
+                  style={({ pressed }) => [s.balanceToggle, pressed && s.pressed]}
+                >
+                  <HomeIcon name={balanceHidden ? 'eyeOff' : 'eye'} color={home.ink} size={16} />
+                </Pressable>
+              </View>
               <Text
                 testID="home-balance"
+                accessibilityLiveRegion="polite"
+                aria-live="polite"
+                accessibilityLabel={balanceHidden ? 'Saldo disembunyikan' : undefined}
                 style={[
                   s.balance,
-                  balance.length > 14 && { fontSize: balance.length > 18 ? 21 : 27 },
+                  { color: home.ink },
+                  !balanceHidden &&
+                    balance.length > 14 && { fontSize: balance.length > 18 ? 24 : 30 },
                 ]}
               >
-                {balance}
+                {balanceHidden ? 'Rp ••••••' : balance}
               </Text>
-              <Text style={s.period}>{demo ? copy.demo : 'Seluruh riwayat'}</Text>
-              <View style={s.flows}>
+              <Text style={[s.period, { color: home.muted }]}>
+                {demo ? copy.demo : 'Seluruh riwayat'}
+              </Text>
+              <View style={[s.flows, { borderColor: home.line }]}>
                 <MetricCard kind="income" amount={summary.income} />
                 <MetricCard kind="expense" amount={summary.expense} />
               </View>
@@ -96,10 +118,10 @@ export default function Home() {
                   onPress={() => router.push(href)}
                   style={s.action}
                 >
-                  <GlassSurface style={s.actionCircle} accessible={false}>
-                    <Glyph name={icon} size={22} color={colors.link} />
+                  <GlassSurface material="home" style={s.actionCircle} accessible={false}>
+                    <HomeIcon name={icon} size={16} color={home.blue} />
                   </GlassSurface>
-                  <Text style={s.actionLabel}>{caption}</Text>
+                  <Text style={[s.actionLabel, { color: home.ink }]}>{caption}</Text>
                 </GlassButton>
               ))}
             </View>
@@ -108,6 +130,7 @@ export default function Home() {
           <View style={s.panel}>
             <View style={s.section}>
               <SectionHeader
+                divided
                 title="Transaksi terbaru"
                 action="Lihat riwayat"
                 onPress={() => router.push('/riwayat')}
@@ -124,6 +147,7 @@ export default function Home() {
                   return (
                     <TransactionRow
                       compact
+                      homeDensity
                       entry={entry}
                       key={entry.id}
                       accent={category?.color ?? colors.positive}
@@ -193,36 +217,49 @@ export default function Home() {
 }
 
 const s = StyleSheet.create({
-  page: { flex: 1, alignItems: 'center', backgroundColor: colors.backdrop },
-  phone: { width: '100%', maxWidth: 460, flex: 1, backgroundColor: colors.canvas },
+  page: { flex: 1, alignItems: 'center' },
+  phone: { width: '100%', maxWidth: 460, flex: 1 },
   scroll: { flex: 1 },
-  hero: { paddingHorizontal: 16, gap: 14 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pageTitle: { ...type.page, color: colors.text, flexShrink: 1 },
-  balanceLabel: { ...type.secondary, color: colors.text },
-  balance: { ...type.hero, color: colors.text },
-  period: { ...type.secondary, color: colors.muted },
+  hero: { paddingHorizontal: space.xl, gap: 6 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 44,
+  },
+  pageTitle: { ...type.page, fontSize: 24, fontWeight: '600', letterSpacing: -0.7, flexShrink: 1 },
+  balanceHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  balanceLabel: { ...type.secondary, fontSize: 12, fontWeight: '600', flexShrink: 1 },
+  balanceToggle: {
+    width: 44,
+    minHeight: 44,
+    marginVertical: -8,
+    marginRight: -8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  balance: { ...type.hero, fontSize: 35, letterSpacing: -1.4, width: '100%' },
+  period: { ...type.secondary, fontSize: 11 },
   flows: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-    paddingTop: space.md,
-    marginTop: space.sm,
+    paddingTop: space.sm,
+    marginTop: space.xs,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.separator,
   },
   actions: { flexDirection: 'row', gap: 8, justifyContent: 'space-evenly' },
   action: {
     flexShrink: 1,
     paddingVertical: space.xs,
     paddingHorizontal: space.sm,
-    gap: space.sm,
+    gap: space.xs,
   },
-  actionCircle: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  actionLabel: { ...type.secondary, fontWeight: '600', color: colors.text, textAlign: 'center' },
-  panel: { padding: 16, gap: 16 },
+  actionCircle: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  actionLabel: { ...type.secondary, fontSize: 11, fontWeight: '600', textAlign: 'center' },
+  panel: { paddingHorizontal: space.xl, paddingBottom: space.md, gap: space.md },
   section: { gap: 6 },
-  rows: { backgroundColor: colors.dock, borderRadius: 22, overflow: 'hidden' },
+  rows: { gap: 0 },
   sectionTitle: { ...type.section, color: colors.text },
   rings: {
     flexWrap: 'wrap',

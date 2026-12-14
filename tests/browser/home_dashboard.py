@@ -106,6 +106,11 @@ def exercise(browser, url, size, shots, scheme):
 
     balance = page.get_by_test_id("home-balance")
     expect(balance).to_have_text("Rp123.456.788.887.345")
+    click("Sembunyikan saldo")
+    expect(balance).to_have_text("Rp ••••••")
+    expect(button("Tampilkan saldo")).to_be_focused()
+    click("Tampilkan saldo")
+    expect(balance).to_have_text("Rp123.456.788.887.345")
     assert balance.evaluate("""element => {
         const range = document.createRange();
         range.selectNodeContents(element);

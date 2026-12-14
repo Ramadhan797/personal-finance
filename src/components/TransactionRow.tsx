@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useHomeGlass } from '../design/homeGlass';
 import { Glyph } from './Glyph';
 import { colors, fonts, type } from '@/design/theme';
 import { formatDate } from '@/localization/id';
@@ -36,6 +37,7 @@ const savedSymbols = new Map<string, SymbolName>([
 
 export function TransactionRow({
   compact = false,
+  homeDensity = false,
   dateGrouped = false,
   entry,
   accent,
@@ -43,15 +45,27 @@ export function TransactionRow({
   onPress,
 }: {
   compact?: boolean;
+  homeDensity?: boolean;
   dateGrouped?: boolean;
   entry: Entry;
   category?: Category;
   accent: import('react-native').ColorValue;
   onPress(): void;
 }) {
+  const home = useHomeGlass();
   const positive = entry.kind === 'income' || entry.kind === 'increase';
   const transfer = entry.kind === 'transfer';
-  const tone = transfer ? colors.link : positive ? colors.incomeText : colors.expense;
+  const tone = homeDensity
+    ? transfer
+      ? home.blue
+      : positive
+        ? home.income
+        : home.ink
+    : transfer
+      ? colors.link
+      : positive
+        ? colors.incomeText
+        : colors.expense;
   const symbol =
     category &&
     (categorySymbols.get(nameKey(category.name)) ?? savedSymbols.get(category.icon ?? ''));
@@ -67,35 +81,58 @@ export function TransactionRow({
       accessibilityRole="button"
       accessibilityLabel={[entry.title, movementLabels[entry.kind], amount, date].join(', ')}
       onPress={onPress}
-      style={({ pressed }) => [s.row, compact && s.compact, pressed && { opacity: 0.8 }]}
+      style={({ pressed }) => [
+        s.row,
+        compact && s.compact,
+        homeDensity && [s.homeRow, { borderColor: home.line }],
+        pressed && { opacity: 0.8 },
+      ]}
     >
       <View
         testID={compact ? 'transaction-category-icon' : undefined}
         aria-hidden
         accessibilityElementsHidden
-        style={[s.monogram, { backgroundColor: compact ? tint : colors.panel }]}
+        style={[
+          s.monogram,
+          { backgroundColor: compact ? tint : colors.panel },
+          homeDensity && [s.homeIcon, { backgroundColor: home.selected }],
+        ]}
       >
         {compact && (symbol || !savedIcon || savedIcon.length > 4) ? (
           <Glyph
             name={symbol || (transfer ? 'transfer' : positive ? 'income' : 'expense')}
-            color={colors.text}
-            size={18}
+            color={homeDensity ? home.blue : colors.text}
+            size={homeDensity ? 15 : 18}
           />
         ) : (
-          <Text style={[s.initial, { color: colors.text }]} numberOfLines={1}>
+          <Text
+            style={[
+              s.initial,
+              { color: homeDensity ? home.blue : colors.text },
+              homeDensity && { fontSize: 15 },
+            ]}
+            numberOfLines={1}
+          >
             {(compact && savedIcon) || entry.title.charAt(0).toLocaleUpperCase('id-ID')}
           </Text>
         )}
       </View>
       <View style={s.info}>
-        <Text numberOfLines={2} style={s.title}>
+        <Text numberOfLines={2} style={[s.title, homeDensity && { fontSize: 13, color: home.ink }]}>
           {entry.title}
         </Text>
-        <Text style={s.date}>
+        <Text style={[s.date, homeDensity && { fontSize: 11, color: home.muted }]}>
           {dateGrouped ? entry.wallet : compact ? entry.wallet + ' · ' + date : date}
         </Text>
       </View>
-      <Text style={[s.amount, compact && s.compactAmount, { color: tone }]}>
+      <Text
+        style={[
+          s.amount,
+          compact && s.compactAmount,
+          homeDensity && { fontSize: 13 },
+          { color: tone },
+        ]}
+      >
         {entry.kind === 'transfer' ? '↔ ' : positive ? '+' : '−'}
         {amount}
       </Text>
@@ -126,6 +163,13 @@ const s = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: colors.separator,
   },
+  homeRow: {
+    minHeight: 47,
+    paddingVertical: 4,
+    paddingHorizontal: 1,
+    backgroundColor: 'transparent',
+  },
+  homeIcon: { width: 30, height: 30, borderRadius: 9 },
   compactAmount: { ...type.money, textAlign: 'right' },
   monogram: {
     width: 36,
