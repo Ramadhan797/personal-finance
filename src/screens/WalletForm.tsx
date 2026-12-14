@@ -39,7 +39,7 @@ export function WalletForm({ id, first = false }: { id?: string; first?: boolean
         <Text style={ui.label}>
           {icon}　{name.trim() || 'Dompet Anda'}
         </Text>
-        <Text style={[type.money, { color: colors.text, fontSize: 28 }]}>
+        <Text style={[typography.money, { color: colors.text, fontSize: 28 }]}>
           {formatRupiah(parseRupiah(opening) ?? 0)}
         </Text>
         <Text style={ui.muted}>{first ? (demo ? 'Mode demo' : 'Mode lokal') : 'Saldo awal'}</Text>

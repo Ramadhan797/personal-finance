@@ -395,3 +395,9 @@ Cabang `feat/ui-redesign` memakai basis `dbced88f256669874a0c71c3e4792e8f50e6dc7
 Ekspor web produksi, `git diff --check`, dan 14 tes Node terarah untuk PIN, sesi dan analitik lulus. Chromium lulus 4/4 kombinasi Terang/Gelap di 390 × 844 dan 375 × 812, mencakup grafik dengan sentuhan dan keyboard, navigasi, nominal panjang, kategori arsip, gulir, Beranda kosong dan gerbang PIN. Capture terpisah memverifikasi tema, saldo Rp30.967.500 dan sembunyikan/tampilkan saldo pada kedua tema dengan buku sintetis yang sama. ESLint lulus dengan peringatan lama `typography` di `WalletForm.tsx`. TypeScript masih gagal pada TS2339 lama di `WalletForm.tsx:42` yang terdokumentasi pada checkpoint dasar. Layar Dompet berada di luar lingkup perubahan ini.
 
 Preview lokal mengembalikan HTTP 200. Portal Cloud memerlukan sesi pemilik dan mengembalikan HTTP 401 saat diuji tanpa sesi. Permukaan Glass di browser disimulasikan. Safe area perangkat, SF Symbols dan Liquid Glass native masih perlu verifikasi iPhone. [Terang](media/apple-glass-31/terang.png) · [Gelap](media/apple-glass-31/gelap.png)
+
+### Apple Glass 3.1 · Pembersihan teknis formulir dompet
+
+Basis `cd00ed0f1859b9ffdb01e6e4ebe1e8eb2e131a6d` di `feat/ui-redesign`. Ringkasan saldo awal memakai `typography.money` dari token tema, sehingga `type` tetap merujuk pada jenis dompet di formulir. TS2339 dan peringatan lint terkait alias tipografi terselesaikan.
+
+TypeScript, ESLint, ekspor web produksi terisolasi, dan regresi Chromium di 390 × 844 serta 375 × 812 lulus. Regresi mencakup pembuatan dompet pertama dengan nominal panjang, penambahan dompet, serta pemilihan dompet untuk transfer. Pengujian memakai buku sintetis dan server terpisah dari preview aktif.
