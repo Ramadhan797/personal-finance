@@ -1,11 +1,11 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Text } from 'react-native';
-import { trend } from '../fixtures';
-import { common, InlineStatus, Pair, Screen } from '../primitives';
-import { CurrentDock, SampleBalance, SampleBars } from '../samples';
-import { NativeBalance, NativeChart } from '../proposed';
-import { formatRupiah as rp } from '../../utils/rupiah';
+import { trend } from '../../fixtures';
+import { common, InlineStatus, Pair, Screen } from '../../primitives';
+import { CurrentDock, SampleBalance, SampleBars } from '../../samples';
+import { NativeBalance, NativeChart } from '../../proposed';
+import { formatRupiah as rp } from '../../../utils/rupiah';
 
 export default function Index() {
   const [day, setDay] = useState(4);
@@ -14,6 +14,9 @@ export default function Index() {
       title="Showcase komponen"
       subtitle="Perbandingan Apple Glass 3.2 dengan usulan native. Semua nominal memakai buku sintetis yang sama."
     >
+      <Link href="/hybrid-premium" style={common.text}>
+        Financuy — Hybrid Premium Fintech
+      </Link>
       <Link href="/diagnostics">Buka diagnostik visual · 390 × 844</Link>
       <Pair
         title="Saldo dan tipografi"

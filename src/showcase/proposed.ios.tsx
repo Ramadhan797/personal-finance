@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   BottomSheet,
   Button,
@@ -34,56 +34,14 @@ import {
   tag,
   textFieldStyle,
 } from '@expo/ui/swift-ui/modifiers';
-import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { GlassView } from 'expo-glass-effect';
 import { dark, glass, light, space } from '../design/theme';
 import { formatRupiah as rp } from '../utils/rupiah';
 import { useShowcaseTheme } from './appearance';
 import type { ButtonsProps, DraftProps, SelectionProps, SheetProps } from './experiments';
 import { balance, income, expenses, periods, transactions, trend, wallets } from './fixtures';
 import { common } from './primitives';
-
-function useGlassAppearance() {
-  const { scheme } = useShowcaseTheme();
-  const [allowed, setAllowed] = useState(false);
-  useEffect(() => {
-    if (!isLiquidGlassAvailable() || !isGlassEffectAPIAvailable()) return;
-    let motion: boolean | undefined;
-    let transparency: boolean | undefined;
-    let mounted = true;
-    const update = () => {
-      if (mounted) setAllowed(motion === false && transparency === false);
-    };
-    const motionSub = AccessibilityInfo.addEventListener('reduceMotionChanged', (value) => {
-      motion = value;
-      update();
-    });
-    const transparencySub = AccessibilityInfo.addEventListener(
-      'reduceTransparencyChanged',
-      (value) => {
-        transparency = value;
-        update();
-      },
-    );
-    void AccessibilityInfo.isReduceMotionEnabled()
-      .then((value) => {
-        motion ??= value;
-        update();
-      })
-      .catch(() => {});
-    void AccessibilityInfo.isReduceTransparencyEnabled()
-      .then((value) => {
-        transparency ??= value;
-        update();
-      })
-      .catch(() => {});
-    return () => {
-      mounted = false;
-      motionSub.remove();
-      transparencySub.remove();
-    };
-  }, []);
-  return { allowed, scheme, palette: scheme === 'dark' ? dark : light };
-}
+import { useGlassAppearance } from './glass-appearance';
 
 export function NativeButtons({ onAction }: ButtonsProps) {
   const { scheme } = useShowcaseTheme();

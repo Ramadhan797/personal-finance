@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { InlineStatus, Pair, Screen } from '../primitives';
-import { SampleField, SampleMenu, SampleSheet } from '../samples';
-import { NativeField, NativeMenu, NativeSheet } from '../proposed';
-import type { WalletChoice } from '../fixtures';
+import { InlineStatus, Pair, Screen } from '../../primitives';
+import { SampleField, SampleMenu, SampleSheet } from '../../samples';
+import { NativeField, NativeMenu, NativeSheet } from '../../proposed';
+import type { WalletChoice } from '../../fixtures';
 
 export default function Form() {
   const [note, setNote] = useState('');

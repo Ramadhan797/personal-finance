@@ -2,6 +2,21 @@
 
 Showcase berada di `src/showcase`, proyek Expo dengan app root dan bundle identifier sendiri. Ekspor web dipasang di `/showcase/`. Rute demonstrasi tidak ikut dalam navigator atau bundel produksi. Buku contoh berasal dari konstanta Rupiah dan semua perubahan kontrol disimpan dalam memori. Showcase tidak membuka buku transaksi, penyimpanan keamanan, atau preferensi produksi.
 
+## Financuy — Hybrid Premium Fintech
+
+Buka **Financuy — Hybrid Premium Fintech** dari Ringkasan showcase atau buka langsung `/showcase/hybrid-premium`. Dashboard memakai satu buku contoh rupiah untuk Desember 2026. Tombol mata mengatur visibilitas saldo utama. Ketuk batang grafik atau pilih hari dengan papan ketik di web untuk melihat jumlah harian. Empat pintasan dock menggulir ke bagian dalam dashboard. Tombol kisi membuka kembali perbandingan komponen.
+
+Palet hijau pinus dan aksen limau merupakan rancangan Financuy. Kontur pada kartu saldo digambar di kode. Skala spasi, sasaran sentuh dan gaya angka tabular mengacu pada token Apple Glass 3.2. SF Pro dan SF Symbols dipakai di iOS. Browser memakai Inter Variable dan ikon SVG. Dock memakai `GlassView` jika kedua pemeriksaan API lulus serta pengaturan Kurangi Transparansi dan Kurangi Gerakan mengizinkan. Fallback dock solid mengikuti tema. Konten gulir berhenti di atas dock dan inset perangkat diterapkan oleh rute ini.
+
+Tangkapan Chromium 390 × 844 menunjukkan tata letak web. Tampilan Liquid Glass, inset perangkat, Dynamic Type dan VoiceOver masih perlu diperiksa di iOS. Ekspor bundle JavaScript iOS memeriksa resolusi modul untuk platform tersebut.
+
+| Bagian | Terang | Midnight Dark |
+| --- | --- | --- |
+| Ringkasan | [Terang](media/ui-showcase/hybrid/ringkasan-light.png) | [Midnight Dark](media/ui-showcase/hybrid/ringkasan-dark.png) |
+| Aktivitas setelah digulir | [Terang](media/ui-showcase/hybrid/aktivitas-light.png) | [Midnight Dark](media/ui-showcase/hybrid/aktivitas-dark.png) |
+
+Gunakan fallback HTML yang sama dengan rute showcase lain. Uji ulang hasil ekspor yang disajikan di prefiks `/showcase/` melalui `python tests/browser/hybrid_dashboard.py --url http://127.0.0.1:3866/showcase/hybrid-premium`.
+
 ## Yang bisa dibandingkan
 
 | Tab | Contoh Apple Glass 3.2 | Usulan iOS | Padanan browser |

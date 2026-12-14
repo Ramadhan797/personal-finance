@@ -1,13 +1,13 @@
 import { Link } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Button as ProductionButton } from '../../components/controls';
-import { HomeIcon } from '../../components/HomeIcon';
-import { HomeRow } from '../../components/HomeRows';
-import { colors } from '../../design/theme';
-import { formatRupiah as rp } from '../../utils/rupiah';
-import { useShowcaseTheme } from '../appearance';
-import { balance, transactions } from '../fixtures';
-import '../diagnostics.css';
+import { Button as ProductionButton } from '../../../components/controls';
+import { HomeIcon } from '../../../components/HomeIcon';
+import { HomeRow } from '../../../components/HomeRows';
+import { colors } from '../../../design/theme';
+import { formatRupiah as rp } from '../../../utils/rupiah';
+import { useShowcaseTheme } from '../../appearance';
+import { balance, transactions } from '../../fixtures';
+import '../../diagnostics.css';
 
 const metrics = [
   ['production-amount', 'Nominal 3.2'],

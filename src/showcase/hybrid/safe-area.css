@@ -1,0 +1,13 @@
+[data-hybrid-insets='top'] {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+[data-hybrid-insets='dock'] {
+  padding-bottom: max(var(--hybrid-dock-gap), env(safe-area-inset-bottom, 0px));
+}
+
+[data-hybrid-insets='content'],
+[data-hybrid-insets='dock'] {
+  padding-left: max(var(--hybrid-gutter), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--hybrid-gutter), env(safe-area-inset-right, 0px));
+}

@@ -1,5 +1,5 @@
 import { Text } from 'react-native';
-import { Screen } from '../primitives';
+import { Screen } from '../../primitives';
 
 export default function Diagnostics() {
   return (

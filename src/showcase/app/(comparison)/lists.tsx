@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { transactions } from '../fixtures';
-import { InlineStatus, Pair, Screen } from '../primitives';
-import { SampleList } from '../samples';
-import { NativeList } from '../proposed';
-import { formatRupiah as rp } from '../../utils/rupiah';
+import { transactions } from '../../fixtures';
+import { InlineStatus, Pair, Screen } from '../../primitives';
+import { SampleList } from '../../samples';
+import { NativeList } from '../../proposed';
+import { formatRupiah as rp } from '../../../utils/rupiah';
 
 export default function Lists() {
   const [selected, select] = useState(0);

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { periods } from '../fixtures';
-import { InlineStatus, Pair, Screen } from '../primitives';
-import { SampleButtons, SampleGlassButtons, SamplePicker } from '../samples';
-import { NativeButtons, NativeGlassButtons, NativePicker } from '../proposed';
+import { periods } from '../../fixtures';
+import { InlineStatus, Pair, Screen } from '../../primitives';
+import { SampleButtons, SampleGlassButtons, SamplePicker } from '../../samples';
+import { NativeButtons, NativeGlassButtons, NativePicker } from '../../proposed';
 
 export default function Controls() {
   const [period, setPeriod] = useState(0);
