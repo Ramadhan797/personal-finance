@@ -15,9 +15,10 @@ Kontrol berpasangan berbagi data dan pilihan dalam tab agar perbedaan bentuk mud
 
 ## Menjalankan dengan dependensi repositori
 
-Siapkan font web dari root repositori, lalu mulai proyek showcase. Jalankan perintah Expo dari direktori showcase agar app root produksi tidak dipakai.
+Jalankan `npm ci` dari akar repositori. Showcase adalah npm workspace dengan dependensi langsung dan satu `package-lock.json` di akar. Siapkan font web dari akar, lalu jalankan Expo dari direktori showcase agar rute dan konfigurasi aplikasi yang benar dipakai.
 
 ```sh
+npm ci
 node src/showcase/prepare-web.mjs
 cd src/showcase
 node ../../node_modules/expo/bin/cli start --go
@@ -25,6 +26,34 @@ node ../../node_modules/expo/bin/cli export --platform web --output-dir dist
 ```
 
 Hasil ekspor web dilayani pada prefiks `/showcase/`. Permintaan langsung ke `/showcase/controls`, `/showcase/lists`, dan `/showcase/form` perlu fallback ke HTML showcase, termasuk saat reload. Aset di bawah `/showcase/` independen dari aset web produksi.
+
+## Profil iOS Simulator Release
+
+`src/showcase/eas.json` menyediakan `showcase-simulator` untuk bundle ID `com.ramadhan797.personalfinance.showcase`. Profil memilih Xcode 27.2, Node 24.22.3, `ios.simulator: true`, dan `buildConfiguration: Release`. Jalankan EAS CLI dari `src/showcase` di dalam checkout repositori lengkap. EAS mengarsipkan akar Git sehingga lockfile workspace, sumber bersama di `src`, aset, dan font web tetap tersedia. Proyek native dihasilkan lewat prebuild. [Profil showcase](../src/showcase/eas.json) · [Expo Build untuk monorepo](https://docs.expo.dev/build-reference/build-with-monorepos/)
+
+Validasi lokal pada salinan yang boleh dibuang dimulai dari akar checkout.
+
+```sh
+npm ci
+node src/showcase/prepare-web.mjs
+cd src/showcase
+node ../../node_modules/expo/bin/cli config --type public
+node ../../node_modules/expo/bin/cli export --platform web --output-dir dist/web
+node ../../node_modules/expo/bin/cli export --platform ios --output-dir dist/ios-js
+node ../../node_modules/expo/bin/cli prebuild --platform ios --no-install
+```
+
+Setelah pemilik menyetujui penautan, gunakan akun yang berhak mengakses proyek Expo terpisah untuk showcase. Periksa `whoami` dan `project:info` dari `src/showcase`. Untuk preview browser lewat Expo Simulators, cek `simulator:availability --json` pada proyek yang sudah tertaut. Build unsigned untuk simulator boleh dimulai setelah izin eksplisit pemilik.
+
+```sh
+cd src/showcase
+npx --yes eas-cli@28.3.1 whoami
+npx --yes eas-cli@28.3.1 project:info
+npx --yes eas-cli@28.3.1 simulator:availability --json
+npx --yes eas-cli@28.3.1 build --platform ios --profile showcase-simulator --non-interactive
+```
+
+Expo Cloud masih memerlukan tautan proyek dan otorisasi pemilik. Prebuild dan bundel Hermes di Linux memverifikasi pembuatan proyek Xcode dan resolusi JavaScript. Pemasangan pods, kompilasi Xcode, dan render native masih perlu diperiksa pada build pertama. Pilih runtime iOS 26 atau lebih baru untuk menilai Liquid Glass. [Build simulator iOS](https://docs.expo.dev/build-reference/simulators/) · [Preview tanpa Mac](https://docs.expo.dev/eas/simulators/how-to/work-without-a-mac/)
 
 ## Tangkapan layar Chromium
 

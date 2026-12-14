@@ -2,6 +2,8 @@
 
 Proyek memakai Expo SDK 58, React Native 0.88 dan Node 24 LTS. JavaScript, ekspor web, pengujian SQLite dalam memori, dan bundling Hermes untuk iOS dapat dilakukan di Linux. Kompilasi native membutuhkan macOS dengan Xcode, iOS SDK dan CocoaPods yang kompatibel dengan SDK Expo pilihan.
 
+Untuk build Simulator Release khusus showcase, gunakan profil di `src/showcase/eas.json` dari direktori `src/showcase`. Profil pada panduan di bawah berlaku untuk aplikasi produksi. [Panduan showcase](UI_SHOWCASE.md#profil-ios-simulator-release)
+
 ## Release EAS Cloud dari Windows
 
 Nama aplikasi **Keuangan Pribadi**, bundle identifier `com.ramadhan797.personalfinance`, dan skema `keuanganpribadi` berada di `app.json`. EAS menghasilkan proyek iOS dari konfigurasi ini. Ikon RGB 1024 × 1024 dan logo peluncuran transparan bersumber dari `assets/brand/`. Storyboard menempatkan logo emas di tengah latar `#141326`.
