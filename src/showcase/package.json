@@ -1,0 +1,5 @@
+{
+  "name": "personal-finance-showcase",
+  "private": true,
+  "main": "expo-router/entry"
+}

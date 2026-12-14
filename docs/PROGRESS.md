@@ -421,3 +421,11 @@ Beranda penuh pada lebar 390 poin dengan dock di akhir tangkapan. [Terang terisi
 ### Inter 4.1 untuk web
 
 Pada basis `c8ef42e9898e2428e70d55754ff5cef28ae1bdb3` di `feat/ui-redesign`, WOFF2 dan lisensi SIL OFL 1.1 diambil dari rilis resmi Inter 4.1 karena arsip unggahan belum tersedia di workspace. Font dimuat dari ekspor web. iOS memakai font sistem. TypeScript, ESLint, dan ekspor web produksi lulus. Chromium pada kedua tema merender Inter Variable di nominal panjang tanpa membungkus pada lebar 390 piksel.
+
+## Showcase komponen native · Persetujuan visual
+
+Basis `d20d163dc4bf1cdc6420a9efe6e2d41c51898bd1` pada `feat/ui-redesign`. Showcase memakai proyek Expo terpisah di `src/showcase` dan prefiks web `/showcase/`. Tidak ada perubahan pada rute produksi, gerbang PIN, transaksi, penyimpanan, EAS, atau lockfile. Perbandingan menggunakan satu fixture Rupiah, Inter Variable lokal di web, dan font sistem di iOS.
+
+Empat tab mencakup NativeTabs, kontrol SwiftUI dan Liquid Glass regular/prominent, Segmented Picker, daftar berkelompok dengan SF Symbols, formulir, menu, sheet, saldo frosted, dan grafik batang. Browser memakai padanan interaktif dengan label simulasi. TypeScript, ESLint, ekspor web, dan ekspor JavaScript Hermes iOS lulus. Chromium menguji tema Terang dan Gelap pada lebar 390 dan 320, termasuk pemilihan grafik, kontrol, perubahan data fixture, pembukaan sheet dan tidak adanya akses IndexedDB atau data tersimpan. Ekspor Hermes menguji bundling. Kompilasi Xcode dan tampilan iPhone tetap belum diverifikasi.
+
+[Petunjuk showcase dan tangkapan layar](UI_SHOWCASE.md)

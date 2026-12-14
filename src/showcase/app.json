@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Komponen Keuangan Pribadi",
+    "slug": "personal-finance-showcase",
+    "platforms": ["ios", "web"],
+    "userInterfaceStyle": "automatic",
+    "scheme": "keuanganpribadishowcase",
+    "ios": {
+      "bundleIdentifier": "com.ramadhan797.personalfinance.showcase"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/showcase"
+    },
+    "plugins": ["expo-router"]
+  }
+}
