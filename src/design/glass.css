@@ -1,0 +1,33 @@
+[data-finance-glass] {
+  background-color: var(--finance-glass);
+  box-shadow: inset 0 1px 0 var(--finance-glassEdge), var(--finance-shadow);
+}
+[data-finance-glass="tinted"] { background-color: var(--finance-tintSolid); }
+[data-finance-glass="frosted"] { background-color: var(--finance-frost); }
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-finance-glass] {
+    background-color: var(--finance-glassControl);
+    -webkit-backdrop-filter: blur(16px) saturate(1.2);
+    backdrop-filter: blur(16px) saturate(1.2);
+  }
+  [data-finance-glass="tinted"] { background-color: var(--finance-glassTint); }
+  [data-finance-glass="frosted"] { background-color: var(--finance-glassFrost); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  [data-finance-glass] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--finance-glass);
+  }
+  [data-finance-glass="tinted"] { background-color: var(--finance-tintSolid); }
+  [data-finance-glass="frosted"] { background-color: var(--finance-frost); }
+}
+@media (forced-colors: active) {
+  [data-finance-glass] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: Canvas;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}

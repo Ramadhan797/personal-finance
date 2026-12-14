@@ -1,16 +1,14 @@
-# Sistem desain
+# Sistem desain Apple Glass 3.2
 
-Token runtime berada di src/design/theme.ts. Pertahankan kanvas #141326, panel #262450, label saldo #E3B53C, dan tiga aksen kategori yang diturunkan dari Home. Gunakan Syne untuk judul sambutan serta DM Sans untuk data. Perbedaan pemasukan dan pengeluaran memiliki label serta tanda yang tetap dapat dibaca tanpa warna.
+`src/design/theme.ts` menjadi sumber token warna, tipografi, spasi, radius, dan elevasi. Kanvas Apple White memakai `#F5F5F7` dan Midnight Dark memakai `#09090B`. Preferensi Sistem, Terang, dan Gelap tetap mengendalikan token, status bar, dan navigasi. Pemasukan dan pengeluaran dibedakan dengan label serta warna semantik. Tampilan Expensify awal tetap didokumentasikan di [analisis Figma](FIGMA_ANALYSIS.md).
 
-Komponen fase pertama mencakup cincin persentase, baris transaksi, ikon navigasi, tombol tambah dan lembar rincian. Jarak 8, 20, serta radius kartu 20 berasal dari file. Radius navigasi 26, warna muted, saldo lebih besar, dan cincin 84 adalah penyesuaian produk. Baris dapat bertambah tinggi untuk teks panjang. Ikon navigasi dan tombol tambah memiliki sasaran sentuh minimal 44.
+- Gunakan permukaan utama Glass untuk saldo dan kontrol. Kelompokkan transaksi, dompet, anggaran, perencanaan, dan agenda dengan pemisah tipis. Gunakan baris berlabel dan chevron untuk tautan, serta teks langsung untuk status dan nilai kosong.
+- Gunakan `HomeIcon` untuk simbol semantik pada Beranda, Statistik, dan dock. Komponen memakai SF Symbols pada iOS dan SVG pada web. Ikon kategori kustom tetap mempunyai fallback.
+- Dock memakai komponen dan ukuran yang sama pada keempat tujuan utama. Target navigasi dan tombol aksi minimal 44 poin. Tempatkan dock di luar area gulir dan hitung safe area dari inset perangkat.
+- Kontrol dan baris Beranda memakai komponen React Native yang sudah ada agar gaya, aksesibilitas web, dan navigasi tetap konsisten. `@expo/ui` tetap tersedia untuk pemilih atau lembar yang memerlukan perilaku sistem.
 
-## Rencana Liquid Glass
+## Material dan tipografi
 
-| Permukaan | Rencana pada iOS yang mendukung | Fallback |
-| --- | --- | --- |
-| Navigasi bawah dan kontrol kembali | Material native yang menanggapi konten dan safe area | Dock solid kontras tinggi dengan garis batas |
-| Tombol aksi mengambang | Permukaan kaca untuk ikon dengan aksen produk | Tombol gradasi hangat 44 poin |
-| Lembar modal | Terapkan material pada chrome dan pertahankan isi terbaca | Panel solid dengan pegangan dan tombol tutup |
-| Titik masuk AI | Tambahkan setelah provider tersedia dan ada fungsi yang dapat digunakan | Tombol berlabel dengan permukaan solid |
+`GlassSurface` menggunakan Liquid Glass ketika kedua pemeriksaan API iOS lulus dan preferensi aksesibilitas mengizinkan. Perangkat lain menggunakan warna solid dari token tema. Web memakai translucensi, garis tepi, dan CSS `backdrop-filter` ketika didukung. Kurangi Transparansi, forced colors, atau browser tanpa dukungan blur beralih ke permukaan solid. Perilaku native masih perlu diuji dengan VoiceOver, Dynamic Type, dan preferensi aksesibilitas pada iPhone.
 
-Fase ini memakai fallback. Sebelum mengaktifkan efek, uji ketersediaan API native, Reduce Transparency, kontras, VoiceOver, ukuran teks besar dan frame time pada iPhone sasaran. Reanimated belum diperlukan untuk kontrol fase pertama.
+iOS memakai tipografi sistem. Web meminta Arial, Liberation Sans, lalu sans-serif. Inter tersedia di bawah SIL Open Font License 1.1 dan dapat dibundel lokal setelah persetujuan. Bundel saat ini tidak menyertakan Inter atau font Apple. Chrome pada Linux memilih Liberation Sans untuk nominal saldo. Pemilihan font Windows belum diuji. [Lisensi resmi Inter](https://github.com/rsms/inter/blob/master/LICENSE.txt)

@@ -1,14 +1,14 @@
 import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useHomeGlass } from '../design/homeGlass';
 import { Glyph } from './Glyph';
+import { HomeIcon } from './HomeIcon';
 import { colors, fonts, type } from '@/design/theme';
 import { formatDate } from '@/localization/id';
 import { formatRupiah } from '@/utils/rupiah';
 import { movementLabels, nameKey } from '@/domain/catalog';
 import type { Category, Entry } from '@/types/finance';
 
-type SymbolName = ComponentProps<typeof Glyph>['name'];
+type SymbolName = ComponentProps<typeof HomeIcon>['name'];
 const categorySymbols = new Map<string, SymbolName>([
   ['makanan', 'meal'],
   ['minuman', 'cup'],
@@ -36,8 +36,10 @@ const savedSymbols = new Map<string, SymbolName>([
 ]);
 
 export function categorySymbol(category?: Category) {
-  return category &&
-    (categorySymbols.get(nameKey(category.name)) ?? savedSymbols.get(category.icon ?? ''));
+  return (
+    category &&
+    (categorySymbols.get(nameKey(category.name)) ?? savedSymbols.get(category.icon ?? ''))
+  );
 }
 
 export function TransactionRow({
@@ -57,15 +59,15 @@ export function TransactionRow({
   accent: import('react-native').ColorValue;
   onPress(): void;
 }) {
-  const home = useHomeGlass();
+  const Icon = homeDensity ? HomeIcon : Glyph;
   const positive = entry.kind === 'income' || entry.kind === 'increase';
   const transfer = entry.kind === 'transfer';
   const tone = homeDensity
     ? transfer
-      ? home.blue
+      ? colors.link
       : positive
-        ? home.income
-        : home.ink
+        ? colors.incomeText
+        : colors.text
     : transfer
       ? colors.link
       : positive
@@ -87,7 +89,7 @@ export function TransactionRow({
       style={({ pressed }) => [
         s.row,
         compact && s.compact,
-        homeDensity && [s.homeRow, { borderColor: home.line }],
+        homeDensity && [s.homeRow, { borderColor: colors.line }],
         pressed && { opacity: 0.8 },
       ]}
     >
@@ -98,20 +100,20 @@ export function TransactionRow({
         style={[
           s.monogram,
           { backgroundColor: compact ? tint : colors.panel },
-          homeDensity && [s.homeIcon, { backgroundColor: home.selected }],
+          homeDensity && [s.homeIcon, { backgroundColor: colors.selected }],
         ]}
       >
         {compact && (symbol || !savedIcon || savedIcon.length > 4) ? (
-          <Glyph
+          <Icon
             name={symbol || (transfer ? 'transfer' : positive ? 'income' : 'expense')}
-            color={homeDensity ? home.blue : colors.text}
+            color={homeDensity ? colors.link : colors.text}
             size={homeDensity ? 15 : 18}
           />
         ) : (
           <Text
             style={[
               s.initial,
-              { color: homeDensity ? home.blue : colors.text },
+              { color: homeDensity ? colors.link : colors.text },
               homeDensity && { fontSize: 15 },
             ]}
             numberOfLines={1}
@@ -121,10 +123,13 @@ export function TransactionRow({
         )}
       </View>
       <View style={s.info}>
-        <Text numberOfLines={2} style={[s.title, homeDensity && { fontSize: 13, color: home.ink }]}>
+        <Text
+          numberOfLines={2}
+          style={[s.title, homeDensity && { fontSize: 13, color: colors.text }]}
+        >
           {entry.title}
         </Text>
-        <Text style={[s.date, homeDensity && { fontSize: 11, color: home.muted }]}>
+        <Text style={[s.date, homeDensity && { fontSize: 11, color: colors.muted }]}>
           {dateGrouped ? entry.wallet : compact ? entry.wallet + ' · ' + date : date}
         </Text>
       </View>

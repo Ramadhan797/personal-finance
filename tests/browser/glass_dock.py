@@ -1,64 +1,65 @@
-"""Verifikasi fallback bilah Beranda pada Chromium produksi 390 × 844."""
+"""Uji material dan dock pada empat tujuan utama di Chromium produksi."""
 import argparse
-from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
+DESTINATIONS = (("Beranda", "/"), ("Dompet", "/dompet"), ("Statistik", "/statistik"), ("Profil", "/profil"))
 
-def exercise(browser, url, screenshot):
+
+def exercise(browser, url, scheme, width):
     context = browser.new_context(
-        viewport={"width": 390, "height": 844}, reduced_motion="reduce", color_scheme="light"
+        viewport={"width": width, "height": 844}, reduced_motion="reduce", color_scheme=scheme
     )
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-
-    def button(label):
-        return page.get_by_role("button", name=label, exact=True).filter(visible=True)
+    dock = page.get_by_test_id("primary-navigation").filter(visible=True)
+    surface = dock.locator('[data-finance-glass="control"]')
 
     page.goto(url)
     page.get_by_label("Nama dompet", exact=True).fill("Dompet contoh")
-    page.get_by_label("Saldo awal (Rp)", exact=True).fill("2500000")
-    button("Mulai mencatat").click()
-    expect(button("Beranda")).to_have_attribute("aria-current", "page")
-
-    for label in ("Beranda", "Dompet", "Statistik", "Profil"):
-        control = button(label)
-        expect(control).to_be_visible()
-        bounds = control.bounding_box()
-        assert bounds["width"] >= 44 and bounds["height"] >= 44, (label, bounds)
-        assert 0 <= bounds["x"] and bounds["x"] + bounds["width"] <= 390, bounds
-        assert bounds["y"] + bounds["height"] <= 832, bounds
-        appearance = control.evaluate("""element => {
-            const surface = getComputedStyle(element.parentElement);
-            return [surface.backgroundColor, surface.backdropFilter];
-        }""")
-        assert appearance == ["rgb(255, 255, 255)", "none"], appearance
-
-    for label, route in (("Dompet", "/dompet"), ("Statistik", "/statistik"), ("Profil", "/profil")):
-        button(label).click()
+    page.get_by_role("button", name="Mulai mencatat", exact=True).click()
+    expect(dock).to_be_visible()
+    geometry = None
+    for label, route in DESTINATIONS:
+        dock.get_by_role("button", name=label, exact=True).click()
         expect(page).to_have_url(url + route)
-        button("Kembali").click()
-        expect(page).to_have_url(url + "/")
-        expect(button("Beranda")).to_be_visible()
+        expect(dock.get_by_role("button", name=label, exact=True)).to_have_attribute("aria-current", "page")
+        expect(surface).to_have_css("backdrop-filter", "blur(16px) saturate(1.2)")
+        for control in dock.get_by_role("button").all():
+            bounds = control.bounding_box()
+            assert bounds["width"] >= 44 and bounds["height"] >= 44, (label, bounds)
+            assert 0 <= bounds["x"] and bounds["x"] + bounds["width"] <= width, bounds
+            assert bounds["y"] + bounds["height"] <= 832, bounds
+        box = dock.bounding_box()
+        current = (box["x"], box["width"], box["y"], box["height"])
+        if geometry is None:
+            geometry = current
+        assert geometry == current, (label, geometry, current)
 
+    cdp = context.new_cdp_session(page)
+    cdp.send("Emulation.setEmulatedMedia", {"features": [
+        {"name": "prefers-color-scheme", "value": scheme},
+        {"name": "prefers-reduced-transparency", "value": "reduce"},
+    ]})
+    assert page.evaluate("matchMedia('(prefers-reduced-transparency: reduce)').matches")
+    expect(surface).to_have_css("backdrop-filter", "none")
+    solid = "rgb(250, 251, 253)" if scheme == "light" else "rgb(34, 35, 44)"
+    expect(surface).to_have_css("background-color", solid)
+
+    page.emulate_media(color_scheme=scheme, forced_colors="active")
+    expect(surface).to_have_css("backdrop-filter", "none")
     assert not errors, errors
-    if screenshot:
-        page.evaluate("document.fonts.ready")
-        screenshot.parent.mkdir(parents=True, exist_ok=True)
-        page.screenshot(path=screenshot, animations="disabled")
     context.close()
-    print("Lulus: fallback solid, target ≥44, batas bawah, status terpilih dan tiga rute.")
+    print(f"Lulus {scheme} {width}px: empat tujuan, target ≥44, blur, pengurangan transparansi, dan forced colors.", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://localhost:3000")
-    parser.add_argument("--screenshot", type=Path)
     args = parser.parse_args()
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
-        try:
-            exercise(browser, args.url, args.screenshot)
-        finally:
-            browser.close()
+        with playwright.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"]) as browser:
+            for scheme in ("light", "dark"):
+                for width in (320, 390):
+                    exercise(browser, args.url, scheme, width)

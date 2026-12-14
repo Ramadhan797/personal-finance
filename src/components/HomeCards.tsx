@@ -1,10 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useAppearance } from '../design/ThemeProvider';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { useHomeGlass } from '../design/homeGlass';
-import { colors, dark, glass, light, space, type } from '../design/theme';
+import { colors, glass, space, type } from '../design/theme';
 import { useHome } from '../hooks/useHome';
 import { formatRupiah as rp } from '../utils/rupiah';
 import { DAY } from '../domain/analytics';
@@ -12,33 +9,21 @@ import { startOfJakartaDay } from '../utils/jakarta';
 import { summarize } from '../domain/summary';
 import { copy, formatDate, timeZone } from '../localization/id';
 import { Glyph } from './Glyph';
+import { GlassSurface } from './Glass';
 
 export function FrostedCard({ children, home = false }: { children: ReactNode; home?: boolean }) {
-  const palette = useAppearance().scheme === 'light' ? light : dark;
-  const apple = useHomeGlass();
   return (
-    <LinearGradient
-      colors={
-        home
-          ? [apple.card, apple.highlight, apple.card]
-          : [palette.dock, palette.frost, palette.dock]
-      }
-      locations={[0, 0.68, 1]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={[s.frost, home && [s.homeFrost, { borderColor: apple.line, boxShadow: apple.shadow }]]}
-    >
+    <GlassSurface material="frosted" style={[s.frost, home && s.homeFrost]}>
       {children}
-    </LinearGradient>
+    </GlassSurface>
   );
 }
 
 export function MetricCard({ kind, amount }: { kind: 'income' | 'expense'; amount: number }) {
-  const home = useHomeGlass();
-  const color = kind === 'income' ? home.income : home.ink;
+  const color = kind === 'income' ? colors.incomeText : colors.text;
   return (
     <View style={s.metric}>
-      <Text style={[s.label, { color: home.muted }]}>{copy[kind]}</Text>
+      <Text style={[s.label, { color: colors.muted }]}>{copy[kind]}</Text>
       <Text style={[type.money, { color, fontSize: 14 }]}>{rp(amount)}</Text>
     </View>
   );
@@ -55,15 +40,14 @@ export function SectionHeader({
   onPress?: () => void;
   divided?: boolean;
 }) {
-  const home = useHomeGlass();
   return (
     <View
       style={[
         s.header,
-        divided && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: home.line },
+        divided && { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
       ]}
     >
-      <Text accessibilityRole="header" style={[s.heading, { color: home.ink }]}>
+      <Text accessibilityRole="header" style={[s.heading, { color: colors.text }]}>
         {title}
       </Text>
       {onPress && (
@@ -77,7 +61,7 @@ export function SectionHeader({
             opacity: pressed ? 0.6 : 1,
           })}
         >
-          <Text style={[type.secondary, { color: home.blue, fontSize: 11, fontWeight: '600' }]}>
+          <Text style={[type.secondary, { color: colors.link, fontSize: 11, fontWeight: '600' }]}>
             {action}
           </Text>
         </Pressable>
@@ -98,7 +82,6 @@ export function EmptyState({ title, detail }: { title: string; detail?: string }
 const weekday = new Intl.DateTimeFormat('id-ID', { weekday: 'short', timeZone });
 export function RoundedBarChart() {
   const { summary, today } = useHome();
-  const home = useHomeGlass();
   const [selectedDate, selectDate] = useState<number>();
   const days = useMemo(() => {
     const start = today - 6 * DAY;
@@ -113,38 +96,40 @@ export function RoundedBarChart() {
   const week = days.reduce((net, day) => net + (day.income - day.expense), 0);
   const max = Math.max(...days.flatMap((d) => [d.income, d.expense]));
   return (
-    <View style={[s.chart, { borderColor: home.line }]}>
+    <View style={[s.chart, { borderColor: colors.line }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Buka statistik arus kas"
         onPress={() => router.navigate('/statistik')}
         style={s.header}
       >
-        <Text accessibilityRole="header" style={[s.heading, { color: home.ink }]}>
+        <Text accessibilityRole="header" style={[s.heading, { color: colors.text }]}>
           Arus kas
         </Text>
         <View style={s.row}>
-          <Text style={[s.label, { color: home.blue }]}>7 hari terakhir</Text>
+          <Text style={[s.label, { color: colors.link }]}>7 hari terakhir</Text>
           <Glyph name="chevron" size={15} color={colors.muted} />
         </View>
       </Pressable>
       {max > 0 && (
         <View style={s.net}>
-          <Text style={[type.money, { color: home.ink }]}>{rp(week)}</Text>
-          <Text style={[s.label, { color: home.muted }]}>Arus kas bersih</Text>
+          <Text style={[type.money, { color: colors.text }]}>{rp(week)}</Text>
+          <Text style={[s.label, { color: colors.muted }]}>Arus kas bersih</Text>
         </View>
       )}
       {max === 0 ? (
         <EmptyState title="Belum ada arus kas selama 7 hari ini." />
       ) : (
         <>
-          <View
-            style={s.plot}
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={s.plot}
             role="group"
             accessibilityLabel="Diagram pemasukan dan pengeluaran, 7 hari WIB"
           >
             {[4, 36, 68].map((top) => (
-              <View key={top} style={[s.grid, { top, backgroundColor: home.line }]} />
+              <View key={top} style={[s.grid, { top, backgroundColor: colors.line }]} />
             ))}
             {days.map((day) => {
               const active = day.date === (selected?.date ?? today);
@@ -158,7 +143,7 @@ export function RoundedBarChart() {
                   onPress={() => selectDate(day.date)}
                   style={({ pressed }) => [
                     s.day,
-                    selected && active && { backgroundColor: home.selected },
+                    selected && active && { backgroundColor: colors.selected },
                     pressed && s.pressed,
                   ]}
                 >
@@ -171,7 +156,7 @@ export function RoundedBarChart() {
                           {
                             height: day[kind] ? Math.max(2, (64 * day[kind]) / max) : 0,
                             backgroundColor:
-                              kind === 'income' ? home.chartIncome : home.chartExpense,
+                              kind === 'income' ? colors.chartIncome : colors.chartExpense,
                           },
                         ]}
                       />
@@ -180,8 +165,8 @@ export function RoundedBarChart() {
                   <Text
                     style={[
                       s.dayLabel,
-                      { color: home.muted },
-                      selected && active && { color: home.blue, fontWeight: '600' },
+                      { color: colors.muted },
+                      selected && active && { color: colors.link, fontWeight: '600' },
                     ]}
                   >
                     {weekday.format(day.date)}
@@ -189,27 +174,27 @@ export function RoundedBarChart() {
                 </Pressable>
               );
             })}
-          </View>
+          </ScrollView>
           {selected ? (
             <View role="status" accessibilityLiveRegion="polite" style={s.detail}>
-              <Text style={[s.label, { color: home.muted }]}>
+              <Text style={[s.label, { color: colors.muted }]}>
                 {formatDate(selected.date)} · WIB
               </Text>
               <View style={s.row}>
-                <View style={[s.legendDot, { backgroundColor: home.chartIncome }]} />
-                <Text style={[s.label, { color: home.muted }]}>Masuk</Text>
+                <View style={[s.legendDot, { backgroundColor: colors.chartIncome }]} />
+                <Text style={[s.label, { color: colors.muted }]}>Masuk</Text>
                 <Text
-                  style={[s.label, { color: home.income }]}
+                  style={[s.label, { color: colors.incomeText }]}
                   accessibilityLabel={'Pemasukan ' + rp(selected.income)}
                 >
                   {rp(selected.income)}
                 </Text>
               </View>
               <View style={s.row}>
-                <View style={[s.legendDot, { backgroundColor: home.chartExpense }]} />
-                <Text style={[s.label, { color: home.muted }]}>Keluar</Text>
+                <View style={[s.legendDot, { backgroundColor: colors.chartExpense }]} />
+                <Text style={[s.label, { color: colors.muted }]}>Keluar</Text>
                 <Text
-                  style={[s.label, { color: home.ink }]}
+                  style={[s.label, { color: colors.text }]}
                   accessibilityLabel={'Pengeluaran ' + rp(selected.expense)}
                 >
                   {rp(selected.expense)}
@@ -218,7 +203,7 @@ export function RoundedBarChart() {
             </View>
           ) : (
             <View style={s.detail} accessibilityLabel="Legenda grafik">
-              <Text style={[s.label, { color: home.muted }]}>7 hari · WIB</Text>
+              <Text style={[s.label, { color: colors.muted }]}>7 hari · WIB</Text>
               <View style={s.legend}>
                 {(['income', 'expense'] as const).map((kind) => (
                   <View key={kind} style={s.row}>
@@ -226,11 +211,12 @@ export function RoundedBarChart() {
                       style={[
                         s.legendDot,
                         {
-                          backgroundColor: kind === 'income' ? home.chartIncome : home.chartExpense,
+                          backgroundColor:
+                            kind === 'income' ? colors.chartIncome : colors.chartExpense,
                         },
                       ]}
                     />
-                    <Text style={[s.label, { color: home.muted }]}>{copy[kind]}</Text>
+                    <Text style={[s.label, { color: colors.muted }]}>{copy[kind]}</Text>
                   </View>
                 ))}
               </View>
@@ -247,9 +233,6 @@ const s = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: 18,
     borderRadius: glass.radius.card,
-    backgroundColor: colors.frost,
-    borderWidth: 1,
-    borderColor: colors.separator,
     gap: 4,
   },
   homeFrost: { paddingVertical: 12, borderRadius: 19, gap: 3 },
@@ -266,9 +249,16 @@ const s = StyleSheet.create({
   label: { ...type.secondary, fontSize: 12, color: colors.muted, flexShrink: 1 },
   chart: { borderTopWidth: StyleSheet.hairlineWidth, gap: 5, paddingBottom: 7 },
   net: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 8, marginBottom: 4 },
-  plot: { flexDirection: 'row' },
+  plot: { flexDirection: 'row', flexGrow: 1 },
   grid: { position: 'absolute', left: 0, right: 0, height: StyleSheet.hairlineWidth },
-  day: { flex: 1, minWidth: 0, alignItems: 'center', gap: 3, paddingVertical: 4, borderRadius: 8 },
+  day: {
+    flex: 1,
+    minWidth: glass.target,
+    alignItems: 'center',
+    gap: 3,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
   pressed: { opacity: 0.65 },
   pair: { height: 64, flexDirection: 'row', alignItems: 'flex-end', gap: 3 },
   bar: { width: 8, borderRadius: 4 },
@@ -283,5 +273,5 @@ const s = StyleSheet.create({
   },
   legend: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   legendDot: { width: 7, height: 7, borderRadius: 4 },
-  empty: { backgroundColor: colors.dock, padding: 16, gap: 4, borderRadius: 20 },
+  empty: { paddingVertical: space.sm, gap: space.xs },
 });

@@ -11,14 +11,14 @@ import {
   EmptyState,
 } from '../components/HomeCards';
 import { HomeIcon } from '@/components/HomeIcon';
-import { useHomeGlass } from '@/design/homeGlass';
 import { PrimaryNavigation } from '@/components/PrimaryNavigation';
 import { UpcomingSummary } from '@/components/UpcomingSummary';
 import { PlanningSummary } from '@/components/PlanningSummary';
 import { BudgetSummary } from '@/components/BudgetCard';
 import { TransactionRow } from '@/components/TransactionRow';
 import { SpendingRing } from '@/components/SpendingRing';
-import { ui } from '@/components/controls';
+import { HomeRow } from '@/components/HomeRows';
+import { walletTypes } from '@/domain/catalog';
 import { accents, colors, space, type, glass } from '@/design/theme';
 import { copy } from '@/localization/id';
 import { formatRupiah } from '@/utils/rupiah';
@@ -38,7 +38,6 @@ const actions = [
 export default function Home() {
   const { book, summary, demo } = useHome();
   const { entries } = summary;
-  const home = useHomeGlass();
   const [balanceHidden, setBalanceHidden] = useState(false);
   const insets = useSafeAreaInsets();
   const rings = summary.categories.slice(0, 3);
@@ -51,8 +50,8 @@ export default function Home() {
   const balance = formatRupiah(summary.balance);
 
   return (
-    <View style={[s.page, { backgroundColor: home.canvas }]}>
-      <View style={[s.phone, { backgroundColor: home.canvas }]}>
+    <View style={[s.page, { backgroundColor: colors.canvas }]}>
+      <View style={[s.phone, { backgroundColor: colors.canvas }]}>
         <ScrollView
           testID="home-scroll"
           style={s.scroll}
@@ -62,21 +61,21 @@ export default function Home() {
         >
           <View style={[s.hero, { paddingTop: insets.top + 6 }]}>
             <View style={s.header}>
-              <Text accessibilityRole="header" style={[s.pageTitle, { color: home.ink }]}>
+              <Text accessibilityRole="header" style={[s.pageTitle, { color: colors.text }]}>
                 Beranda
               </Text>
-              <GlassSurface material="home">
+              <GlassSurface>
                 <GlassButton
                   accessibilityLabel="Buka kalender keuangan"
                   onPress={() => router.push('/kalender')}
                 >
-                  <HomeIcon name="calendar" color={home.blue} />
+                  <HomeIcon name="calendar" color={colors.link} />
                 </GlassButton>
               </GlassSurface>
             </View>
             <FrostedCard home>
               <View style={s.balanceHeader}>
-                <Text style={[s.balanceLabel, { color: home.muted }]}>
+                <Text style={[s.balanceLabel, { color: colors.muted }]}>
                   {book.allocations.length ? 'Saldo dompet' : copy.balance}
                 </Text>
                 <Pressable
@@ -85,7 +84,7 @@ export default function Home() {
                   onPress={() => setBalanceHidden((hidden) => !hidden)}
                   style={({ pressed }) => [s.balanceToggle, pressed && s.pressed]}
                 >
-                  <HomeIcon name={balanceHidden ? 'eyeOff' : 'eye'} color={home.ink} size={16} />
+                  <HomeIcon name={balanceHidden ? 'eyeOff' : 'eye'} color={colors.text} size={16} />
                 </Pressable>
               </View>
               <Text
@@ -95,17 +94,17 @@ export default function Home() {
                 accessibilityLabel={balanceHidden ? 'Saldo disembunyikan' : undefined}
                 style={[
                   s.balance,
-                  { color: home.ink },
+                  { color: colors.text },
                   !balanceHidden &&
                     balance.length > 14 && { fontSize: balance.length > 18 ? 24 : 30 },
                 ]}
               >
                 {balanceHidden ? 'Rp ••••••' : balance}
               </Text>
-              <Text style={[s.period, { color: home.muted }]}>
+              <Text style={[s.period, { color: colors.muted }]}>
                 {demo ? copy.demo : 'Seluruh riwayat'}
               </Text>
-              <View style={[s.flows, { borderColor: home.line }]}>
+              <View style={[s.flows, { borderColor: colors.line }]}>
                 <MetricCard kind="income" amount={summary.income} />
                 <MetricCard kind="expense" amount={summary.expense} />
               </View>
@@ -118,10 +117,10 @@ export default function Home() {
                   onPress={() => router.push(href)}
                   style={s.action}
                 >
-                  <GlassSurface material="home" style={s.actionCircle} accessible={false}>
-                    <HomeIcon name={icon} size={16} color={home.blue} />
+                  <GlassSurface style={s.actionCircle} accessible={false}>
+                    <HomeIcon name={icon} size={16} color={colors.link} />
                   </GlassSurface>
-                  <Text style={[s.actionLabel, { color: home.ink }]}>{caption}</Text>
+                  <Text style={[s.actionLabel, { color: colors.text }]}>{caption}</Text>
                 </GlassButton>
               ))}
             </View>
@@ -172,7 +171,7 @@ export default function Home() {
                   ))}
                 </View>
               ) : (
-                <Text style={s.empty}>{copy.noExpenses}</Text>
+                <EmptyState title={copy.noExpenses} />
               )}
             </View>
             <View style={s.section}>
@@ -182,32 +181,21 @@ export default function Home() {
                 onPress={() => router.push('/dompet')}
               />
               {book.wallets.map((wallet) => (
-                <Pressable
+                <HomeRow
                   key={wallet.id}
-                  accessibilityRole="button"
+                  icon="wallet"
+                  title={wallet.name}
+                  caption={walletTypes[wallet.type] + (wallet.archived ? ' · Arsip' : '')}
+                  value={formatRupiah(summary.balances.get(wallet.id) ?? 0)}
                   onPress={() =>
                     router.push({ pathname: '/riwayat', params: { wallet: wallet.id } })
                   }
-                  style={({ pressed }) => [s.wallet, pressed && s.pressed]}
-                >
-                  <Text style={[ui.text, s.walletName]}>
-                    {wallet.icon}　{wallet.name}
-                    {wallet.archived ? ' · Arsip' : ''}
-                  </Text>
-                  <Text style={s.walletAmount}>
-                    {formatRupiah(summary.balances.get(wallet.id) ?? 0)}
-                  </Text>
-                </Pressable>
+                />
               ))}
             </View>
-            <View style={s.section}>
-              <Text accessibilityRole="header" style={s.sectionTitle}>
-                Ringkasan keuangan
-              </Text>
-              <BudgetSummary compact />
-              <PlanningSummary />
-              <UpcomingSummary />
-            </View>
+            <BudgetSummary compact />
+            <PlanningSummary />
+            <UpcomingSummary />
           </View>
         </ScrollView>
         <PrimaryNavigation selected="home" />
@@ -220,19 +208,19 @@ const s = StyleSheet.create({
   page: { flex: 1, alignItems: 'center' },
   phone: { width: '100%', maxWidth: 460, flex: 1 },
   scroll: { flex: 1 },
-  hero: { paddingHorizontal: space.xl, gap: 6 },
+  hero: { paddingHorizontal: space.lg, gap: 6 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    minHeight: 44,
+    minHeight: glass.target,
   },
   pageTitle: { ...type.page, fontSize: 24, fontWeight: '600', letterSpacing: -0.7, flexShrink: 1 },
   balanceHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   balanceLabel: { ...type.secondary, fontSize: 12, fontWeight: '600', flexShrink: 1 },
   balanceToggle: {
-    width: 44,
-    minHeight: 44,
+    width: glass.target,
+    minHeight: glass.target,
     marginVertical: -8,
     marginRight: -8,
     alignItems: 'center',
@@ -257,31 +245,14 @@ const s = StyleSheet.create({
   },
   actionCircle: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
   actionLabel: { ...type.secondary, fontSize: 11, fontWeight: '600', textAlign: 'center' },
-  panel: { paddingHorizontal: space.xl, paddingBottom: space.md, gap: space.md },
+  panel: { paddingHorizontal: space.lg, paddingBottom: space.md, gap: space.md },
   section: { gap: 6 },
   rows: { gap: 0 },
-  sectionTitle: { ...type.section, color: colors.text },
   rings: {
     flexWrap: 'wrap',
     flexDirection: 'row',
     gap: 6,
-    padding: 12,
-    borderRadius: 22,
-    backgroundColor: colors.dock,
+    paddingVertical: space.xs,
   },
-  empty: { ...type.secondary, color: colors.muted },
-  wallet: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    minHeight: glass.target,
-    gap: 8,
-    padding: 16,
-    borderRadius: 20,
-    backgroundColor: colors.dock,
-  },
-  walletName: { flexShrink: 1 },
-  walletAmount: { ...type.money, flexShrink: 1, color: colors.text },
   pressed: { opacity: 0.7 },
 });

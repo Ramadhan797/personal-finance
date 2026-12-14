@@ -1,3 +1,4 @@
+import '../design/glassStyles';
 import { useAppearance } from '../design/ThemeProvider';
 import { createContext, useContext, useEffect, useState } from 'react';
 import {
@@ -15,8 +16,6 @@ import {
   isGlassEffectAPIAvailable,
   isLiquidGlassAvailable,
 } from 'expo-glass-effect';
-import { useHomeGlass } from '../design/homeGlass';
-import { LinearGradient } from 'expo-linear-gradient';
 import { glass, colors, light, dark } from '../design/theme';
 
 const GlassEnabled = createContext<boolean | undefined>(undefined);
@@ -88,48 +87,44 @@ export function GlassContainer({ children, ...props }: ViewProps) {
 export function GlassSurface({
   style,
   children,
-  material,
+  material = 'control',
   ...props
-}: ViewProps & { material?: 'home' | 'homeTinted' }) {
+}: ViewProps & { material?: 'control' | 'tinted' | 'frosted' }) {
   const enabled = useNativeGlass(useContext(GlassEnabled));
   const { scheme } = useAppearance();
   const palette = scheme === 'dark' ? dark : light;
-  const home = useHomeGlass();
-  const tinted = material === 'homeTinted';
+  const web = Platform.OS === 'web';
+  const tint =
+    material === 'tinted'
+      ? palette.glassTint
+      : material === 'frosted'
+        ? palette.glassFrost
+        : palette.glassControl;
+  const solid =
+    material === 'tinted' ? colors.tintSolid : material === 'frosted' ? colors.frost : colors.glass;
+  const radius = StyleSheet.flatten(style)?.borderRadius ?? glass.radius.surface;
+  const webProps = web ? { dataSet: { financeGlass: material } } : {};
 
   return (
     <View
       {...props}
+      {...webProps}
       style={[
         styles.surface,
-        { boxShadow: material ? home.shadow : palette.shadow },
-        material && { borderColor: home.line, backgroundColor: home.dock, overflow: 'visible' },
-        enabled && styles.nativeSurface,
+        !web && { backgroundColor: enabled ? 'transparent' : solid, boxShadow: palette.shadow },
         style,
       ]}
     >
-      {!enabled && material && (
-        <View pointerEvents="none" accessible={false} style={styles.materialLayer}>
-          <LinearGradient
-            colors={tinted ? [home.edge, home.tint] : [home.edge, home.dock]}
-            start={{ x: 0.15, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-        </View>
-      )}
       {enabled && (
-        <>
-          <GlassView
-            accessible={false}
-            pointerEvents="none"
-            style={styles.effect}
-            colorScheme={scheme}
-            glassEffectStyle={'regular'}
-            tintColor={tinted ? home.tint : material ? home.dock : palette.glass + '40'}
-            isInteractive={false}
-          />
-        </>
+        <GlassView
+          accessible={false}
+          pointerEvents="none"
+          style={[StyleSheet.absoluteFill, { borderRadius: radius }]}
+          colorScheme={scheme}
+          glassEffectStyle="regular"
+          tintColor={tint}
+          isInteractive={false}
+        />
       )}
       {children}
     </View>
@@ -152,21 +147,8 @@ export function GlassButton({ style, ...props }: PressableProps) {
 
 const styles = StyleSheet.create({
   surface: {
-    backgroundColor: colors.glass,
-    borderColor: colors.separator,
-    borderWidth: 1,
-    borderRadius: glass.radius.surface,
-    overflow: 'hidden',
-  },
-  nativeSurface: { backgroundColor: 'transparent' },
-
-  materialLayer: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: glass.radius.surface,
-    overflow: 'hidden',
-  },
-  effect: {
-    ...StyleSheet.absoluteFill,
+    borderColor: colors.line,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: glass.radius.surface,
   },
   button: {

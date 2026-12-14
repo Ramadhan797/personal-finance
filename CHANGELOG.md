@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Apple Glass 3.2 · Sistem desain
+
+Satu palet adaptif menyelaraskan Beranda, Statistik dan dock utama. Beranda menata dompet, anggaran, perencanaan, agenda dan keadaan kosong dalam baris berikon dan bagian dengan pemisah. Material web memakai blur latar dengan fallback aksesibel.
+
 ## Redesign R3 · Statistik
 
 Statistik mengadopsi tampilan Apple Glass 3.1. Grafik tren memakai batang interaktif dengan nominal persis dan tautan riwayat untuk periode terpilih. Filter dan perhitungan analitik tetap sama.

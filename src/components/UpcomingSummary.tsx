@@ -1,7 +1,9 @@
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
-import { Button, ui } from './controls';
+import { ui } from './controls';
+import { HomeRow, HomeSection } from './HomeRows';
+import { EmptyState } from './HomeCards';
 import { upcoming, itemStatus, estimated, kindLabels, totalAmount } from '../domain/scheduleView';
 import { formatRupiah as rp } from '../utils/rupiah';
 import { dueAt, indexFrom, latest } from '../domain/recurrence';
@@ -20,23 +22,23 @@ export function UpcomingSummary() {
       : n;
   }, 0n);
   return (
-    <View style={ui.card}>
-      <Text style={ui.title}>Agenda keuangan</Text>
+    <HomeSection title="Agenda keuangan">
       {items.slice(0, 3).map((x) => (
-        <Text key={x.id} style={ui.text}>
-          {x.due} · {kindLabels[x.rule.kind]} {rp(totalAmount(x.rule))} · {x.rule.title} ·{' '}
-          {itemStatus(x, day)}
-        </Text>
+        <HomeRow
+          key={x.id}
+          icon="calendar"
+          title={x.rule.title}
+          caption={x.due + ' · ' + kindLabels[x.rule.kind] + ' · ' + itemStatus(x, day)}
+          value={rp(totalAmount(x.rule))}
+        />
       ))}
-      {!items.length && <Text style={ui.muted}>Belum ada pengingat jatuh tempo.</Text>}
+      {!items.length && <EmptyState title="Belum ada pengingat jatuh tempo." />}
       {cost > 0n && (
         <Text style={ui.muted}>Estimasi langganan aktif {estimateText(cost)}/bulan</Text>
       )}
-      <View style={ui.wrap}>
-        <Button label="Kalender keuangan" onPress={() => router.push('/kalender')} />
-        <Button label="Tagihan mendatang" onPress={() => router.push('/tagihan')} />
-      </View>
-      <Button label="Transaksi berulang" onPress={() => router.push('/jadwal')} />
-    </View>
+      <HomeRow icon="calendar" title="Kalender keuangan" onPress={() => router.push('/kalender')} />
+      <HomeRow icon="bill" title="Tagihan mendatang" onPress={() => router.push('/tagihan')} />
+      <HomeRow icon="transfer" title="Transaksi berulang" onPress={() => router.push('/jadwal')} />
+    </HomeSection>
   );
 }

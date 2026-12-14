@@ -17,10 +17,8 @@ import {
 } from '../domain/analytics';
 import { movementLabels } from '../domain/catalog';
 
-import { useHomeGlass } from '../design/homeGlass';
 import { FrostedCard } from '../components/HomeCards';
 import { HomeIcon } from '../components/HomeIcon';
-import { Glyph } from '../components/Glyph';
 import { categorySymbol } from '../components/TransactionRow';
 import type { ComponentRef, ReactNode } from 'react';
 
@@ -78,7 +76,6 @@ function SliceRow({
   );
 }
 export default function Stats() {
-  const home = useHomeGlass();
   const { summary, book, today: now } = useHome();
   const [period, setPeriod] = useState<Period>('month');
   const [from, setFrom] = useState(dateKey(now).slice(0, 7) + '-01'),
@@ -122,7 +119,11 @@ export default function Stats() {
     book.categories.find((c) => c.id === category)?.name,
   ].filter(Boolean);
   return (
-    <Page title="Statistik" canvas={home.canvas} footer={<PrimaryNavigation selected="insight" />}>
+    <Page
+      title="Statistik"
+      canvas={colors.canvas}
+      footer={<PrimaryNavigation selected="insight" />}
+    >
       <View style={s.periodCard}>
         <View style={s.periodRow}>
           <View style={{ flex: 1 }}>
@@ -142,11 +143,11 @@ export default function Stats() {
             onPress={() => setFilters(!filters)}
             style={({ pressed }) => [
               s.filter,
-              { backgroundColor: home.selected },
+              { backgroundColor: colors.selected },
               pressed && s.pressed,
             ]}
           >
-            <Text style={[ui.label, { color: home.blue }]}>
+            <Text style={[ui.label, { color: colors.link }]}>
               {filters ? 'Tutup filter' : wallet || category ? 'Filter aktif' : 'Filter'}
             </Text>
           </Pressable>
@@ -202,7 +203,11 @@ export default function Stats() {
           <FrostedCard home>
             <Text style={ui.label}>Arus kas bersih</Text>
             <Text
-              style={[s.heroValue, rp(report.net).length > 16 && s.heroLong, { color: home.ink }]}
+              style={[
+                s.heroValue,
+                rp(report.net).length > 16 && s.heroLong,
+                { color: colors.text },
+              ]}
             >
               {rp(report.net)}
             </Text>
@@ -219,7 +224,9 @@ export default function Stats() {
                   onPress={() => history(k)}
                   style={({ pressed }) => [s.cashFlow, pressed && s.pressed]}
                 >
-                  <Text style={[ui.label, { color: k === 'income' ? home.income : home.muted }]}>
+                  <Text
+                    style={[ui.label, { color: k === 'income' ? colors.incomeText : colors.muted }]}
+                  >
                     {movementLabels[k]}　›
                   </Text>
                   <Text style={s.cashNumber}>{rp(report[k])}</Text>
@@ -238,7 +245,7 @@ export default function Stats() {
             <Text accessibilityRole="header" style={ui.title}>
               Tren pengeluaran
             </Text>
-            <View style={[s.segments, { backgroundColor: home.line }]}>
+            <View style={[s.segments, { backgroundColor: colors.line }]}>
               {(['day', 'week', 'month'] as const).map((v, i) => (
                 <Pressable
                   key={v}
@@ -246,7 +253,7 @@ export default function Stats() {
                   accessibilityState={{ selected: unit === v }}
                   style={({ pressed }) => [
                     s.segment,
-                    unit === v && { backgroundColor: home.card },
+                    unit === v && { backgroundColor: colors.glass },
                     pressed && s.pressed,
                   ]}
                   onPress={() => {
@@ -255,7 +262,9 @@ export default function Stats() {
                     selectBin(undefined);
                   }}
                 >
-                  <Text style={[s.segmentLabel, { color: unit === v ? home.blue : home.muted }]}>
+                  <Text
+                    style={[s.segmentLabel, { color: unit === v ? colors.link : colors.muted }]}
+                  >
                     {['Harian', 'Mingguan', 'Bulanan'][i]}
                   </Text>
                 </Pressable>
@@ -290,10 +299,10 @@ export default function Stats() {
                   style={({ pressed }) => [
                     s.bucket,
                     pressed && s.pressed,
-                    selected === bin && { backgroundColor: home.selected },
+                    selected === bin && { backgroundColor: colors.selected },
                   ]}
                 >
-                  <View style={[s.plot, { borderColor: home.line }]}>
+                  <View style={[s.plot, { borderColor: colors.line }]}>
                     <View
                       style={[
                         s.bar,
@@ -301,10 +310,10 @@ export default function Stats() {
                           height: Math.max(2, 66 * (bin.amount / max)),
                           backgroundColor:
                             selected === bin
-                              ? home.blue
+                              ? colors.link
                               : bin.amount
-                                ? home.chartIncome
-                                : home.chartExpense,
+                                ? colors.chartIncome
+                                : colors.chartExpense,
                         },
                       ]}
                     />
@@ -324,7 +333,7 @@ export default function Stats() {
                   })
                 }
               >
-                <Text style={{ color: home.blue }}>Lihat transaksi periode ini ›</Text>
+                <Text style={{ color: colors.link }}>Lihat transaksi periode ini ›</Text>
               </Pressable>
             )}
             <View style={ui.wrap}>
@@ -349,14 +358,14 @@ export default function Stats() {
                     label={c.name}
                     amount={c.amount}
                     share={(c.amount / report.expense) * 100}
-                    color={home.chartIncome}
+                    color={colors.chartIncome}
                     icon={
-                      <Glyph
+                      <HomeIcon
                         name={
                           categorySymbol(book.categories.find((item) => item.id === c.id)) ??
                           'expense'
                         }
-                        color={home.blue}
+                        color={colors.link}
                         size={16}
                       />
                     }
@@ -378,8 +387,8 @@ export default function Stats() {
                 label={w.name}
                 amount={w.amount}
                 share={(w.amount / report.expense) * 100}
-                color={home.chartIncome}
-                icon={<HomeIcon name="wallet" color={home.blue} size={16} />}
+                color={colors.chartIncome}
+                icon={<HomeIcon name="wallet" color={colors.link} size={16} />}
                 onPress={() => history('expense', { wallet: w.id })}
               />
             ))}

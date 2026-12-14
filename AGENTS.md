@@ -5,7 +5,7 @@ Berlaku untuk seluruh repositori dan setiap fase pengembangan.
 - Bangun untuk iPhone dengan Expo, React Native, Expo Router dan TypeScript strict. Gunakan npm dan satu package-lock.json. Pasang modul native melalui npx expo install.
 - Seluruh fungsi inti harus bekerja setelah instalasi tanpa jaringan, hosting, akun cloud, atau backend wajib. SQLite pada perangkat adalah sumber data keuangan.
 - Jaga privasi. Hindari telemetri transaksi, log nominal atau catatan, kunci API tertanam, dan pengiriman data ke model eksternal. Simpan rahasia kecil di SecureStore.
-- Ikuti arah Apple Native Premium Fintech yang disetujui. Gunakan Beranda R1.1 sebagai acuan visual, token di `src/design/theme.ts`, tema Sistem/Terang/Gelap, tipografi sistem iOS, dan Liquid Glass dengan fallback yang aksesibel. Catat asal token dan pastikan izin distribusi sebelum memasukkan aset pihak ketiga.
+- Ikuti arah Apple Native Premium Fintech yang disetujui. Gunakan Beranda Apple Glass 3.2 sebagai acuan visual, token di `src/design/theme.ts`, tema Sistem/Terang/Gelap, tipografi sistem iOS, dan Liquid Glass dengan fallback yang aksesibel. Catat asal token dan pastikan izin distribusi sebelum memasukkan aset pihak ketiga.
 - Gunakan Bahasa Indonesia, locale id-ID, zona waktu default Asia/Jakarta dan rupiah bulat. Format dan validasi masukan melalui utilitas terpusat.
 - Simpan kategori dan dompet sebagai data dinamis dengan ID stabil. Arsipkan entitas yang sudah memiliki riwayat. Jaga hubungan induk-anak dan cegah siklus saat menulis subkategori.
 - Hitung saldo, pengeluaran, pemasukan, transfer dan statistik secara deterministik dari buku transaksi. Periksa batas integer aman. Transfer antar-dompet harus atomik dan tidak dihitung sebagai pendapatan.
