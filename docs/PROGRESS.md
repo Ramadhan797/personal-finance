@@ -449,3 +449,7 @@ Basis `57c8dfd90c2d22345a51678827378a9837b75493`. Checkpoint implementasi `4322b
 TypeScript, ESLint, 105 tes repositori, ekspor web produksi dan showcase, ekspor bundle Hermes showcase iOS, serta regresi Chromium untuk showcase dan diagnostik lulus. Dashboard lolos di kedua tema pada lebar 390 dan 320 px. Chromium memeriksa nominal, lebar gulir, batas dock, inset simulasi atas 44 px dan bawah 34 px, tema, keyboard, serta isolasi penyimpanan. Empat tangkapan layar web berukuran 390 × 844. Expo Doctor lulus 18/20. Pemeriksaan skema Expo dan metadata React Native Directory terhambat akses jaringan.
 
 Tampilan Liquid Glass, SF Symbols, Dynamic Type dan VoiceOver masih perlu diperiksa pada perangkat. Build EAS tidak dijalankan. [Rute, verifikasi ulang, dan tangkapan layar](UI_SHOWCASE.md#financuy--hybrid-premium-fintech)
+
+### Handoff V0 · Violet Fintech V2.0
+
+Basis aplikasi `083f0610cf074b508603cf9d3104fe808a7e8fc0` pada `feat/ui-redesign`. Handoff memeriksa 14 SVG Page 2 di ukuran 390 × 844, mencatat skala Lato, token, gradien, kontur dan dock, serta memetakan tujuh keluarga layar ke inventaris 33 rute produksi. Chromium merender seluruh SVG secara offline dengan Lato. Kontras beberapa elemen tema terang perlu ditinjau, layar Dompet belum memiliki SVG, dan Rencana keuangan belum memiliki satu rute produksi. Izin distribusi ulang aset grafis belum terverifikasi. Implementasi visual belum dimulai. [Dokumen handoff](design/violet-fintech/README.md)
