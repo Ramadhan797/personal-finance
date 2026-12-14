@@ -8,6 +8,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  type ColorValue,
   Modal,
   KeyboardAvoidingView,
   Platform,
@@ -30,6 +31,7 @@ export function Page({
   footer,
   scroll = true,
   largeTitle = false,
+  canvas,
 }: {
   title: string;
   subtitle?: string;
@@ -40,11 +42,12 @@ export function Page({
   footer?: ReactNode;
   scroll?: boolean;
   largeTitle?: boolean;
+  canvas?: ColorValue;
 }) {
   const safe = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={ui.outer}>
-      <View style={[ui.phone, { paddingTop: safe.top }]}>
+      <View style={[ui.phone, { paddingTop: safe.top }, canvas === undefined ? undefined : { backgroundColor: canvas }]}>
         <View style={[ui.bar, { paddingLeft: 18 + safe.left, paddingRight: 18 + safe.right }]}>
           {!first && (
             <Pressable
@@ -68,6 +71,7 @@ export function Page({
         </View>
         {scroll ? (
           <ScrollView
+            showsVerticalScrollIndicator={!canvas}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[
               ui.body,

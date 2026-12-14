@@ -1,11 +1,10 @@
-import { useState, useMemo } from 'react';
-import { Text, View, Pressable, StyleSheet, Platform } from 'react-native';
-import Svg, { Circle, G, Polyline, Line } from 'react-native-svg';
+import { useState, useMemo, useRef } from 'react';
+import { Text, View, Pressable, StyleSheet, Platform, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useHome } from '../hooks/useHome';
 import { PrimaryNavigation } from '../components/PrimaryNavigation';
 import { Page, ui, Button, Field, Pick } from '../components/controls';
-import { colors, fonts, glass } from '../design/theme';
+import { colors, glass, type } from '../design/theme';
 import { formatRupiah as rp } from '../utils/rupiah';
 import {
   analyze,
@@ -16,7 +15,14 @@ import {
   type Interval,
   type Period,
 } from '../domain/analytics';
-import { palette, movementLabels } from '../domain/catalog';
+import { movementLabels } from '../domain/catalog';
+
+import { useHomeGlass } from '../design/homeGlass';
+import { FrostedCard } from '../components/HomeCards';
+import { HomeIcon } from '../components/HomeIcon';
+import { Glyph } from '../components/Glyph';
+import { categorySymbol } from '../components/TransactionRow';
+import type { ComponentRef, ReactNode } from 'react';
 
 const percent = (value: number) =>
   value.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
@@ -40,12 +46,14 @@ function SliceRow({
   share,
   color,
   onPress,
+  icon,
 }: {
   label: string;
   amount: number;
   share: number;
-  color: string;
+  color: import('react-native').ColorValue;
   onPress: () => void;
+  icon: ReactNode;
 }) {
   return (
     <Pressable
@@ -53,9 +61,11 @@ function SliceRow({
       onPress={onPress}
       style={({ pressed }) => [s.slice, { opacity: pressed ? 0.7 : 1 }]}
     >
+      <View style={[s.icon, { backgroundColor: colors.selected }]} aria-hidden>
+        {icon}
+      </View>
       <View style={s.sliceName}>
         <View style={s.row}>
-          <View style={[s.dot, { backgroundColor: color }]} />
           <Text style={[ui.text, s.flexText]}>{label}</Text>
           <Text style={ui.label}>{percent(share)}</Text>
         </View>
@@ -68,6 +78,7 @@ function SliceRow({
   );
 }
 export default function Stats() {
+  const home = useHomeGlass();
   const { summary, book, today: now } = useHome();
   const [period, setPeriod] = useState<Period>('month');
   const [from, setFrom] = useState(dateKey(now).slice(0, 7) + '-01'),
@@ -77,6 +88,8 @@ export default function Stats() {
     [filters, setFilters] = useState(false);
   const [unit, setUnit] = useState<Interval>('day'),
     [pages, setPages] = useState<number[]>([]);
+  const chartScroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [selection, selectBin] = useState<number>();
   const range = useMemo(() => periodRange(period, now, from, to), [period, now, from, to]);
   const report = useMemo(
     () => (range ? analyze(summary.entries, range, wallet, category, unit) : null),
@@ -99,25 +112,17 @@ export default function Stats() {
   }
   const bins = range && report ? trendPage(range, unit, report.trend, pages[pages.length - 1]) : [];
   const max = Math.max(1, ...bins.map((b) => b.amount));
-  const points = bins.map((b, i) => ({
-    x: 12 + (276 * i) / Math.max(1, bins.length - 1),
-    y: 85 - (72 * b.amount) / max,
-  }));
-  const keyColor = (i: number) => palette[i % palette.length];
-  const offsets: number[] = [];
-  let arcStart = 0;
-  const circumference = 2 * Math.PI * 47;
-  if (report)
-    for (const category of report.categories) {
-      offsets.push(arcStart);
-      arcStart += (category.amount / report.expense) * circumference;
-    }
+  const selected = bins.find((bin) => bin.start === selection);
+  const binLabel = (bin: (typeof bins)[number]) =>
+    dateKey(bin.start) === dateKey(bin.end - 1)
+      ? shortDate(bin.start)
+      : shortDate(bin.start) + ' – ' + shortDate(bin.end - 1);
   const scope = [
     book.wallets.find((w) => w.id === wallet)?.name,
     book.categories.find((c) => c.id === category)?.name,
   ].filter(Boolean);
   return (
-    <Page title="Statistik" footer={<PrimaryNavigation selected="insight" />}>
+    <Page title="Statistik" canvas={home.canvas} footer={<PrimaryNavigation selected="insight" />}>
       <View style={s.periodCard}>
         <View style={s.periodRow}>
           <View style={{ flex: 1 }}>
@@ -131,15 +136,25 @@ export default function Stats() {
               }}
             />
           </View>
-          <Button
-            label={filters ? 'Tutup filter' : wallet || category ? 'Filter aktif' : 'Filter'}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ expanded: filters }}
             onPress={() => setFilters(!filters)}
-          />
+            style={({ pressed }) => [
+              s.filter,
+              { backgroundColor: home.selected },
+              pressed && s.pressed,
+            ]}
+          >
+            <Text style={[ui.label, { color: home.blue }]}>
+              {filters ? 'Tutup filter' : wallet || category ? 'Filter aktif' : 'Filter'}
+            </Text>
+          </Pressable>
         </View>
         {!!scope.length && <Text style={ui.muted}>{scope.join(' · ')}</Text>}
       </View>
       {period === 'custom' && (
-        <View style={ui.card}>
+        <View style={s.section}>
           <Field
             label="Dari tanggal (WIB)"
             value={from}
@@ -159,7 +174,7 @@ export default function Stats() {
         </View>
       )}
       {filters && (
-        <View style={ui.card}>
+        <View style={s.section}>
           <Pick
             label="Dompet"
             value={wallet}
@@ -184,9 +199,11 @@ export default function Stats() {
         <Text style={ui.error}>Periksa rentang tanggal. Gunakan format YYYY-MM-DD.</Text>
       ) : (
         <>
-          <View style={[ui.card, s.hero]}>
+          <FrostedCard home>
             <Text style={ui.label}>Arus kas bersih</Text>
-            <Text style={[s.heroValue, rp(report.net).length > 16 && s.heroLong]}>
+            <Text
+              style={[s.heroValue, rp(report.net).length > 16 && s.heroLong, { color: home.ink }]}
+            >
               {rp(report.net)}
             </Text>
             <Text style={ui.muted}>
@@ -202,16 +219,14 @@ export default function Stats() {
                   onPress={() => history(k)}
                   style={({ pressed }) => [s.cashFlow, pressed && s.pressed]}
                 >
-                  <Text
-                    style={[ui.label, { color: k === 'income' ? colors.positive : colors.amber }]}
-                  >
+                  <Text style={[ui.label, { color: k === 'income' ? home.income : home.muted }]}>
                     {movementLabels[k]}　›
                   </Text>
                   <Text style={s.cashNumber}>{rp(report[k])}</Text>
                 </Pressable>
               ))}
             </View>
-          </View>
+          </FrostedCard>
           <View style={s.row}>
             <Metric label="Rata-rata per hari" value={rp(report.daily)} />
             <Metric
@@ -219,57 +234,132 @@ export default function Stats() {
               value={report.savingsRate === null ? '—' : percent(report.savingsRate)}
             />
           </View>
-          <View style={ui.card}>
-            <Text style={ui.title}>Komposisi pengeluaran</Text>
+          <View style={s.section}>
+            <Text accessibilityRole="header" style={ui.title}>
+              Tren pengeluaran
+            </Text>
+            <View style={[s.segments, { backgroundColor: home.line }]}>
+              {(['day', 'week', 'month'] as const).map((v, i) => (
+                <Pressable
+                  key={v}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: unit === v }}
+                  style={({ pressed }) => [
+                    s.segment,
+                    unit === v && { backgroundColor: home.card },
+                    pressed && s.pressed,
+                  ]}
+                  onPress={() => {
+                    setUnit(v);
+                    setPages([]);
+                    selectBin(undefined);
+                  }}
+                >
+                  <Text style={[s.segmentLabel, { color: unit === v ? home.blue : home.muted }]}>
+                    {['Harian', 'Mingguan', 'Bulanan'][i]}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={s.trendSummary} accessibilityLiveRegion="polite" aria-live="polite">
+              <Text style={ui.muted}>
+                {selected ? binLabel(selected) + ' · WIB' : 'Puncak pada tampilan ini'}
+              </Text>
+              <Text style={s.number}>
+                {rp(selected?.amount ?? Math.max(0, ...bins.map((b) => b.amount)))}
+              </Text>
+            </View>
+            {report.expense === 0 && (
+              <Text style={ui.muted}>Belum ada tren pengeluaran untuk periode ini.</Text>
+            )}
+            <ScrollView
+              key={unit + ':' + bins[0]?.start + ':' + bins.at(-1)?.end}
+              ref={chartScroll}
+              onContentSizeChange={() => chartScroll.current?.scrollToEnd({ animated: false })}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={s.bars}
+            >
+              {bins.map((bin) => (
+                <Pressable
+                  key={bin.start}
+                  accessibilityRole="button"
+                  accessibilityLabel={binLabel(bin) + ', ' + rp(bin.amount)}
+                  accessibilityState={{ selected: selected === bin }}
+                  onPress={() => selectBin(bin.start)}
+                  style={({ pressed }) => [
+                    s.bucket,
+                    pressed && s.pressed,
+                    selected === bin && { backgroundColor: home.selected },
+                  ]}
+                >
+                  <View style={[s.plot, { borderColor: home.line }]}>
+                    <View
+                      style={[
+                        s.bar,
+                        {
+                          height: Math.max(2, 66 * (bin.amount / max)),
+                          backgroundColor:
+                            selected === bin
+                              ? home.blue
+                              : bin.amount
+                                ? home.chartIncome
+                                : home.chartExpense,
+                        },
+                      ]}
+                    />
+                  </View>
+                  <Text style={s.tick}>{shortDate(bin.start)}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+            {selected && (
+              <Pressable
+                accessibilityRole="button"
+                style={s.link}
+                onPress={() =>
+                  history('expense', {
+                    from: dateKey(selected.start),
+                    to: dateKey(selected.end - 1),
+                  })
+                }
+              >
+                <Text style={{ color: home.blue }}>Lihat transaksi periode ini ›</Text>
+              </Pressable>
+            )}
+            <View style={ui.wrap}>
+              {bins[0]?.start > range.start && (
+                <Button label="Sebelumnya" onPress={() => setPages([...pages, bins[0].start])} />
+              )}
+              {pages.length > 0 && (
+                <Button label="Berikutnya" onPress={() => setPages(pages.slice(0, -1))} />
+              )}
+            </View>
+          </View>
+          <View style={s.section}>
+            <Text accessibilityRole="header" style={ui.title}>
+              Komposisi pengeluaran
+            </Text>
             {report.expense > 0 ? (
               <>
-                <View
-                  style={s.donut}
-                  aria-hidden
-                  accessibilityElementsHidden
-                  importantForAccessibility="no-hide-descendants"
-                >
-                  <Svg width={138} height={138} viewBox="0 0 120 120">
-                    <Circle
-                      cx={60}
-                      cy={60}
-                      r={47}
-                      fill="none"
-                      stroke={colors.ring}
-                      strokeWidth={12}
-                    />
-                    <G transform="rotate(-90 60 60)">
-                      {report.categories.map((c, i) => {
-                        const arc = (c.amount / report.expense) * circumference,
-                          offset = offsets[i];
-                        return (
-                          <Circle
-                            key={c.id}
-                            cx={60}
-                            cy={60}
-                            r={47}
-                            fill="none"
-                            strokeWidth={12}
-                            stroke={keyColor(i)}
-                            strokeDasharray={[arc, circumference]}
-                            strokeDashoffset={-offset}
-                          />
-                        );
-                      })}
-                    </G>
-                  </Svg>
-                  <View pointerEvents="none" style={s.center}>
-                    <Text style={s.number}>{report.categories.length}</Text>
-                    <Text style={ui.muted}>kategori</Text>
-                  </View>
-                </View>
-                {report.categories.map((c, i) => (
+                <Text style={ui.muted}>{report.categories.length} kategori</Text>
+                {report.categories.map((c) => (
                   <SliceRow
                     key={c.id}
                     label={c.name}
                     amount={c.amount}
                     share={(c.amount / report.expense) * 100}
-                    color={keyColor(i)}
+                    color={home.chartIncome}
+                    icon={
+                      <Glyph
+                        name={
+                          categorySymbol(book.categories.find((item) => item.id === c.id)) ??
+                          'expense'
+                        }
+                        color={home.blue}
+                        size={16}
+                      />
+                    }
                     onPress={() => history('expense', { category: c.id })}
                   />
                 ))}
@@ -278,22 +368,27 @@ export default function Stats() {
               <Text style={ui.muted}>Belum ada pengeluaran pada periode ini.</Text>
             )}
           </View>
-          <View style={ui.card}>
-            <Text style={ui.title}>Pengeluaran per dompet</Text>
-            {report.wallets.map((w, i) => (
+          <View style={s.section}>
+            <Text accessibilityRole="header" style={ui.title}>
+              Pengeluaran per dompet
+            </Text>
+            {report.wallets.map((w) => (
               <SliceRow
                 key={w.id}
                 label={w.name}
                 amount={w.amount}
                 share={(w.amount / report.expense) * 100}
-                color={keyColor(i)}
+                color={home.chartIncome}
+                icon={<HomeIcon name="wallet" color={home.blue} size={16} />}
                 onPress={() => history('expense', { wallet: w.id })}
               />
             ))}
             {!report.wallets.length && <Text style={ui.muted}>Belum ada pengeluaran.</Text>}
           </View>
-          <View style={ui.card}>
-            <Text style={ui.title}>Pemasukan dan pengeluaran</Text>
+          <View style={s.section}>
+            <Text accessibilityRole="header" style={ui.title}>
+              Pemasukan dan pengeluaran
+            </Text>
             <Text style={ui.muted}>{report.count} transaksi</Text>
             {(['income', 'expense'] as const).map((k) => (
               <Pressable
@@ -321,97 +416,19 @@ export default function Stats() {
               </Pressable>
             ))}
           </View>
-          <View style={ui.card}>
+          <View style={s.section}>
             <Text accessibilityRole="header" style={ui.title}>
-              Tren pengeluaran
+              Perbandingan antarbulan
             </Text>
-            <View style={ui.wrap}>
-              {(['day', 'week', 'month'] as const).map((v, i) => (
-                <Button
-                  key={v}
-                  primary={unit === v}
-                  selected={unit === v}
-                  label={['Harian', 'Mingguan', 'Bulanan'][i]}
-                  onPress={() => {
-                    setUnit(v);
-                    setPages([]);
-                  }}
-                />
-              ))}
-            </View>
-            {report.expense > 0 ? (
-              <>
-                <Text style={ui.muted}>
-                  Puncak pada tampilan ini {rp(Math.max(0, ...bins.map((b) => b.amount)))}
-                </Text>
-                <Svg aria-hidden accessible={false} width="100%" height={110} viewBox="0 0 300 100">
-                  <Line
-                    x1={8}
-                    x2={292}
-                    y1={13}
-                    y2={13}
-                    stroke={colors.line}
-                    strokeDasharray="4 4"
-                  />
-                  <Line
-                    x1={8}
-                    x2={292}
-                    y1={49}
-                    y2={49}
-                    stroke={colors.line}
-                    strokeDasharray="4 4"
-                  />
-                  <Line x1={8} x2={292} y1={85} y2={85} stroke={colors.line} />
-                  <Polyline
-                    points={points.map((p) => p.x + ',' + p.y).join(' ')}
-                    fill="none"
-                    stroke={colors.gold}
-                    strokeWidth={3}
-                  />
-                  {points.map((p, i) => (
-                    <Circle key={i} cx={p.x} cy={p.y} r={4} fill={colors.gold} />
-                  ))}
-                </Svg>
-              </>
-            ) : (
-              <Text style={ui.muted}>Belum ada tren pengeluaran untuk periode ini.</Text>
-            )}
-            {bins.map((b) => (
-              <Pressable
-                accessibilityRole="button"
-                key={b.start}
-                style={s.slice}
-                onPress={() =>
-                  history('expense', { from: dateKey(b.start), to: dateKey(b.end - 1) })
-                }
-              >
-                <Text style={ui.muted}>
-                  {shortDate(b.start)}
-                  {dateKey(b.end - 1) !== dateKey(b.start) ? ' – ' + shortDate(b.end - 1) : ''}
-                </Text>
-                <Text style={[ui.text, s.sliceAmount]}>{rp(b.amount)} ›</Text>
-              </Pressable>
-            ))}
-            <View style={ui.wrap}>
-              {bins[0]?.start > range.start && (
-                <Button label="Sebelumnya" onPress={() => setPages([...pages, bins[0].start])} />
-              )}
-              {pages.length > 0 && (
-                <Button label="Berikutnya" onPress={() => setPages(pages.slice(0, -1))} />
-              )}
-            </View>
-          </View>
-          <View style={ui.card}>
-            <Text style={ui.title}>Perbandingan antarbulan</Text>
             <Text style={ui.muted}>
               {shortDate(report.comparison.currentStart)} – {shortDate(range.end - 1)} dibanding{' '}
               {shortDate(report.comparison.previousStart)} –{' '}
               {shortDate(report.comparison.previousEnd - 1)}
             </Text>
             {(['income', 'expense'] as const).map((k) => (
-              <View key={k} style={{ gap: 4 }}>
+              <View key={k} style={s.comparison}>
                 <Text style={ui.label}>{movementLabels[k]}</Text>
-                <Text style={ui.text}>
+                <Text style={s.cashNumber}>
                   {rp(report.comparison.previous[k])} → {rp(report.comparison.current[k])}
                 </Text>
                 <Text style={ui.muted}>
@@ -426,27 +443,50 @@ export default function Stats() {
   );
 }
 const s = StyleSheet.create({
-  hero: { backgroundColor: colors.panel, padding: 20 },
-  heroValue: { fontSize: 32, ...fonts.heading, color: colors.gold },
+  heroValue: {
+    ...type.money,
+    fontSize: 35,
+    letterSpacing: -0.8,
+    ...Platform.select({ web: { overflowWrap: 'anywhere' } }),
+  },
   heroLong: { fontSize: 23 },
-  periodCard: { borderWidth: 1, borderColor: colors.line, borderRadius: 18, padding: 10, gap: 6 },
+  periodCard: { gap: 6 },
+  filter: {
+    minHeight: glass.target,
+    paddingHorizontal: 13,
+    borderRadius: 12,
+    justifyContent: 'center',
+  },
+  segments: { flexDirection: 'row', flexWrap: 'wrap', padding: 3, borderRadius: 14 },
+  segment: {
+    flexGrow: 1,
+    minHeight: glass.target,
+    paddingHorizontal: 9,
+    justifyContent: 'center',
+    borderRadius: 11,
+  },
+  segmentLabel: { fontSize: 13, fontWeight: '600', textAlign: 'center' },
   periodRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   cashFlow: {
-    backgroundColor: colors.dock,
-    borderRadius: 14,
-    padding: 10,
+    paddingVertical: 5,
     flex: 1,
     minWidth: 0,
     minHeight: glass.target,
     gap: 4,
   },
   cashNumber: {
-    ...fonts.bold,
+    ...type.money,
     color: colors.text,
     fontSize: 15,
     ...Platform.select({ web: { overflowWrap: 'anywhere' } }),
   },
   pressed: { opacity: 0.75 },
+  comparison: {
+    gap: 3,
+    paddingVertical: 6,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+  },
   compareRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -455,22 +495,43 @@ const s = StyleSheet.create({
   },
   flexText: { flexShrink: 1 },
   sliceName: { flex: 1, minWidth: 0, gap: 6 },
-  sliceAmount: { flexShrink: 1, maxWidth: '53%', textAlign: 'right' },
+  sliceAmount: {
+    flexShrink: 1,
+    maxWidth: '49%',
+    textAlign: 'right',
+    ...type.money,
+    fontSize: 14,
+    ...Platform.select({ web: { overflowWrap: 'anywhere' } }),
+  },
   share: { height: '100%', borderRadius: 4 },
   divider: { height: 1, backgroundColor: colors.line, marginVertical: 5 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  number: { ...fonts.bold, color: colors.text, fontSize: 18 },
+  number: { ...type.money, color: colors.text, fontSize: 18 },
   metric: {
     flex: 1,
     minWidth: 0,
-    padding: 14,
-    gap: 6,
-    backgroundColor: colors.dock,
-    borderRadius: 18,
+    paddingVertical: 4,
+    gap: 4,
   },
-  donut: { alignSelf: 'center', marginVertical: 6 },
-  center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-  dot: { height: 8, width: 8, borderRadius: 4 },
+  section: {
+    gap: 9,
+    paddingTop: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.line,
+  },
+  icon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  trendSummary: { gap: 2, paddingTop: 3 },
+  bars: { flexGrow: 1, gap: 3 },
+  bucket: { minWidth: 44, maxWidth: 70, flexGrow: 1, padding: 4, borderRadius: 9, gap: 4 },
+  plot: {
+    height: 70,
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
+  bar: { width: '56%', borderRadius: 5 },
+  tick: { textAlign: 'center', fontSize: 10, color: colors.muted },
+  link: { minHeight: glass.target, justifyContent: 'center' },
   slice: {
     minHeight: glass.target,
     paddingVertical: 7,
@@ -481,5 +542,5 @@ const s = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: colors.line,
   },
-  track: { backgroundColor: colors.line, height: 7, borderRadius: 4 },
+  track: { backgroundColor: colors.line, height: 4, borderRadius: 4 },
 });

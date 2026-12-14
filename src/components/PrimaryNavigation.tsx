@@ -19,7 +19,7 @@ type Destination = keyof typeof destinations;
 const keys = Object.keys(destinations) as Destination[];
 
 export function PrimaryNavigation({ selected }: { selected: Destination }) {
-  const appleGlass = selected === 'home';
+  const appleGlass = selected === 'home' || selected === 'insight';
   const home = useHomeGlass();
   const { fontScale } = useWindowDimensions();
   const { bottom, left, right } = useSafeAreaInsets();

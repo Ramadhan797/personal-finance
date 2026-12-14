@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## Redesign R3 · Statistik
+
+Statistik mengadopsi tampilan Apple Glass 3.1. Grafik tren memakai batang interaktif dengan nominal persis dan tautan riwayat untuk periode terpilih. Filter dan perhitungan analitik tetap sama.
+
 ## Apple Glass 3.1 · Beranda produksi
 
 Beranda memakai palet Apple White dan Midnight Dark, kartu saldo frosted, kontrol untuk menyembunyikan nominal saldo utama, pintasan bundar, dan grafik batang berpasangan dengan detail harian WIB. Dock dan tombol tambah mengambang di luar area gulir. Baris transaksi terbaru memakai simbol kategori dan tampilan yang lebih ringkas.

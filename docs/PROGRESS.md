@@ -401,3 +401,9 @@ Preview lokal mengembalikan HTTP 200. Portal Cloud memerlukan sesi pemilik dan m
 Basis `cd00ed0f1859b9ffdb01e6e4ebe1e8eb2e131a6d` di `feat/ui-redesign`. Ringkasan saldo awal memakai `typography.money` dari token tema, sehingga `type` tetap merujuk pada jenis dompet di formulir. TS2339 dan peringatan lint terkait alias tipografi terselesaikan.
 
 TypeScript, ESLint, ekspor web produksi terisolasi, dan regresi Chromium di 390 × 844 serta 375 × 812 lulus. Regresi mencakup pembuatan dompet pertama dengan nominal panjang, penambahan dompet, serta pemilihan dompet untuk transfer. Pengujian memakai buku sintetis dan server terpisah dari preview aktif.
+
+## Redesign R3 · Statistik Apple Glass 3.1
+
+Basis `54c8a0956f54725bf6f5b83a601b68dfc636089f` pada `feat/ui-redesign`. Statistik memakai kanvas, kartu frosted, angka tabular dan dock Beranda 3.1. Komposisi kategori, dompet, dan perbandingan memakai bagian terintegrasi dengan pemisah tipis. Grafik batang memakai bucket analitik WIB yang sudah ada dan membuka tanggal terbaru pada halaman aktif. Pemilihan batang lewat sentuhan atau keyboard menampilkan nominal persis, termasuk Rp0. Tautan riwayat memakai batas bucket terpilih serta filter aktif. Pilihan periode, paginasi, metrik, dan perhitungan tetap sama.
+
+TypeScript, ESLint, ekspor web produksi, dan lima tes analitik lulus. Chromium lulus dalam empat kombinasi tema dan ukuran 390 × 844 serta 375 × 812. Cakupan mencakup nominal Rp750.000.000.250.000, skala teks web 200%, nilai batang, periode khusus, filter, paginasi, dan tautan riwayat. Regresi PIN lulus untuk sepuluh tautan langsung, termasuk Statistik. Preview aktif lulus lewat data sintetis dan rute Statistik. Portal eksternal mengembalikan HTTP 401 tanpa sesi pemilik. Glass browser memakai fallback. Liquid Glass, SF Symbols, VoiceOver dan Dynamic Type masih perlu verifikasi di iPhone. [Terang](media/redesign-r3/terang.png) · [Gelap](media/redesign-r3/gelap.png)

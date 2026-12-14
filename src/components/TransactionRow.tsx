@@ -35,6 +35,11 @@ const savedSymbols = new Map<string, SymbolName>([
   ['▣', 'wallet'],
 ]);
 
+export function categorySymbol(category?: Category) {
+  return category &&
+    (categorySymbols.get(nameKey(category.name)) ?? savedSymbols.get(category.icon ?? ''));
+}
+
 export function TransactionRow({
   compact = false,
   homeDensity = false,
@@ -66,9 +71,7 @@ export function TransactionRow({
       : positive
         ? colors.incomeText
         : colors.expense;
-  const symbol =
-    category &&
-    (categorySymbols.get(nameKey(category.name)) ?? savedSymbols.get(category.icon ?? ''));
+  const symbol = categorySymbol(category);
   const savedIcon = category?.icon?.trim();
   const tint =
     category?.color && /^#[0-9a-f]{6}$/i.test(category.color)
