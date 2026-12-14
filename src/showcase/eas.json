@@ -1,0 +1,17 @@
+{
+  "cli": {
+    "version": "28.3.1",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "showcase-simulator": {
+      "distribution": "internal",
+      "node": "24.22.3",
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.2",
+        "simulator": true,
+        "buildConfiguration": "Release"
+      }
+    }
+  }
+}
