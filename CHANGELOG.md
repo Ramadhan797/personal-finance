@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## P3 · Soft Playful Fintech
+
+Showcase `/showcase/soft-playful` menampilkan Beranda P2.1, kartu organik, Lato lokal, kandidat maskot Fluent Fox 3D, dan dock concave dengan tombol tengah 74 poin. Palet terang/gelap menyertakan kandidat kontras untuk gradien hero dan grafik. Panel Statistik memperlihatkan segmen arus kas, donut pengeluaran, dan progres target menggunakan data sintetis.
+
 ## V1.1 · Beranda Violet Fintech V2.0
 
 Showcase Beranda Violet menampilkan ilustrasi orisinal di kartu saldo dan carousel. Kartu arus kas memakai jumlah bulanan sintetis dan sparkline. Kandidat kontras dapat dibawa ke pratinjau dari diagnostik V1.

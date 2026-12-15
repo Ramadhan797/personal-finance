@@ -467,3 +467,7 @@ TypeScript, ESLint, 105 tes repositori, ekspor web produksi dan showcase, serta 
 ### P2.2 · Handoff Soft Playful dan sumber aset
 
 Basis `902feb30b0327319b85f11fc5cf2a378c3e38d18` pada `feat/ui-redesign`. Commit handoff ini mendokumentasikan 32 frame P2.1, geometri dan peta rute, audit kontras, rencana implementasi, serta contact sheet. Enam aset Fluent dan sebelas SVG Lucide lolos verifikasi sumber dan lisensi. Tiga font Lato lama tercatat di manifest. CDN kandidat 3dicons dan dua referensi Dribbble tidak dapat diakses dari Cloud. Persetujuan Finny, perlakuan kontras dan slot ilustrasi terbuka diperlukan sebelum implementasi. Perubahan terbatas pada dokumen dan aset handoff. [Handoff P2.2](design/soft-playful/DESIGN_SYSTEM.md)
+
+### P3 · Fondasi Soft Playful Fintech
+
+Basis `cdff5531890fc1cb2103da53ee9ec54d162e6779` pada `feat/ui-redesign`. Commit implementasi ini menambahkan `/showcase/soft-playful` dengan Beranda P2.1, kandidat Fluent Fox 3D dan kontras, panel grafik, progres, serta dock concave 74 pt. Data sintetis terisolasi dari produksi. Uji Chromium mencakup kedua tema pada lebar 320, 390 dan 430 serta byte aset dan font aktual. TypeScript, ESLint, 105 tes, ekspor web, dan ekspor bundle JS iOS lulus. Dua pemeriksaan jaringan Expo Doctor gagal (18/20). Persetujuan maskot dan pengujian pada iPhone masih terbuka. [Handoff dan tangkapan P3](design/soft-playful/SHOWCASE_P3.md)
