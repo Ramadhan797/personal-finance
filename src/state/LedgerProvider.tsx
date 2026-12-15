@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo, useCallback, type ReactNode } from 'react';
+import { useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
 import { router } from 'expo-router';
 import { AppState, Text, View, Pressable } from 'react-native';
 import { loadBook, commit } from '../repositories/ledger';
@@ -17,6 +17,9 @@ import { newAlerts } from '../domain/budgets';
 import { hasDue } from '../domain/recurrence';
 import { dateKey } from '../utils/jakarta';
 const demo = __DEV__ && process.env.EXPO_PUBLIC_MODE_DEMO === '1';
+function snapshot(book: Book) {
+  return { book, summary: overview(book) };
+}
 export function LedgerProvider({ children }: { children: ReactNode }) {
   const today = useJakartaDay();
   const [activation, setActivation] = useState(0);
@@ -28,16 +31,19 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     });
     return () => sub.remove();
   }, []);
-  const [book, setBook] = useState<Book | null>(null),
+  const [currentBook, setSnapshot] = useState<ReturnType<typeof snapshot> | null>(null),
     [error, setError] = useState(false),
     [attempt, setAttempt] = useState(0);
+  const book = currentBook?.book,
+    summary = currentBook?.summary;
   useEffect(() => {
     let active = true;
     const load = demo ? import('../dev/demoBook').then((m) => m.demoBook()) : loadBook();
     load
       .then((b) => {
-        overview(b);
-        if (active) setBook((current) => (current && current.revision >= b.revision ? current : b));
+        if (!active) return;
+        const next = snapshot(b);
+        setSnapshot((current) => (current && current.book.revision >= b.revision ? current : next));
       })
       .catch(() => {
         if (active) setError(true);
@@ -46,7 +52,6 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [attempt, activation]);
-  const summary = useMemo(() => (book ? overview(book) : null), [book]);
   const save = useCallback(
     async (command: Command, confirmation?: Confirmation) => {
       if (confirmation?.signal.aborted) throw new Error('Sesi telah berakhir.');
@@ -56,9 +61,12 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
         const updated = demo
           ? applyCommand(book, command, revision)
           : await commit(command, revision, confirmation?.signal);
-        setBook((current) => (current && current.revision > updated.revision ? current : updated));
+        const next = snapshot(updated);
+        setSnapshot((current) =>
+          current && current.book.revision > updated.revision ? current : next,
+        );
       } catch (e) {
-        if (!demo && !confirmation?.signal.aborted) setBook(await loadBook());
+        if (!demo && !confirmation?.signal.aborted) setSnapshot(snapshot(await loadBook()));
         throw e;
       }
     },
@@ -89,10 +97,11 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
       : commit(cmd, book.revision);
     sync
       .then((updated) => {
-        if (active)
-          setBook((current) =>
-            current && current.revision > updated.revision ? current : updated,
-          );
+        if (!active) return;
+        const next = snapshot(updated);
+        setSnapshot((current) =>
+          current && current.book.revision > updated.revision ? current : next,
+        );
       })
       .catch(async (error) => {
         if (!active || demo || error instanceof RestoreBusy) return;
@@ -100,7 +109,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
           const latest = await loadBook();
           if (active && latest.revision !== book.revision) {
             processed.current = '';
-            setBook(latest);
+            setSnapshot(snapshot(latest));
           } else if (active) setError(true);
         } catch {
           if (active) setError(true);
@@ -135,7 +144,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
         finish={(restored) => {
           if (restored) {
             router.dismissTo('/');
-            setBook(restored);
+            setSnapshot(snapshot(restored));
             processed.current = '';
           }
           setDestination(null);

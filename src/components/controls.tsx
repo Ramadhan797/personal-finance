@@ -1,6 +1,8 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import {
   View,
+  Keyboard,
+  type TextInputProps,
   Text,
   Pressable,
   TextInput,
@@ -25,6 +27,8 @@ export function Page({
   first = false,
   action,
   onBack,
+  footer,
+  scroll = true,
 }: {
   title: string;
   subtitle?: string;
@@ -32,12 +36,14 @@ export function Page({
   first?: boolean;
   action?: ReactNode;
   onBack?: () => void;
+  footer?: ReactNode;
+  scroll?: boolean;
 }) {
   const safe = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={ui.outer}>
       <View style={[ui.phone, { paddingTop: safe.top }]}>
-        <View style={ui.bar}>
+        <View style={[ui.bar, { paddingLeft: 18 + safe.left, paddingRight: 18 + safe.right }]}>
           {!first && (
             <Pressable
               accessibilityLabel="Kembali"
@@ -55,13 +61,25 @@ export function Page({
           </Text>
           {action}
         </View>
-        <ScrollView
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={[ui.body, { paddingBottom: 32 + safe.bottom }]}
-        >
-          {subtitle && <Text style={ui.muted}>{subtitle}</Text>}
-          {children}
-        </ScrollView>
+        {scroll ? (
+          <ScrollView
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={[
+              ui.body,
+              {
+                paddingLeft: 20 + safe.left,
+                paddingRight: 20 + safe.right,
+                paddingBottom: footer ? 18 : 32 + safe.bottom,
+              },
+            ]}
+          >
+            {subtitle && <Text style={ui.muted}>{subtitle}</Text>}
+            {children}
+          </ScrollView>
+        ) : (
+          children
+        )}
+        {footer}
       </View>
     </KeyboardAvoidingView>
   );
@@ -72,18 +90,21 @@ export function Button({
   primary = false,
   disabled = false,
   danger = false,
+  selected,
 }: {
   label: string;
   onPress: () => void;
   primary?: boolean;
   disabled?: boolean;
   danger?: boolean;
+  selected?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
-      accessibilityState={{ disabled }}
+      accessibilityState={{ disabled, selected }}
+      aria-pressed={Platform.OS === 'web' ? selected : undefined}
       onPress={onPress}
       style={({ pressed }) => [
         ui.button,
@@ -104,6 +125,9 @@ export function Field({
   numeric = false,
   placeholder,
   multiline = false,
+  inputMode,
+  onBlur,
+  inputStyle,
 }: {
   label: string;
   value: string;
@@ -111,6 +135,9 @@ export function Field({
   numeric?: boolean;
   placeholder?: string;
   multiline?: boolean;
+  inputMode?: TextInputProps['inputMode'];
+  onBlur?: TextInputProps['onBlur'];
+  inputStyle?: TextInputProps['style'];
 }) {
   return (
     <View style={ui.field}>
@@ -123,7 +150,9 @@ export function Field({
         onChangeText={onChange}
         placeholder={placeholder}
         multiline={multiline}
-        style={ui.input}
+        inputMode={inputMode}
+        onBlur={onBlur}
+        style={[ui.input, inputStyle]}
       />
     </View>
   );
@@ -131,40 +160,71 @@ export function Field({
 export interface Option {
   value: string;
   label: string;
+  color?: string | null;
 }
 export function Pick({
   label,
   value,
   options,
   onChange,
+  emptyMessage,
 }: {
   label: string;
   value: string;
   options: Option[];
+  emptyMessage?: string;
   onChange: (s: string) => void;
 }) {
   const [open, setOpen] = useState(false),
     [search, setSearch] = useState('');
   const safe = useSafeAreaInsets();
+  const valueId = useId();
+  const selected = options.find((option) => option.value === value);
+  const matching = options.filter((option) =>
+    option.label.toLocaleLowerCase('id').includes(search.trim().toLocaleLowerCase('id')),
+  );
   return (
     <View style={ui.field}>
       <Text style={ui.label}>{label}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
+        accessibilityState={{ expanded: open }}
+        aria-describedby={Platform.OS === 'web' ? valueId : undefined}
+        accessibilityHint={selected?.label ?? 'Belum dipilih'}
         onPress={() => {
+          if (Platform.OS !== 'web') Keyboard.dismiss();
           setSearch('');
           setOpen(true);
         }}
         style={[ui.input, ui.row]}
       >
-        <Text style={ui.text}>{options.find((o) => o.value === value)?.label ?? 'Pilih…'}</Text>
+        <Text nativeID={valueId} style={[ui.text, ui.choiceLabel]}>
+          {selected?.label ?? 'Pilih…'}
+        </Text>
         <Glyph name="chevron" size={16} color={c.muted} />
       </Pressable>
       {open && (
-        <Modal transparent animationType="fade" onRequestClose={() => setOpen(false)}>
-          <View style={ui.overlay}>
-            <View style={[ui.sheet, { paddingBottom: Math.max(safe.bottom, 20) }]}>
+        <Modal
+          transparent
+          animationType="none"
+          accessibilityLabel={label}
+          onRequestClose={() => setOpen(false)}
+        >
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            style={ui.overlay}
+          >
+            <View
+              style={[
+                ui.sheet,
+                {
+                  paddingBottom: Math.max(safe.bottom, 20),
+                  paddingLeft: 20 + safe.left,
+                  paddingRight: 20 + safe.right,
+                },
+              ]}
+            >
               <View style={ui.row}>
                 <Text style={ui.heading}>{label}</Text>
                 <Button label="Tutup" onPress={() => setOpen(false)} />
@@ -173,28 +233,32 @@ export function Pick({
                 <Field label="Cari pilihan" value={search} onChange={setSearch} />
               )}
               <ScrollView keyboardShouldPersistTaps="handled">
-                {options
-                  .filter((o) =>
-                    o.label.toLocaleLowerCase('id').includes(search.toLocaleLowerCase('id')),
-                  )
-                  .map((o) => (
-                    <Pressable
-                      key={o.value}
-                      accessibilityRole="button"
-                      onPress={() => {
-                        onChange(o.value);
-                        setOpen(false);
-                      }}
-                      style={ui.choice}
-                    >
-                      <Text style={[ui.text, value === o.value && { color: c.gold }]}>
-                        {o.label}
-                      </Text>
-                    </Pressable>
-                  ))}
+                {matching.length === 0 && (
+                  <Text style={ui.muted}>
+                    {(!options.length && emptyMessage) || 'Tidak ada pilihan yang sesuai.'}
+                  </Text>
+                )}
+                {matching.map((o) => (
+                  <Pressable
+                    key={o.value}
+                    accessibilityRole="button"
+                    onPress={() => {
+                      onChange(o.value);
+                      setOpen(false);
+                    }}
+                    accessibilityState={{ selected: value === o.value }}
+                    aria-pressed={Platform.OS === 'web' ? value === o.value : undefined}
+                    style={[ui.choice, o.color && ui.colorChoice]}
+                  >
+                    {!!o.color && <View style={[ui.choiceDot, { backgroundColor: o.color }]} />}
+                    <Text style={[ui.text, ui.choiceLabel, value === o.value && { color: c.gold }]}>
+                      {o.label}
+                    </Text>
+                  </Pressable>
+                ))}
               </ScrollView>
             </View>
-          </View>
+          </KeyboardAvoidingView>
         </Modal>
       )}
     </View>
@@ -218,7 +282,7 @@ export function useAction() {
       setBusy(false);
     }
   }
-  return { run, error, busy };
+  return { run, error, busy, clearError: () => setError('') };
 }
 export function Feedback({ message }: { message: string }) {
   return message ? (
@@ -247,7 +311,14 @@ export const ui = StyleSheet.create({
     borderColor: c.line,
   },
   back: { minWidth: 44, minHeight: 44, justifyContent: 'center' },
-  heading: { fontFamily: fonts.heading, fontSize: 23, color: c.text, flexShrink: 1 },
+  heading: {
+    fontFamily: fonts.heading,
+    fontSize: 23,
+    color: c.text,
+    flexShrink: 1,
+    minWidth: 0,
+    ...Platform.select({ web: { overflowWrap: 'anywhere' } }),
+  },
   body: { padding: 20, gap: 16 },
   field: { gap: 6 },
   label: { fontFamily: fonts.bold, color: c.muted, fontSize: 13 },
@@ -270,6 +341,7 @@ export const ui = StyleSheet.create({
   button: {
     borderRadius: 14,
     minHeight: 44,
+    minWidth: 44,
     paddingHorizontal: 14,
     paddingVertical: 11,
     justifyContent: 'center',
@@ -277,7 +349,7 @@ export const ui = StyleSheet.create({
     backgroundColor: c.panel,
   },
   primary: { backgroundColor: c.gold },
-  buttonText: { fontFamily: fonts.bold, color: c.text, fontSize: 14 },
+  buttonText: { fontFamily: fonts.bold, color: c.text, fontSize: 14, textAlign: 'center' },
   error: { color: '#FFB5B2', fontFamily: fonts.body },
   card: { padding: 16, borderRadius: 20, gap: 10, backgroundColor: c.dock },
   overlay: {
@@ -296,6 +368,9 @@ export const ui = StyleSheet.create({
     padding: 20,
     gap: 12,
   },
+  choiceLabel: { flexShrink: 1 },
+  colorChoice: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  choiceDot: { width: 10, height: 10, borderRadius: 5 },
   choice: { padding: 14, minHeight: 44, borderBottomWidth: 1, borderColor: c.line },
   accent: { fontSize: 26, fontFamily: fonts.bold, color: c.gold },
 });

@@ -68,6 +68,8 @@ def exercise(context, url, shots, width):
     btn("Detail Bahan bakar").click()
     page.wait_for_url("**/anggaran-detail?**")
     expect(text("Sisa Rp50.000")).to_be_visible()
+    meter = page.get_by_role("progressbar", name="Penggunaan anggaran Bahan bakar")
+    expect(meter).to_have_attribute("aria-valuetext", "90%")
     shot("detail")
     btn("Transaksi periode ini").click()
     expect(text("2 transaksi")).to_be_visible()

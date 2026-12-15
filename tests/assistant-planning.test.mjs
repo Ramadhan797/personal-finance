@@ -219,3 +219,13 @@ test('proyeksi akhir valid saat arus masuk menutup pembayaran besar', () => {
   schedule(book, 'keluar', 'expense', Number.MAX_SAFE_INTEGER, today);
   assert.equal(run(book, { kind: 'cash', days: 1 })['Proyeksi saldo akhir'], '−Rp2');
 });
+
+test('simulasi menerima entri hingga milidetik terakhir hari WIB', () => {
+  const book = setup(),
+    scenario = { kind: 'cash', days: 1 };
+  const tomorrow = Date.parse('2028-02-29T17:00:00Z');
+  entry(book, 'hari-ini', 'expense', 100, tomorrow - 1);
+  assert.equal(run(book, scenario)['Saldo dompet tercatat'], 'Rp999.900');
+  entry(book, 'besok', 'income', 100, tomorrow);
+  assert.throws(() => run(book, scenario), /bertanggal mendatang/);
+});

@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
+import { ProgressMeter } from './ProgressMeter';
 import { ui, Button } from './controls';
 import { colors as c, fonts } from '../design/theme';
 import {
@@ -61,15 +62,11 @@ export function BudgetCard({
             <Text style={s.amount}>{formatRupiah(metric.used)}</Text>
             <Text style={ui.muted}>dari {formatRupiah(metric.amount)}</Text>
           </View>
-          <View style={s.track} accessibilityLabel={'Penggunaan ' + metric.percent + '%'}>
-            <View
-              style={{
-                height: 7,
-                width: (Math.min(metric.percent, 100) + '%') as `${number}%`,
-                backgroundColor: tone,
-              }}
-            />
-          </View>
+          <ProgressMeter
+            label={'Penggunaan anggaran ' + budget.name}
+            percent={metric.percent}
+            color={tone}
+          />
           <View style={ui.row}>
             <Text style={[s.remaining, metric.over > 0 && { color: '#FFAFAB' }]}>
               {metric.over
@@ -89,6 +86,9 @@ export function BudgetCard({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={'Detail ' + budget.name}
+      accessibilityHint={
+        metric ? formatRupiah(metric.used) + ' dari ' + formatRupiah(metric.amount) : undefined
+      }
       onPress={() => router.push({ pathname: '/anggaran-detail', params: { id: budget.id } })}
       style={({ pressed }) => [s.card, { opacity: pressed ? 0.8 : 1 }]}
     >
@@ -154,13 +154,6 @@ const s = StyleSheet.create({
   title: { fontFamily: fonts.heading, fontSize: 23, color: c.text },
   amount: { fontFamily: fonts.bold, color: c.text, fontSize: 24 },
   values: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', gap: 5, marginTop: 5 },
-  remaining: { color: c.text, fontFamily: fonts.bold, fontSize: 14 },
-  track: {
-    backgroundColor: c.ring,
-    borderRadius: 5,
-    height: 7,
-    overflow: 'hidden',
-    marginVertical: 3,
-  },
+  remaining: { flexShrink: 1, color: c.text, fontFamily: fonts.bold, fontSize: 14 },
   notice: { color: c.gold, fontFamily: fonts.body, fontSize: 14, lineHeight: 20 },
 });

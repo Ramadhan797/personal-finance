@@ -1,0 +1,132 @@
+"""Cakupan Beranda produksi dengan data sintetis di dua ukuran iPhone."""
+import argparse
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+
+def exercise(browser, url, size, shots):
+    width, height = size
+    context = browser.new_context(
+        viewport={"width": width, "height": height}, reduced_motion="reduce"
+    )
+    page = context.new_page()
+    page.clock.set_fixed_time("2026-12-10T01:00:00Z")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def button(label):
+        return page.get_by_role("button", name=label, exact=True).filter(visible=True)
+
+    def click(label):
+        button(label).click()
+
+    def fill(label, value):
+        page.get_by_label(label, exact=True).filter(visible=True).fill(value)
+
+    def text(label):
+        return page.get_by_text(label, exact=True).filter(visible=True).first
+
+    def back():
+        click("Kembali")
+        expect(page).to_have_url(url + "/")
+
+    def shot():
+        if shots:
+            shots.mkdir(parents=True, exist_ok=True)
+            page.evaluate("document.fonts.ready")
+            page.screenshot(path=shots / f"beranda-{width}.png", animations="disabled")
+
+    page.goto(url)
+    fill("Nama dompet", "Dompet contoh")
+    fill("Saldo awal (Rp)", "123.456.789.012.345" if width == 390 else "2.500.000")
+    click("Mulai mencatat")
+    nav = page.get_by_test_id("primary-navigation")
+    scroll = page.get_by_test_id("home-scroll")
+    expect(nav).to_be_visible()
+    expect(button("Beranda")).to_have_attribute("aria-current", "page")
+    click("Beranda")
+    expect(page).to_have_url(url + "/")
+    expect(text("Belum ada pengeluaran.")).to_be_visible()
+    expect(text("Belum ada transaksi.")).to_be_visible()
+
+    for label in ("Tambah transaksi", "Transfer antar-dompet", "Asisten lokal", "Beranda", "Dompet", "Statistik", "Profil"):
+        rect = button(label).bounding_box()
+        assert rect["width"] >= 44 and rect["height"] >= 44, (label, rect)
+
+    if width == 375:
+        shot()
+
+    for label, route in (
+        ("Transfer antar-dompet", "/transaksi?kind=transfer"),
+        ("Asisten lokal", "/asisten"),
+        ("Dompet", "/dompet"),
+        ("Statistik", "/statistik"),
+        ("Profil", "/profil"),
+    ):
+        click(label)
+        expect(page).to_have_url(url + route)
+        if label == "Transfer antar-dompet":
+            expect(page.get_by_role("heading", name=label, exact=True)).to_be_visible()
+        back()
+
+    click("Tambah transaksi")
+    expect(page).to_have_url(url + "/transaksi")
+    fill("Judul transaksi", "Belanja kebutuhan")
+    fill("Nominal (Rp)", "125.000")
+    click("Kategori")
+    click("Belanja")
+    click("Simpan transaksi")
+    expect(page).to_have_url(url + "/")
+    expect(text("Belanja kebutuhan")).to_be_visible()
+    expect(text("100%")).to_be_visible()
+    expect(text("Belum ada transaksi.")).to_have_count(0)
+
+    if width == 390:
+        balance = page.get_by_test_id("home-balance")
+        expect(balance).to_have_text("Rp123.456.788.887.345")
+        assert balance.evaluate("""element => {
+            const range = document.createRange();
+            range.selectNodeContents(element);
+            const text = range.getBoundingClientRect(), box = element.getBoundingClientRect();
+            return range.getClientRects().length === 1 && text.width <= box.width;
+        }""")
+        shot()
+
+    scroll.evaluate("(node) => { node.scrollTop = node.scrollHeight; }")
+    last = button("Transaksi berulang")
+    expect(last).to_be_in_viewport(ratio=1)
+    last_box, dock_box = last.bounding_box(), nav.bounding_box()
+    assert last_box["y"] + last_box["height"] <= dock_box["y"], (last_box, dock_box)
+    assert dock_box["y"] + dock_box["height"] <= height - 12
+    click("Transaksi berulang")
+    expect(page).to_have_url(url + "/jadwal")
+    back()
+
+    page.goto(url + "/pin")
+    fill("PIN baru", "125689")
+    fill("Konfirmasi PIN baru", "125689")
+    click("Simpan PIN")
+    expect(text("PIN telah diaktifkan.")).to_be_visible()
+    page.goto(url)
+    expect(text("Buka dengan PIN")).to_be_visible()
+    expect(nav).to_have_count(0)
+    expect(page.get_by_test_id("home-balance")).to_have_count(0)
+    fill("PIN", "125689")
+    click("Buka buku")
+    expect(nav).to_be_visible()
+    expect(text("Belanja kebutuhan")).to_be_visible()
+    assert not errors, errors
+    context.close()
+    print(f"{width} × {height} lulus: navigasi, akses cepat, nominal, gulir, keadaan kosong dan PIN.")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--url", default="http://localhost:3000")
+    parser.add_argument("--screenshots", type=Path)
+    args = parser.parse_args()
+    with sync_playwright() as playwright:
+        with playwright.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"]) as browser:
+            for size in ((390, 844), (375, 812)):
+                exercise(browser, args.url, size, args.screenshots)

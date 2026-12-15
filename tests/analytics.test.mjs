@@ -118,3 +118,20 @@ test('Perbandingan bulan setara, data kosong, pembulatan nominal besar', () => {
   );
   assert.throws(() => analyze([{ ...all.entries[0], amount: 2 ** 53 }], month), RangeError);
 });
+
+test('bin harian WIB sebelum epoch dan pada pergantian tahun', () => {
+  const range = periodRange('custom', now, '1969-12-31', '1970-01-01');
+  const boundary = Date.parse('1969-12-31T17:00:00Z');
+  const times = [boundary - 1, boundary, boundary + 1];
+  const selected = overview({
+    ...book,
+    entries: times.map((occurred_at, i) => ({ ...entries[1], id: String(i), occurred_at })),
+  }).entries;
+  assert.deepEqual(
+    [...analyze(selected, range).trend].sort(([a], [b]) => a - b),
+    [
+      [boundary - DAY, 25000],
+      [boundary, 50000],
+    ],
+  );
+});

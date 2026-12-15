@@ -1,4 +1,9 @@
 const offset = 7 * 3600000;
+// Buku memakai WIB (UTC+7). Pembulatan ke bawah juga berlaku sebelum epoch Unix.
+export function startOfJakartaDay(ms: number) {
+  const day = 86400000;
+  return Math.floor((ms + offset) / day) * day - offset;
+}
 export function jakartaInput(ms: number) {
   return new Date(ms + offset).toISOString().slice(0, 16).replace('T', ' ');
 }

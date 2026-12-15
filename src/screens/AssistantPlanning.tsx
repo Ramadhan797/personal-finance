@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { Keyboard, Text, View } from 'react-native';
+import { Keyboard, Text } from 'react-native';
 import { Button, Feedback, Field, Page, Pick, ui } from '../components/controls';
+import { MetricRows, ScreenSection } from '../components/ScreenSection';
 import type { overview } from '../domain/summary';
 import { planNames, requestPlan, type Plan, type Scenario } from '../services/ai/planning';
 import type { Book } from '../types/finance';
@@ -102,108 +103,114 @@ export function AssistantPlanning({
       onBack={close}
       subtitle="Ubah asumsi untuk melihat dampaknya pada keuangan Anda. Skenario hanya berlaku selama sesi ini."
     >
-      <Pick
-        label="Jenis simulasi"
-        options={options}
-        value={kind}
-        onChange={(value) => {
-          clear();
-          setKind(value as Kind);
-          setAmount('');
-          setId('');
-          setUntil('');
-        }}
-      />
-      {['daily', 'cash', 'purchase', 'bills'].includes(kind) && (
-        <Field
-          numeric
-          label="Jumlah hari termasuk hari ini (1–92)"
-          value={days}
-          onChange={(value) => edit(setDays, value)}
+      <ScreenSection title="Atur skenario">
+        <Pick
+          label="Jenis simulasi"
+          options={options}
+          value={kind}
+          onChange={(value) => {
+            clear();
+            setKind(value as Kind);
+            setAmount('');
+            setId('');
+            setUntil('');
+          }}
         />
-      )}
-      {kind === 'savings' && (
-        <>
-          <Pick
-            label="Target aktif"
-            options={goals}
-            value={id}
-            onChange={(value) => {
-              clear();
-              setId(value);
-              setUntil(book.goals.find((g) => g.id === value)?.due ?? '');
-            }}
-          />
-          {!goals.length && (
-            <Text style={ui.muted}>Belum ada target tabungan aktif di buku ini.</Text>
-          )}
-          <Field
-            label="Tanggal target simulasi (WIB)"
-            placeholder="YYYY-MM-DD"
-            value={until}
-            onChange={(value) => edit(setUntil, value)}
-          />
-        </>
-      )}
-      {kind === 'debt' && (
-        <>
-          <Pick
-            label="Utang yang disimulasikan"
-            options={debts}
-            value={id}
-            onChange={(value) => edit(setId, value)}
-          />
-          {!debts.length && <Text style={ui.muted}>Belum ada utang aktif di buku ini.</Text>}
+        {['daily', 'cash', 'purchase', 'bills'].includes(kind) && (
           <Field
             numeric
-            label="Pembayaran pokok per bulan (Rp)"
+            label="Jumlah hari termasuk hari ini (1–92)"
+            value={days}
+            onChange={(value) => edit(setDays, value)}
+          />
+        )}
+        {kind === 'savings' && (
+          <>
+            <Pick
+              label="Target aktif"
+              options={goals}
+              value={id}
+              onChange={(value) => {
+                clear();
+                setId(value);
+                setUntil(book.goals.find((g) => g.id === value)?.due ?? '');
+              }}
+            />
+            {!goals.length && (
+              <Text style={ui.muted}>Belum ada target tabungan aktif di buku ini.</Text>
+            )}
+            <Field
+              label="Tanggal target simulasi (WIB)"
+              placeholder="YYYY-MM-DD"
+              value={until}
+              onChange={(value) => edit(setUntil, value)}
+            />
+          </>
+        )}
+        {kind === 'debt' && (
+          <>
+            <Pick
+              label="Utang yang disimulasikan"
+              options={debts}
+              value={id}
+              onChange={(value) => edit(setId, value)}
+            />
+            {!debts.length && <Text style={ui.muted}>Belum ada utang aktif di buku ini.</Text>}
+            <Field
+              numeric
+              inputMode="numeric"
+              label="Pembayaran pokok per bulan (Rp)"
+              value={amount}
+              onChange={(value) => edit(setAmount, value)}
+            />
+          </>
+        )}
+        {kind === 'purchase' && (
+          <Field
+            numeric
+            inputMode="numeric"
+            label="Harga pembelian (Rp)"
             value={amount}
             onChange={(value) => edit(setAmount, value)}
           />
-        </>
-      )}
-      {kind === 'purchase' && (
-        <Field numeric label="Harga pembelian (Rp)" value={amount} onChange={(value) => edit(setAmount, value)} />
-      )}
-      {kind === 'emergency' && (
-        <>
-          <Field
-            numeric
-            label="Lama perlindungan (1–60 bulan)"
-            value={months}
-            onChange={(value) => edit(setMonths, value)}
-          />
-          <Field
-            numeric
-            label="Biaya hidup per bulan (Rp)"
-            value={amount}
-            onChange={(value) => edit(setAmount, value)}
-          />
-          <Text style={ui.muted}>
-            Kosongkan untuk memakai pengeluaran tercatat bulan kalender sebelumnya.
-          </Text>
-        </>
-      )}
-      <Button
-        primary
-        disabled={busy}
-        label={busy ? 'Menghitung…' : 'Hitung simulasi'}
-        onPress={simulate}
-      />
-      {busy && <Button label="Batalkan simulasi" onPress={clear} />}
-      <Feedback message={message} />
+        )}
+        {kind === 'emergency' && (
+          <>
+            <Field
+              numeric
+              inputMode="numeric"
+              label="Lama perlindungan (1–60 bulan)"
+              value={months}
+              onChange={(value) => edit(setMonths, value)}
+            />
+            <Field
+              numeric
+              inputMode="numeric"
+              label="Biaya hidup per bulan (Rp)"
+              value={amount}
+              onChange={(value) => edit(setAmount, value)}
+            />
+            <Text style={ui.muted}>
+              Kosongkan untuk memakai pengeluaran tercatat bulan kalender sebelumnya.
+            </Text>
+          </>
+        )}
+        <Button
+          primary
+          disabled={busy}
+          label={busy ? 'Menghitung…' : 'Hitung simulasi'}
+          onPress={simulate}
+        />
+        {busy && <Button label="Batalkan simulasi" onPress={clear} />}
+        <Feedback message={message} />
+      </ScreenSection>
       {plan && (
-        <View style={ui.card} accessibilityLiveRegion="polite">
+        <ScreenSection title="Hasil simulasi" accessibilityLiveRegion="polite">
           <Text style={ui.label}>{plan.horizon}</Text>
-          {plan.rows.map((row) => (
-            <View style={ui.field} key={row.label}>
-              <Text style={ui.muted}>{row.label}</Text>
-              <Text style={ui.heading}>{row.value}</Text>
-            </View>
-          ))}
+          <MetricRows rows={plan.rows} />
           <Text style={ui.label}>Asumsi perhitungan</Text>
           <Text style={ui.text}>{plan.assumptions}</Text>
-        </View>
+        </ScreenSection>
       )}
     </Page>
   );

@@ -7,7 +7,7 @@ def exercise(page, url, shots):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     btn = lambda label: page.get_by_role("button", name=label, exact=True)
-    box = lambda label: page.get_by_role("textbox", name=label, exact=True)
+    box = lambda label: page.get_by_label(label, exact=True)
     def click(label):
         btn(label).click()
     def select(label, choice):
@@ -142,7 +142,7 @@ def exercise(page, url, shots):
     box("Nama dompet").fill("DANA Harian")
     click("Simpan dompet")
     page.wait_for_url("**/dompet")
-    expect(page.get_by_text("◈　DANA Harian", exact=True).filter(visible=True)).to_be_visible()
+    expect(page.get_by_text("DANA Harian", exact=True).filter(visible=True)).to_be_visible()
     home()
     page.reload()
     expect(page.get_by_text("Rp1.290.000", exact=True).filter(visible=True)).to_be_visible()

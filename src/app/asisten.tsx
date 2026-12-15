@@ -1,15 +1,16 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { ActivityIndicator, Keyboard, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { Button, Feedback, Field, Page, Pick, ui, useAction } from '../components/controls';
-import { colors } from '../design/theme';
+import { ScreenSection } from '../components/ScreenSection';
+import { colors, fonts } from '../design/theme';
 import { availableCategory, movementLabels, orderedCategories } from '../domain/catalog';
 import { useHome } from '../hooks/useHome';
 import { useLocalAssistant } from '../services/ai/AssistantSession';
 import type { TransactionSuggestion } from '../services/ai/provider';
 import { parseJakarta } from '../utils/jakarta';
-import { parseRupiah } from '../utils/rupiah';
+import { formatRupiah, parseRupiah } from '../utils/rupiah';
 import { AssistantPlanning } from '../screens/AssistantPlanning';
 import { AssistantInsights } from '../screens/AssistantInsights';
 
@@ -96,6 +97,7 @@ function AssistantTransaction({
     book.categories.filter((c) => c.kind === draft?.kind && availableCategory(c, book.categories)),
   ).map((c) => ({
     value: c.id,
+    color: c.color,
     label: [book.categories.find((p) => p.id === c.parent_id)?.name, c.name]
       .filter(Boolean)
       .join(' / '),
@@ -201,77 +203,87 @@ function AssistantTransaction({
       title="Asisten lokal"
       subtitle="Ceritakan transaksi dalam satu kalimat. Tinjau drafnya sebelum menyimpan."
     >
-      <Button
-        label="Mode tanya keuangan"
-        disabled={!provider || confirm.busy}
-        onPress={openInsights}
-      />
-      <Button
-        label="Simulasi keuangan"
-        disabled={!provider || confirm.busy}
-        onPress={openPlanning}
-      />
-      {!message && (
-        <View style={ui.card}>
-          <Text style={ui.label}>Contoh percakapan</Text>
-          {examples.map((example) => (
-            <Button key={example} label={example} onPress={() => setInput(example)} />
-          ))}
-        </View>
-      )}
+      <View style={ui.wrap}>
+        <Button
+          label="Mode tanya keuangan"
+          disabled={!provider || confirm.busy}
+          onPress={openInsights}
+        />
+        <Button
+          label="Simulasi keuangan"
+          disabled={!provider || confirm.busy}
+          onPress={openPlanning}
+        />
+      </View>
       {message && (
         <View style={ui.card}>
           <Text style={ui.label}>Anda</Text>
-          <Text style={ui.text}>{message}</Text>
+          <Text style={ui.text} selectable>
+            {message}
+          </Text>
         </View>
       )}
-      <View style={ui.field}>
-        <Text style={ui.label}>Ceritakan transaksi</Text>
-        <TextInput
-          accessibilityLabel="Ceritakan transaksi"
-          value={input}
-          onChangeText={setInput}
-          maxLength={256}
-          autoComplete="off"
-          autoCorrect={false}
-          editable={!confirm.busy}
-          placeholder="Misalnya Beli kopi 25rb kemarin"
-          placeholderTextColor={colors.muted}
-          style={ui.input}
-        />
-      </View>
-      {generate.busy ? (
-        <>
-          <View style={ui.row}>
-            <ActivityIndicator color={colors.gold} />
-            <Text accessibilityLiveRegion="polite" style={ui.muted}>
-              Menyiapkan draf…
-            </Text>
-          </View>
-          <Button
-            label="Batalkan permintaan"
-            onPress={() => {
-              request.current?.abort();
-              setNotice('Permintaan dibatalkan.');
+      <ScreenSection style={styles.composer}>
+        <View style={ui.field}>
+          <Text style={ui.label}>Ceritakan transaksi</Text>
+          <TextInput
+            accessibilityLabel="Ceritakan transaksi"
+            value={input}
+            onChangeText={setInput}
+            maxLength={256}
+            autoComplete="off"
+            autoCorrect={false}
+            editable={!confirm.busy}
+            placeholder="Misalnya Beli kopi 25rb kemarin"
+            placeholderTextColor={colors.muted}
+            submitBehavior="submit"
+            returnKeyType="send"
+            onSubmitEditing={() => {
+              if (!generate.busy && !confirm.busy) void generate.run(ask);
             }}
+            style={ui.input}
           />
-        </>
-      ) : (
-        <Button
-          label="Buat draf"
-          primary
-          disabled={!provider || !input.trim() || confirm.busy}
-          onPress={() => generate.run(ask)}
-        />
-      )}
+        </View>
+        {generate.busy ? (
+          <>
+            <View style={styles.status}>
+              <ActivityIndicator color={colors.gold} />
+              <Text accessibilityLiveRegion="polite" style={ui.muted}>
+                Menyiapkan draf…
+              </Text>
+            </View>
+            <Button
+              label="Batalkan permintaan"
+              onPress={() => {
+                request.current?.abort();
+                setNotice('Permintaan dibatalkan.');
+              }}
+            />
+          </>
+        ) : (
+          <Button
+            label="Buat draf"
+            primary
+            disabled={!provider || !input.trim() || confirm.busy}
+            onPress={() => generate.run(ask)}
+          />
+        )}
+      </ScreenSection>
       <Feedback message={generate.error || (draft ? confirm.error : '')} />
+      {!message && (
+        <ScreenSection title="Contoh percakapan">
+          {examples.map((example) => (
+            <Button key={example} label={example} onPress={() => setInput(example)} />
+          ))}
+        </ScreenSection>
+      )}
       {!!notice && (
         <Text accessibilityLiveRegion="polite" style={ui.text}>
           {notice}
         </Text>
       )}
       {draft && (
-        <View style={ui.card}>
+        <ScreenSection>
           <Text accessibilityRole="header" style={ui.heading}>
             Tinjau draf
           </Text>
@@ -280,6 +292,7 @@ function AssistantTransaction({
               ? 'Sumber · Apple AI di perangkat'
               : 'Sumber · Aturan luring'}
           </Text>
+          {!!amount && <Text style={styles.amount}>{formatRupiah(amount)}</Text>}
           {unresolved.length > 0 && (
             <Text accessibilityLiveRegion="polite" style={{ ...ui.muted, color: colors.gold }}>
               Perlu ditinjau · {unresolved.join(', ')}
@@ -303,6 +316,7 @@ function AssistantTransaction({
             label="Nominal (Rp)"
             value={draft.amount}
             numeric
+            inputMode="numeric"
             onChange={(amount) => edit({ amount })}
           />
           <Pick
@@ -340,13 +354,19 @@ function AssistantTransaction({
           />
           <Button
             primary
-            label="Konfirmasi dan simpan"
+            label={confirm.busy ? 'Menyimpan…' : 'Konfirmasi dan simpan'}
             disabled={confirm.busy || stale || unresolved.length > 0}
             onPress={() => confirm.run(submit)}
           />
           <Button label="Buang draf" disabled={confirm.busy} onPress={() => setDraft(null)} />
-        </View>
+        </ScreenSection>
       )}
     </Page>
   );
 }
+
+const styles = StyleSheet.create({
+  composer: { backgroundColor: colors.panel },
+  amount: { color: colors.gold, fontFamily: fonts.heading, fontSize: 25 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+});

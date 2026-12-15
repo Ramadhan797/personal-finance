@@ -1,5 +1,33 @@
 # Catatan perubahan
 
+## Fase 6C.1 · Persiapan Release iOS
+
+Build Release memiliki profil EAS untuk simulator, distribusi internal, dan produksi. Ikon buku emas dan layar peluncuran ungu gelap dibundel sebagai aset native.
+
+## Fase 6B.2 · Aksesibilitas dan tata letak responsif
+
+Pemilih formulir melaporkan pilihan dan menjaga fokus papan ketik di web. Riwayat menyebut jenis, nominal, dan tanggal transaksi. Grafik Statistik memakai baris interaktif yang lebih mudah dijangkau, dan indikator anggaran serta tabungan melaporkan nilai ke teknologi bantu. Judul dan nominal mendapat ruang untuk membungkus pada layar sempit.
+
+## Fase 6B.1 · Kinerja buku besar
+
+Riwayat merender baris sesuai area gulir. Statistik memakai kembali laporan selama filter dan snapshot sama. Perhitungan batas hari WIB pada analitik dan simulasi lebih cepat pada buku sintetis 1.000 dan 10.000 transaksi. [Hasil pengukuran](docs/PERFORMANCE.md)
+
+## Fase 6A.4 · Asisten, perencanaan, dan Profil
+
+Asisten menata input, draf dan hasil simulasi. Layar perencanaan memakai indikator kemajuan berlabel, kartu dan kalender yang lebih mudah dipindai. Profil mengelompokkan pengaturan dan memakai bilah navigasi utama.
+
+## Fase 6A.3 · Transaksi dan statistik
+
+Formulir menata nominal, dompet dan kategori serta menampilkan pratinjau transfer. Riwayat menampilkan cakupan filter. Dompet dan Statistik memakai bilah navigasi utama, dengan rincian pengeluaran yang dapat dibuka ke riwayat.
+
+## Fase 6A.2 · Penyempurnaan Beranda
+
+Beranda menampilkan saldo dan arus kas bersama akses cepat Catat, Transfer, dan Asisten. Bilah navigasi berada di luar area gulir, dengan penanda tujuan aktif dan fallback gelap dari fondasi Liquid Glass.
+
+## Fase 6A.1 · Fondasi Liquid Glass
+
+Bilah navigasi Beranda memakai komponen glass bersama. Efek native mengikuti dukungan iOS dan preferensi aksesibilitas. Permukaan gelap statis tersedia pada web dan perangkat yang memakai fallback.
+
 ## Fase 5D — Audit asisten lokal
 
 Tautan langsung asisten kembali ke tujuan semula setelah membuka kunci. Parser mengosongkan nominal ambigu dan negasi tambahan. Jawaban tagihan dan simulasi memakai perhitungan pokok dan biaya yang sama, sementara filter tabungan memakai asal alokasi dompet.

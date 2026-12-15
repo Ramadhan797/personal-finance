@@ -72,3 +72,5 @@ Jalankan `node scripts/measure-assistant.mjs` pada checkout ini. Pengukuran mema
 | Ketujuh simulasi berurutan | 4,027 / 4,897 | 43,458 / 50,856 |
 
 Pengukuran mencakup komputasi JavaScript. Pembacaan basis data, perenderan layar, dan inferensi Foundation Models memerlukan pengukuran tersendiri. Skrip juga membandingkan seluruh buku dengan salinannya setelah pengukuran. Angka perangkat fisik masih menunggu build Release iOS.
+
+Pengukuran lanjutan pada Fase 6B.1 membandingkan komputasi asisten dengan kalkulasi batas WIB numerik pada buku sintetis yang sama. [Perbandingan sebelum dan sesudah](PERFORMANCE.md)
