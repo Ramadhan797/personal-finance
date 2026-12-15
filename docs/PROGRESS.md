@@ -453,3 +453,7 @@ Tampilan Liquid Glass, SF Symbols, Dynamic Type dan VoiceOver masih perlu diperi
 ### Handoff V0 · Violet Fintech V2.0
 
 Basis aplikasi `083f0610cf074b508603cf9d3104fe808a7e8fc0` pada `feat/ui-redesign`. Handoff memeriksa 14 SVG Page 2 di ukuran 390 × 844, mencatat skala Lato, token, gradien, kontur dan dock, serta memetakan tujuh keluarga layar ke inventaris 33 rute produksi. Chromium merender seluruh SVG secara offline dengan Lato. Kontras beberapa elemen tema terang perlu ditinjau, layar Dompet belum memiliki SVG, dan Rencana keuangan belum memiliki satu rute produksi. Izin distribusi ulang aset grafis belum terverifikasi. Implementasi visual belum dimulai. [Dokumen handoff](design/violet-fintech/README.md)
+
+### V1 · Fondasi Violet Fintech V2.0
+
+Basis `2c135626c701893fcafa817c6a01b5ca14687014` pada `feat/ui-redesign`. Rute `/showcase/violet-foundation` menyediakan Lato berlisensi OFL, token dan komponen Violet, placeholder ilustrasi, serta kandidat kontras opt-in. TypeScript, ESLint, 105 tes repositori, ekspor web, dan ekspor JavaScript iOS lulus. Uji Chromium mencakup tema terang/gelap pada lebar 320, 390, dan 430 px, nominal panjang, teks 150%, serta inset simulasi. Regresi showcase perbandingan dan Hybrid Premium lulus. Expo Doctor lulus 18/20. Dua pemeriksaan jaringan terhambat akses Expo dan React Native Directory. Izin ilustrasi, persetujuan kandidat kontras, dan verifikasi perangkat iOS masih terbuka. [Fondasi dan bukti](design/violet-fintech/foundation-v1.md)

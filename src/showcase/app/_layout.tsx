@@ -9,6 +9,7 @@ export default function Layout() {
       <Stack screenOptions={{ headerShown: false }}>
         <Stack.Screen name="(comparison)" />
         <Stack.Screen name="hybrid-premium" options={{ title: 'Financuy — Hybrid Premium Fintech' }} />
+        <Stack.Screen name="violet-foundation" options={{ title: "Violet Fintech V2.0" }} />
       </Stack>
     </ShowcaseTheme>
   );

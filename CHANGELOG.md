@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## V1 · Fondasi Violet Fintech V2.0
+
+Showcase Violet memakai token terang dan gelap, Lato lokal, kartu organik, kartu ringkasan dan aksi, serta dock cekung dengan tombol tengah 74 poin. Kandidat peningkatan kontras tersedia sebagai pilihan uji.
+
 ## Financuy — Hybrid Premium Fintech
 
 Showcase menyediakan satu dashboard sintetis dengan saldo, arus kas, grafik mingguan interaktif, dompet, dan aktivitas terbaru. Tema Terang dan Midnight Dark memakai tipografi sistem di iOS dan Inter di web. Dock memakai Liquid Glass di iOS yang mendukung, dengan fallback solid.
