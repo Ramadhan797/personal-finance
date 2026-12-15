@@ -457,3 +457,9 @@ Basis aplikasi `083f0610cf074b508603cf9d3104fe808a7e8fc0` pada `feat/ui-redesign
 ### V1 · Fondasi Violet Fintech V2.0
 
 Basis `2c135626c701893fcafa817c6a01b5ca14687014` pada `feat/ui-redesign`. Rute `/showcase/violet-foundation` menyediakan Lato berlisensi OFL, token dan komponen Violet, placeholder ilustrasi, serta kandidat kontras opt-in. TypeScript, ESLint, 105 tes repositori, ekspor web, dan ekspor JavaScript iOS lulus. Uji Chromium mencakup tema terang/gelap pada lebar 320, 390, dan 430 px, nominal panjang, teks 150%, serta inset simulasi. Regresi showcase perbandingan dan Hybrid Premium lulus. Expo Doctor lulus 18/20. Dua pemeriksaan jaringan terhambat akses Expo dan React Native Directory. Izin ilustrasi, persetujuan kandidat kontras, dan verifikasi perangkat iOS masih terbuka. [Fondasi dan bukti](design/violet-fintech/foundation-v1.md)
+
+### V1.1 · Fidelitas Beranda Violet
+
+Basis `a28f2ed691c39c54581298b76f33c38e56517b3c`, checkpoint implementasi `20e35a2d5ae83f67cb9c789667d0c1e7bfeadd05` di `feat/ui-redesign`. Rute `/showcase/violet-home` memakai geometri Page 2, empat artwork orisinal, carousel, saldo yang dapat disembunyikan, dan dua seri arus kas sintetis. Diagnostik V1 mempertahankan pilihan kandidat saat tema berganti. Empat tangkapan web mencakup tema terang/gelap dalam palet asli dan kandidat.
+
+TypeScript, ESLint, 105 tes repositori, ekspor web produksi dan showcase, serta regresi Chromium lulus. Beranda diperiksa pada 320, 390 dan 430 px, termasuk teks 150%, nominal panjang, carousel, kontrol keyboard dan inset simulasi. Ekspor produksi tidak memuat rute baru. Expo Doctor mencapai 18/20 karena dua pemeriksaan akses jaringan. Persetujuan kandidat dan validasi perangkat iOS masih terbuka. [Hasil V1.1](design/violet-fintech/home-v1.1.md)
