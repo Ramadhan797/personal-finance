@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "scope": "P2.2. Entri vendored adalah material evaluasi; persetujuan penggunaan di UI dicatat terpisah.",
+  "scope": "P2.2 dan P4.1. Aset Lucide dipakai di Beranda; kandidat Fluent untuk showcase mengikuti status masing-masing.",
   "path_base": "docs/design/soft-playful",
   "sources": {
     "fluentui-emoji": {
@@ -187,7 +187,7 @@
     },
     {
       "id": "house",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/house.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/house.svg",
@@ -208,7 +208,7 @@
     },
     {
       "id": "wallet",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/wallet.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/wallet.svg",
@@ -229,7 +229,7 @@
     },
     {
       "id": "chart-no-axes-column",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/chart-no-axes-column.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/chart-no-axes-column.svg",
@@ -250,7 +250,7 @@
     },
     {
       "id": "user-round",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/user-round.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/user-round.svg",
@@ -271,7 +271,7 @@
     },
     {
       "id": "plus",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/plus.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/plus.svg",
@@ -292,7 +292,7 @@
     },
     {
       "id": "arrow-left-right",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/arrow-left-right.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/arrow-left-right.svg",
@@ -313,7 +313,7 @@
     },
     {
       "id": "calendar-days",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/calendar-days.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/calendar-days.svg",
@@ -334,7 +334,7 @@
     },
     {
       "id": "arrow-down-left",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/arrow-down-left.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/arrow-down-left.svg",
@@ -355,7 +355,7 @@
     },
     {
       "id": "arrow-up-right",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/arrow-up-right.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/arrow-up-right.svg",
@@ -376,7 +376,7 @@
     },
     {
       "id": "eye",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/eye.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/eye.svg",
@@ -397,7 +397,7 @@
     },
     {
       "id": "eye-off",
-      "status": "candidate",
+      "status": "production_home",
       "library": "lucide",
       "path": "assets/lucide/eye-off.svg",
       "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/eye-off.svg",
@@ -419,7 +419,7 @@
     {
       "id": "lato-regular",
       "status": "existing_verified",
-      "path": "src/showcase/violet/fonts/Lato-Regular.ttf",
+      "path": "src/design/soft-playful/fonts/Lato-Regular.ttf",
       "path_base": "repository_root",
       "source_url": "https://fonts.google.com/specimen/Lato",
       "retained_source_url": "https://github.com/Ramadhan797/personal-finance/blob/902feb30b0327319b85f11fc5cf2a378c3e38d18/src/showcase/violet/fonts/Lato-Regular.ttf",
@@ -427,7 +427,7 @@
       "creator": "Łukasz Dziedzic",
       "license": "OFL-1.1",
       "attribution": "Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name \"Lato\"",
-      "notice_path": "src/showcase/violet/fonts/OFL.txt",
+      "notice_path": "src/design/soft-playful/fonts/OFL.txt",
       "redistribution": true,
       "sha256": "d636e4683231f931eda222d588e944d082bfd3bdba02f928bee461c0f185b251",
       "dimensions": null,
@@ -437,7 +437,7 @@
     {
       "id": "lato-bold",
       "status": "existing_verified",
-      "path": "src/showcase/violet/fonts/Lato-Bold.ttf",
+      "path": "src/design/soft-playful/fonts/Lato-Bold.ttf",
       "path_base": "repository_root",
       "source_url": "https://fonts.google.com/specimen/Lato",
       "retained_source_url": "https://github.com/Ramadhan797/personal-finance/blob/902feb30b0327319b85f11fc5cf2a378c3e38d18/src/showcase/violet/fonts/Lato-Bold.ttf",
@@ -445,7 +445,7 @@
       "creator": "Łukasz Dziedzic",
       "license": "OFL-1.1",
       "attribution": "Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name \"Lato\"",
-      "notice_path": "src/showcase/violet/fonts/OFL.txt",
+      "notice_path": "src/design/soft-playful/fonts/OFL.txt",
       "redistribution": true,
       "sha256": "8a0aace75d33794eece4b28187bfc1df0bbd2888b5d8a56e01788c8d65d16be1",
       "dimensions": null,
@@ -455,7 +455,7 @@
     {
       "id": "lato-black",
       "status": "existing_verified",
-      "path": "src/showcase/violet/fonts/Lato-Black.ttf",
+      "path": "src/design/soft-playful/fonts/Lato-Black.ttf",
       "path_base": "repository_root",
       "source_url": "https://fonts.google.com/specimen/Lato",
       "retained_source_url": "https://github.com/Ramadhan797/personal-finance/blob/902feb30b0327319b85f11fc5cf2a378c3e38d18/src/showcase/violet/fonts/Lato-Black.ttf",
@@ -463,7 +463,7 @@
       "creator": "Łukasz Dziedzic",
       "license": "OFL-1.1",
       "attribution": "Copyright (c) 2010-2014 by tyPoland Lukasz Dziedzic (team@latofonts.com) with Reserved Font Name \"Lato\"",
-      "notice_path": "src/showcase/violet/fonts/OFL.txt",
+      "notice_path": "src/design/soft-playful/fonts/OFL.txt",
       "redistribution": true,
       "sha256": "808c62839c62dbce7de689af7603666fc7f8b81e0df537d8a5212c87580d4337",
       "dimensions": null,
@@ -554,6 +554,174 @@
       "sha256": null,
       "dimensions": null,
       "intended_usage": "Pencapaian Tabungan, konsep saja"
+    },
+    {
+      "id": "utensils",
+      "status": "production_home",
+      "library": "lucide",
+      "path": "assets/lucide/utensils.svg",
+      "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/utensils.svg",
+      "upstream_path": "icons/utensils.svg",
+      "commit": "be85796d945d8cdbda1a65a811d5ed3fb1dc423f",
+      "creator": "karsa-mistmere, ericfennis",
+      "license": "ISC",
+      "attribution": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "notice_path": "assets/licenses/lucide.txt",
+      "redistribution": true,
+      "sha256": "a820d15d949092986197027f9a1c4d2c6434e033b1f23ce829b5dd5003ad9d1b",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "unit": "SVG user units"
+      },
+      "intended_usage": "Kategori aktivitas Beranda produksi"
+    },
+    {
+      "id": "coffee",
+      "status": "production_home",
+      "library": "lucide",
+      "path": "assets/lucide/coffee.svg",
+      "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/coffee.svg",
+      "upstream_path": "icons/coffee.svg",
+      "commit": "be85796d945d8cdbda1a65a811d5ed3fb1dc423f",
+      "creator": "colebemis, csandman, mittalyashu, ericfennis, karsa-mistmere, jguddas",
+      "license": "ISC",
+      "attribution": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "notice_path": "assets/licenses/lucide.txt",
+      "redistribution": true,
+      "sha256": "970595bdafac0df42c00b847d53fd00c2283ecc3b83881274de2aa7dbce2bbc8",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "unit": "SVG user units"
+      },
+      "intended_usage": "Kategori aktivitas Beranda produksi"
+    },
+    {
+      "id": "car-front",
+      "status": "production_home",
+      "library": "lucide",
+      "path": "assets/lucide/car-front.svg",
+      "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/car-front.svg",
+      "upstream_path": "icons/car-front.svg",
+      "commit": "be85796d945d8cdbda1a65a811d5ed3fb1dc423f",
+      "creator": "danielbayley, karsa-mistmere",
+      "license": "ISC",
+      "attribution": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "notice_path": "assets/licenses/lucide.txt",
+      "redistribution": true,
+      "sha256": "9a0f210d67464e67dcf0bb17efced326ebe9df662905336428d720c071f9f739",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "unit": "SVG user units"
+      },
+      "intended_usage": "Kategori aktivitas Beranda produksi"
+    },
+    {
+      "id": "shopping-bag",
+      "status": "production_home",
+      "library": "lucide",
+      "path": "assets/lucide/shopping-bag.svg",
+      "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/shopping-bag.svg",
+      "upstream_path": "icons/shopping-bag.svg",
+      "commit": "be85796d945d8cdbda1a65a811d5ed3fb1dc423f",
+      "creator": "colebemis, csandman, ericfennis",
+      "license": "MIT",
+      "attribution": "Copyright (c) 2026 Lucide Icons and Contributors; Copyright (c) 2013-present Cole Bemis",
+      "notice_path": "assets/licenses/lucide.txt",
+      "redistribution": true,
+      "sha256": "24a161961b559234b7a31af904dab18b437507336ba2decff3fe6b7772495896",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "unit": "SVG user units"
+      },
+      "intended_usage": "Kategori aktivitas Beranda produksi"
+    },
+    {
+      "id": "heart-pulse",
+      "status": "production_home",
+      "library": "lucide",
+      "path": "assets/lucide/heart-pulse.svg",
+      "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/heart-pulse.svg",
+      "upstream_path": "icons/heart-pulse.svg",
+      "commit": "be85796d945d8cdbda1a65a811d5ed3fb1dc423f",
+      "creator": "karsa-mistmere, danielbayley, jguddas",
+      "license": "ISC",
+      "attribution": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "notice_path": "assets/licenses/lucide.txt",
+      "redistribution": true,
+      "sha256": "103d6b99ac9ab53c5861317673880ae5d6e2491efa7a40e8b89ecac449842df2",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "unit": "SVG user units"
+      },
+      "intended_usage": "Kategori aktivitas Beranda produksi"
+    },
+    {
+      "id": "book-open",
+      "status": "production_home",
+      "library": "lucide",
+      "path": "assets/lucide/book-open.svg",
+      "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/book-open.svg",
+      "upstream_path": "icons/book-open.svg",
+      "commit": "be85796d945d8cdbda1a65a811d5ed3fb1dc423f",
+      "creator": "colebemis, csandman, ericfennis, karsa-mistmere",
+      "license": "ISC",
+      "attribution": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "notice_path": "assets/licenses/lucide.txt",
+      "redistribution": true,
+      "sha256": "b9098657785d03b85d2b51edbd373ba63c8326551fc9677014562ec5bb1de2ae",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "unit": "SVG user units"
+      },
+      "intended_usage": "Kategori aktivitas Beranda produksi"
+    },
+    {
+      "id": "receipt-text",
+      "status": "production_home",
+      "library": "lucide",
+      "path": "assets/lucide/receipt-text.svg",
+      "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/receipt-text.svg",
+      "upstream_path": "icons/receipt-text.svg",
+      "commit": "be85796d945d8cdbda1a65a811d5ed3fb1dc423f",
+      "creator": "danielbayley, jguddas, karsa-mistmere",
+      "license": "ISC",
+      "attribution": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "notice_path": "assets/licenses/lucide.txt",
+      "redistribution": true,
+      "sha256": "35b44cd6ce443dc58119380750d6bc12b6dbead1cac23e7ac3dc578d52795bf4",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "unit": "SVG user units"
+      },
+      "intended_usage": "Kategori aktivitas Beranda produksi"
+    },
+    {
+      "id": "briefcase-business",
+      "status": "production_home",
+      "library": "lucide",
+      "path": "assets/lucide/briefcase-business.svg",
+      "source_url": "https://github.com/lucide-icons/lucide/blob/be85796d945d8cdbda1a65a811d5ed3fb1dc423f/icons/briefcase-business.svg",
+      "upstream_path": "icons/briefcase-business.svg",
+      "commit": "be85796d945d8cdbda1a65a811d5ed3fb1dc423f",
+      "creator": "colebemis, csandman, ericfennis, karsa-mistmere",
+      "license": "ISC",
+      "attribution": "Copyright (c) 2026 Lucide Icons and Contributors",
+      "notice_path": "assets/licenses/lucide.txt",
+      "redistribution": true,
+      "sha256": "98388a2bf7b9d102d77772d125d26f59ea3bed0d8573a5fc8907003099ae9a54",
+      "dimensions": {
+        "width": 24,
+        "height": 24,
+        "unit": "SVG user units"
+      },
+      "intended_usage": "Kategori aktivitas Beranda produksi"
     }
   ]
 }

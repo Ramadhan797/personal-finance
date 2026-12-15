@@ -49,7 +49,7 @@ export const gradients = {
 
 export const space = { tight: 4, small: 8, control: 12, pair: 16, content: 20, gutter: 26 };
 export const radii = { control: 10, summary: 15, panel: 20 };
-export const minimumTarget = 44;
+export { minimumTarget } from '../../design/soft-playful/theme';
 
 const regular = 'Lato400';
 const bold = 'Lato700';

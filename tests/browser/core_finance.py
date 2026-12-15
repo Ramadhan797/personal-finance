@@ -8,7 +8,7 @@ def exercise(page, url, shots):
     page.on("pageerror", lambda error: errors.append(str(error)))
     btn = lambda label: page.get_by_role("button", name=label, exact=True)
     box = lambda label: page.get_by_label(label, exact=True)
-    balance_card = page.get_by_test_id("home-balance").locator("..")
+    balance_card = page.get_by_test_id("home-hero")
     def click(label):
         btn(label).click()
     def select(label, choice):
@@ -97,7 +97,7 @@ def exercise(page, url, shots):
     click("Batal")
     click("Hapus transaksi")
     click("Ya, hapus transaksi")
-    expect(page.get_by_text("Rp1.290.000",exact=True).filter(visible=True)).to_be_visible()
+    expect(page.get_by_test_id("home-balance").filter(visible=True)).to_have_text("Rp1.290.000")
     click("Profil")
     click("Kelola kategori")
     expect(box("Cari kategori")).to_be_visible()
@@ -109,7 +109,7 @@ def exercise(page, url, shots):
     expect(btn("Pulihkan")).to_be_visible()
     home()
     page.reload()
-    expect(page.get_by_text("Rp1.290.000",exact=True).filter(visible=True)).to_be_visible()
+    expect(page.get_by_test_id("home-balance").filter(visible=True)).to_have_text("Rp1.290.000")
     expect(balance_card.get_by_text("Rp60.000", exact=True)).to_be_visible()
     click("Tambah transaksi")
     click("Kategori")
@@ -146,7 +146,7 @@ def exercise(page, url, shots):
     expect(page.get_by_text("DANA Harian", exact=True).filter(visible=True)).to_be_visible()
     home()
     page.reload()
-    expect(page.get_by_text("Rp1.290.000", exact=True).filter(visible=True)).to_be_visible()
+    expect(page.get_by_test_id("home-balance").filter(visible=True)).to_have_text("Rp1.290.000")
     expect(balance_card.get_by_text("Rp350.000", exact=True)).to_be_visible()
     expect(balance_card.get_by_text("Rp60.000", exact=True)).to_be_visible()
 

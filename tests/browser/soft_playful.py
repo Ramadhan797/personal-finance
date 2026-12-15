@@ -22,8 +22,8 @@ def verify_sources(ios):
     manifest = json.loads((DESIGN / "ASSET_MANIFEST.json").read_text())
     sources = {entry["id"]: entry for entry in manifest["assets"]}
     directory = ROOT / "src/showcase/soft-playful"
-    icons = re.findall(r'^  ("[^"]+"): (".*"),$', (directory / "icons.tsx").read_text(), flags=re.M)
-    assert len(icons) == 11
+    icons = re.findall(r'^  ("[^"]+"): (".*"),$', (ROOT / "src/design/soft-playful/icons.tsx").read_text(), flags=re.M)
+    assert {json.loads(name) for name, _ in icons} == {entry["id"] for entry in sources.values() if entry.get("library") == "lucide"}
     for name, xml in icons:
         entry = sources[json.loads(name)]
         assert checksum(json.loads(xml).encode()) == entry["sha256"]
@@ -31,8 +31,10 @@ def verify_sources(ios):
     for font in ("regular", "bold", "black"):
         entry = sources[f"lato-{font}"]
         assert checksum((ROOT / entry["path"]).read_bytes()) == entry["sha256"]
-    notices = json.loads((directory / "notices.ts").read_text().split("export const notices = ")[1].split(" as const;")[0])
-    assert notices["lato"].encode() == (ROOT / "src/showcase/violet/fonts/OFL.txt").read_bytes()
+    shared = ROOT / "src/design/soft-playful/notices.ts"
+    notices = json.loads(shared.read_text().split("export const sharedNotices = ")[1].split(" as const;")[0])
+    notices["fluent"] = json.loads((directory / "notices.ts").read_text().split("export const fluentNotice = ")[1].split(";\n")[0])
+    assert notices["lato"].encode() == (ROOT / "src/design/soft-playful/fonts/OFL.txt").read_bytes()
     for library, key in [("fluentui-emoji", "fluent"), ("lucide", "lucide")]:
         entry = manifest["sources"][library]
         assert checksum(notices[key].encode()) == entry["notice_sha256"]

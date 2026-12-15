@@ -6,7 +6,7 @@ export const actionArtwork = {
   expense: { left: 13.19, top: -8.56, width: 110.7, height: 117.73 },
   transfer: { left: 29, top: 4, width: 64, height: 83 },
 };
-export const dock = { width: 390, height: 102, fab: 74, overhang: 35, labelCenters: [43, 117, 268, 344] };
+export { dock } from '../../design/soft-playful/theme';
 
 // Reconstruct the asymmetric contour from the measured anchors and controls.
 export const organicContour =

@@ -1,11 +1,9 @@
 import { Fragment, useId, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
-import { dock } from '../violet/geometry';
-import { wrap } from '../violet/runtime';
-import { minimumTarget } from '../violet/theme';
+import { wrap } from './runtime';
 import { Icon } from './icons';
-import { fabStops, radius, space, type, type SoftPalette } from './theme';
+import { dock, fabStops, minimumTarget, radius, space, type, type SoftPalette } from './theme';
 
 export const dockItems = [
   { label: 'Beranda', icon: 'house' }, { label: 'Dompet', icon: 'wallet' },
@@ -22,18 +20,18 @@ const dockContour = (width: number, height: number) => {
     `V${lowerCurve} Q${width} ${height} ${width - 36} ${height} H36 Q0 ${height} 0 ${lowerCurve}Z`;
 };
 
-export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd }: {
+export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd, demo = false }: {
   palette: SoftPalette; width: number; safeBottom: number; scale: number;
-  onSelect: (destination: DockItem) => void; onAdd: () => void;
+  onSelect: (destination: DockItem) => void; onAdd: () => void; demo?: boolean;
 }) {
   const id = 'soft-fab-' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const dockHeight = dock.height + Math.max(0, safeBottom - 22) + Math.max(0, scale - 1) * 42;
+  const dockHeight = dock.height + Math.max(0, safeBottom - 22) + Math.max(0, scale - 1) * 55;
   const height = dockHeight + dock.overhang;
   const center = width / 2;
   const itemWidth = Math.min(78, Math.max(minimumTarget, width * 0.17));
   const clearance = dock.fab / 2 + itemWidth / 2 + 2;
   return (
-    <View role="navigation" aria-label="Navigasi showcase" testID="soft-dock" style={{ height }} pointerEvents="box-none">
+    <View role="navigation" aria-label={demo ? 'Navigasi showcase' : 'Navigasi utama'} testID={demo ? 'soft-dock' : 'primary-navigation'} style={{ height }} pointerEvents="box-none">
       <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height}`}
         style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden accessible={false}>
         <Defs>
@@ -54,7 +52,7 @@ export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd }:
         return (
           <Fragment key={label}>
             {index === 2 && (
-              <Pressable accessibilityRole="button" accessibilityLabel="Tambah transaksi contoh"
+              <Pressable accessibilityRole="button" accessibilityLabel={demo ? 'Tambah transaksi contoh' : 'Tambah transaksi'}
                 testID="soft-fab" onPress={onAdd}
                 style={({ pressed }) => [s.fab, { left: center - dock.fab / 2 }, pressed && s.pressed]}>
                 <Icon name="plus" size={28} color={palette.white} />
@@ -74,13 +72,13 @@ export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd }:
   );
 }
 
-export function SectionHeading({ title, action, onPress, palette, style, linkStyle }: {
-  title: string; action: string; onPress: () => void; palette: SoftPalette; style?: StyleProp<ViewStyle>; linkStyle?: StyleProp<ViewStyle>;
+export function SectionHeading({ title, action, actionLabel, onPress, palette, style, linkStyle }: {
+  title: string; action: string; actionLabel?: string; onPress: () => void; palette: SoftPalette; style?: StyleProp<ViewStyle>; linkStyle?: StyleProp<ViewStyle>;
 }) {
   return (
     <View style={[s.heading, style]}>
       <Text accessibilityRole="header" style={[type.section, wrap, { color: palette.ink }]}>{title}</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${action} • ${title}`} onPress={onPress}
+      <Pressable accessibilityRole="button" accessibilityLabel={actionLabel ?? `${action} • ${title}`} onPress={onPress}
         style={({ pressed }) => [s.sectionLink, linkStyle, pressed && s.pressed]}>
         <Text style={[type.action, { color: palette.accent }]}>{action} ›</Text>
       </Pressable>

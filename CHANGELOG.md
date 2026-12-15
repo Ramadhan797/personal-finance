@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## P4.1 · Beranda produksi Soft Playful
+
+Beranda produksi mengadopsi hero organik, grid pastel, grafik enam bulan dan dock concave Soft Playful. Saldo dompet, dana bebas alokasi dan arus kas bulanan WIB tampil sebagai nilai terpisah. Mode privasi menyembunyikan angka Beranda beserta label aksesibilitas yang memuatnya.
+
 ## P3 · Soft Playful Fintech
 
 Showcase `/showcase/soft-playful` menampilkan Beranda P2.1, kartu organik, Lato lokal, kandidat maskot Fluent Fox 3D, dan dock concave dengan tombol tengah 74 poin. Palet terang/gelap menyertakan kandidat kontras untuk gradien hero dan grafik. Panel Statistik memperlihatkan segmen arus kas, donut pengeluaran, dan progres target menggunakan data sintetis.

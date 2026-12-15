@@ -14,12 +14,12 @@ import { FrostedCard } from '../components/HomeCards';
 import { FinanceForm, FormGroup } from './FinanceForm';
 import { CategoryForm } from './CategoryForm';
 
-export function TransactionForm({ id, transfer = false }: { id?: string; transfer?: boolean }) {
+export function TransactionForm({ id, initialKind = 'expense' }: { id?: string; initialKind?: 'income' | 'expense' | 'transfer' }) {
   const { book, save } = useHome(),
     old = book.entries.find((e) => e.id === id && !e.archived);
   const [expectedUpdatedAt] = useState(old?.updated_at);
   const [key] = useState(() => id ?? randomUUID()),
-    [kind, setKind] = useState<Movement>(old?.kind ?? (transfer ? 'transfer' : 'expense'));
+    [kind, setKind] = useState<Movement>(old?.kind ?? initialKind);
   const [amount, setAmount] = useState(old ? String(old.amount) : ''),
     [title, setTitle] = useState(old?.title ?? ''),
     [notes, setNotes] = useState(old?.notes ?? '');

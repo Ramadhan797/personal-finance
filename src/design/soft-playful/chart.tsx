@@ -1,8 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Rect } from 'react-native-svg';
 import { formatRupiah } from '../../utils/rupiah';
-import { wrap } from '../violet/runtime';
-import { cashFlow } from './fixtures';
+import { wrap } from './runtime';
 import { radius, space, type, type SoftPalette } from './theme';
 
 export const series = [
@@ -12,23 +11,26 @@ export const series = [
 ] as const;
 export type SeriesKey = (typeof series)[number]['key'];
 
-export function CashChart({ palette, reference, metric = 'net', stacked = false, full = false }: {
-  palette: SoftPalette; reference: boolean; metric?: SeriesKey; stacked?: boolean; full?: boolean;
+export type CashMonth = { month: string; period?: string; income: number; expense: number };
+
+export function CashChart({ months, palette, reference = false, metric = 'net', stacked = false, full = false, exact = false }: {
+  months: readonly CashMonth[]; palette: SoftPalette; reference?: boolean; metric?: SeriesKey; stacked?: boolean; full?: boolean; exact?: boolean;
 }) {
   const label = series.find(({ key }) => key === metric)?.label ?? 'Arus kas bersih';
-  const values = cashFlow.map(({ month, income, expense }) => ({
-    month, amount: metric === 'net' ? income - expense : metric === 'income' ? income : expense,
+  const values = months.map(({ month, period, income, expense }) => ({
+    month, period, amount: metric === 'net' ? income - expense : metric === 'income' ? income : expense,
   }));
   const min = Math.min(0, ...values.map(({ amount }) => amount));
   const max = Math.max(0, ...values.map(({ amount }) => amount));
   const span = max - min || 1;
   const plotHeight = 59;
   const baseline = plotHeight * max / span;
-  const latest = values[values.length - 1].amount;
-  const total = full ? formatRupiah(latest)
-    : `Rp${(latest / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} jt`;
-  const description = `${label}, Juli hingga Desember: ${values.map(({ month, amount }) =>
-    `${month} ${formatRupiah(amount)}`).join(', ')}.`;
+  const latest = values.at(-1)?.amount ?? 0;
+  const total = full || exact ? formatRupiah(latest)
+    : Math.abs(latest) < 1_000_000 ? formatRupiah(latest)
+      : `${latest < 0 ? '−' : ''}Rp${(Math.abs(latest) / 1_000_000).toLocaleString('id-ID', { maximumFractionDigits: 2 })} jt`;
+  const description = `${label}, ${values[0]?.period ?? 'Juli'} hingga ${values.at(-1)?.period ?? 'Desember'}: ${values.map(({ month, period, amount }) =>
+    `${period ?? month} ${formatRupiah(amount)}`).join(', ')}.`;
   return (
     <View testID="soft-chart" style={[s.panel, stacked && s.stack, { backgroundColor: palette.panel }]}>
       <View style={s.graph} accessible role="img" accessibilityLabel={description}>
@@ -43,13 +45,13 @@ export function CashChart({ palette, reference, metric = 'net', stacked = false,
           })}
         </Svg>
         <View style={s.axis} aria-hidden accessibilityElementsHidden>
-          {values.map(({ month }) => <Text key={month} style={[type.caption, s.tick,
-            month === 'Des' && type.action, { color: palette.muted }]}>{month}</Text>)}
+          {values.map(({ month }, index) => <Text key={month} style={[type.caption, s.tick,
+            index === values.length - 1 && type.action, { color: palette.muted }]}>{month}</Text>)}
         </View>
       </View>
-      <View style={[s.total, (full || stacked) && s.wideTotal, { backgroundColor: palette.incomeBg }]}>
-        <Text style={[type.action, wrap, { color: palette.income }]}>{total}</Text>
-        <Text style={[type.caption, wrap, { color: palette.income }]}>{label}</Text>
+      <View style={[s.total, (full || stacked) && s.wideTotal, { backgroundColor: latest < 0 ? palette.expenseBg : palette.incomeBg }]}>
+        <Text style={[type.action, wrap, { color: latest < 0 ? palette.expense : palette.income }]}>{total}</Text>
+        <Text style={[type.caption, wrap, { color: latest < 0 ? palette.expense : palette.income }]}>{label}</Text>
       </View>
     </View>
   );

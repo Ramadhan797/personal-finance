@@ -41,3 +41,6 @@ export const heroContour =
   'M0 28 Q0 5 27 6 Q168 16 322 3 Q350 0 350 29 L350 146 ' +
   'Q350 170 324 170 Q175 162 25 170 Q0 170 0 144Z';
 export const fabStops = ['#9872DF', '#392170'] as const;
+
+export const dock = { width: 390, height: 102, fab: 74, overhang: 35, labelCenters: [43, 117, 268, 344] };
+export const minimumTarget = 44;

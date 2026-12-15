@@ -7,32 +7,18 @@ import { useShowcaseTheme } from '../appearance';
 import { Shape } from '../violet/components';
 import { maxWidth, safe, useVioletFonts, web, wrap } from '../violet/runtime';
 import { minimumTarget } from '../violet/theme';
-import { CashChart, SpendingDonut, series, type SeriesKey } from './chart';
-import { ProgressBar, SectionHeading, Segments, SoftDock, type DockItem } from './components';
-import { activities, currentMonth, spending } from './fixtures';
-import { Icon, type IconName } from './icons';
+import { Metric, QuickActions, toneFor, type Action } from '../../design/soft-playful/cards';
+import { CashChart, SpendingDonut, series, type SeriesKey } from '../../design/soft-playful/chart';
+import { ProgressBar, SectionHeading, Segments, SoftDock, type DockItem } from '../../design/soft-playful/components';
+import { activities, cashFlow, currentMonth, spending } from './fixtures';
+import { Icon } from '../../design/soft-playful/icons';
 import { notices } from './notices';
-import { heroContour, radius, softPalettes, space, type, type SoftPalette } from './theme';
+import { heroContour, radius, softPalettes, space, type, type SoftPalette } from '../../design/soft-playful/theme';
 import '../violet/insets';
 
 const fox = require('../../../docs/design/soft-playful/assets/fluent/fox_3d.png');
-type Tone = 'income' | 'expense' | 'transfer' | 'schedule';
-const actions = [
-  { label: 'Pemasukan', tone: 'income', icon: 'arrow-down-left' },
-  { label: 'Pengeluaran', tone: 'expense', icon: 'arrow-up-right' },
-  { label: 'Transfer', tone: 'transfer', icon: 'arrow-left-right' },
-  { label: 'Jadwal', tone: 'schedule', icon: 'calendar-days' },
-] as const satisfies readonly { label: string; tone: Tone; icon: IconName }[];
-type Action = (typeof actions)[number]['label'];
 type Panel = Action | Exclude<DockItem, 'Beranda'> | 'Aksi cepat' | 'Aktivitas terbaru' | 'Arus kas bulanan' |
   'Tambah transaksi' | 'Lisensi aset';
-
-const toneFor = (palette: SoftPalette, tone: Tone) => ({
-  income: { ink: palette.income, fill: palette.incomeBg },
-  expense: { ink: palette.expense, fill: palette.expenseBg },
-  transfer: { ink: palette.accentOnTint, fill: palette.lavender },
-  schedule: { ink: palette.schedule, fill: palette.scheduleBg },
-}[tone]);
 
 const actionDescriptions: Record<Action | 'Tambah transaksi', string> = {
   Pemasukan: 'Pratinjau untuk mencatat uang masuk ke dompet.',
@@ -116,12 +102,12 @@ export function SoftPlayfulHome() {
               <SectionHeading title="Arus kas bulanan" action="Detail" palette={palette}
                 style={!large && s.chartHeading} linkStyle={!large && s.chartLink}
                 onPress={() => setPanel('Arus kas bulanan')} />
-              <CashChart palette={palette} reference={reference} stacked={large} />
+              <CashChart months={cashFlow} palette={palette} reference={reference} stacked={large} />
               <SectionHeading title="Aktivitas terbaru" action="Lihat semua" palette={palette}
                 style={!large && s.activityHeading} onPress={() => setPanel('Aktivitas terbaru')} />
               <ActivityList palette={palette} stacked={large || long} multiplier={flowMultiplier} />
             </ScrollView>
-            {width > 0 && <SoftDock palette={palette} width={width} safeBottom={web ? 0 : insets.bottom} scale={scale}
+            {width > 0 && <SoftDock demo palette={palette} width={width} safeBottom={web ? 0 : insets.bottom} scale={scale}
               onSelect={(label) => { if (label !== 'Beranda') setPanel(label); }}
               onAdd={() => setPanel('Tambah transaksi')} />}
             {web && <View {...safe('bottom')} style={{ backgroundColor: palette.dock }} />}
@@ -130,47 +116,6 @@ export function SoftPlayfulHome() {
       </View>
       {panel && <PreviewPanel key={panel} panel={panel} palette={palette} scheme={scheme} select={select}
         reference={reference} onSelect={setPanel} onClose={() => setPanel(undefined)} />}
-    </View>
-  );
-}
-
-function Metric({ label, tone, icon, palette, amount, masked }: {
-  label: string; tone: Tone; icon: IconName; palette: SoftPalette; amount: number; masked: boolean;
-}) {
-  const tint = toneFor(palette, tone);
-  return (
-    <View style={[s.metric, { backgroundColor: palette.metric }]}>
-      <View style={[s.badge, { backgroundColor: tint.fill }]}><Icon name={icon} color={tint.ink} size={15} /></View>
-      <View style={s.metricText}>
-        <Text style={[type.caption, { color: palette.muted }]}>{label}</Text>
-        <Text testID="soft-money" style={[type.amount, wrap, { color: palette.ink }]}>
-          {masked ? 'Rp ••••••••' : formatRupiah(amount)}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function QuickActions({ palette, columns, onSelect }: {
-  palette: SoftPalette; columns: 2 | 4; onSelect: (label: Action) => void;
-}) {
-  return (
-    <View testID="soft-actions" style={s.actions}>
-      {Array.from({ length: actions.length / columns }, (_, row) => (
-        <View key={row} style={s.actionRow}>
-          {actions.slice(row * columns, (row + 1) * columns).map(({ label, tone, icon }) => {
-            const tint = toneFor(palette, tone);
-            return (
-              <Pressable key={label} accessibilityRole="button" accessibilityLabel={label}
-                onPress={() => onSelect(label)}
-                style={({ pressed }) => [s.actionCard, { backgroundColor: tint.fill }, pressed && s.pressed]}>
-                <Icon name={icon} size={27} color={tint.ink} />
-                <Text style={[type.action, s.center, wrap, { color: palette.ink }]}>{label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      ))}
     </View>
   );
 }
@@ -225,7 +170,7 @@ function PreviewPanel({ panel, palette, scheme, select, reference, onSelect, onC
             {showChart && (
               <>
                 <Segments items={series} selected={metric} onSelect={setMetric} palette={palette} />
-                <CashChart palette={palette} metric={metric} reference={reference} stacked full />
+                <CashChart months={cashFlow} palette={palette} metric={metric} reference={reference} stacked full />
               </>
             )}
             {panel === 'Statistik' && (
@@ -289,15 +234,7 @@ const s = StyleSheet.create({
   narrowBalance: { fontSize: 25, lineHeight: 32 },
   metrics: { flexDirection: 'row', gap: 6 },
   stack: { flexDirection: 'column', gap: space.hair },
-  metric: { flex: 1, minWidth: 0, minHeight: 45, borderRadius: radius.pill, paddingVertical: 5,
-    paddingHorizontal: 6, flexDirection: 'row', alignItems: 'center', gap: 5 },
-  metricText: { flex: 1, minWidth: 0 },
-  badge: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   quickHeading: { marginTop: space.small },
-  actions: { gap: 9 },
-  actionRow: { flexDirection: 'row', gap: 9 },
-  actionCard: { flex: 1, minWidth: minimumTarget, minHeight: 73, borderRadius: radius.panel, alignItems: 'center',
-    justifyContent: 'space-between', paddingVertical: 10, paddingHorizontal: 2, gap: space.small },
   chartHeading: { zIndex: 1 },
   chartLink: { marginBottom: -6, alignSelf: 'flex-start' },
   activityHeading: { marginTop: -10, marginBottom: -5, zIndex: 1 },
