@@ -1,5 +1,9 @@
 # Catatan perubahan
 
+## V1.1 · Beranda Violet Fintech V2.0
+
+Showcase Beranda Violet menampilkan ilustrasi orisinal di kartu saldo dan carousel. Kartu arus kas memakai jumlah bulanan sintetis dan sparkline. Kandidat kontras dapat dibawa ke pratinjau dari diagnostik V1.
+
 ## V1 · Fondasi Violet Fintech V2.0
 
 Showcase Violet memakai token terang dan gelap, Lato lokal, kartu organik, kartu ringkasan dan aksi, serta dock cekung dengan tombol tengah 74 poin. Kandidat peningkatan kontras tersedia sebagai pilihan uji.

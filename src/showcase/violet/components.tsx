@@ -1,14 +1,14 @@
 import { Fragment, useId, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { HomeIcon } from '../../components/HomeIcon';
 import { actionArtwork, actionCard, actionContour, dock, dockContour, organic, organicContour } from './geometry';
 import { gradients, minimumTarget, radii, space, type, type Palette } from './theme';
 
-const wrap = { flexShrink: 1, ...Platform.select({ web: { overflowWrap: 'anywhere' as const } }) };
+import { wrap } from './runtime';
 type Stops = readonly [string, string];
 
-function Shape({ path, stops, width, height }: {
+export function Shape({ path, stops, width, height }: {
   path: string;
   stops: Stops;
   width: number;
@@ -30,36 +30,51 @@ function Shape({ path, stops, width, height }: {
   );
 }
 
-export function OrganicCard({ children, artwork, stacked, stops, palette, illustrationWidth }: {
+export function OrganicCard({
+  children, artwork, stacked, stops, palette, illustrationWidth, decoration, style, contentStyle, artworkStyle,
+}: {
   children: ReactNode;
-  artwork: string;
+  artwork: ReactNode;
+  decoration?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  contentStyle?: StyleProp<ViewStyle>;
+  artworkStyle?: StyleProp<ViewStyle>;
   stacked: boolean;
   stops: Stops;
   palette: Palette;
   illustrationWidth: number;
 }) {
   return (
-    <View style={s.organic} testID="violet-organic">
+    <View style={[s.organic, style]} testID="violet-organic">
       <Shape path={organicContour} stops={stops} width={organic.width} height={organic.height} />
-      <View style={[s.organicContent, !stacked && { paddingRight: illustrationWidth - space.small }]}>
+      {decoration}
+      <View style={[s.organicContent, !stacked && { paddingRight: illustrationWidth - space.small }, contentStyle]}>
         {children}
       </View>
-      <View style={[s.placeholder, { width: illustrationWidth, height: organic.artworkHeight,
-        backgroundColor: palette.primary, borderColor: palette.onHeroMuted },
-        stacked ? s.inlineArtwork : s.heroArtwork]}>
-        <Text style={[type.caption, s.center, { color: palette.onHero }]}>{artwork}</Text>
+      <View style={[
+        { width: illustrationWidth, height: organic.artworkHeight },
+        stacked ? s.inlineArtwork : s.heroArtwork,
+        typeof artwork === 'string' && [s.placeholder, { backgroundColor: palette.primary, borderColor: palette.onHeroMuted }],
+        artworkStyle,
+      ]} pointerEvents="none" testID="violet-hero-artwork">
+        {typeof artwork === 'string'
+          ? <Text style={[type.caption, s.center, { color: palette.onHero }]}>{artwork}</Text>
+          : artwork}
       </View>
     </View>
   );
 }
 
-export function SummaryCard({ title, amount, palette }: { title: string; amount: string; palette: Palette }) {
+export function SummaryCard({ title, amount, palette, trend, compact = false }: {
+  title: string; amount: string; palette: Palette; trend?: ReactNode; compact?: boolean;
+}) {
   return (
-    <View style={[s.summary, { backgroundColor: palette.summary }]} testID="violet-summary">
+    <View style={[s.summary, !!trend && s.summaryTrend, { backgroundColor: palette.summary }]} testID="violet-summary">
       <Text style={[type.smallLabel, { color: palette.summaryMuted }]}>{title}</Text>
-      <Text selectable testID="violet-money" style={[type.metric, s.amount, wrap, { color: palette.ink }]}>
+      <Text selectable testID="violet-money" style={[type.metric, !trend && s.amount, compact && type.compactMetric, wrap, { color: palette.ink }]}>
         {amount}
       </Text>
+      {trend && <View style={s.trend}>{trend}</View>}
     </View>
   );
 }
@@ -68,11 +83,12 @@ export function SectionHeading({ children, palette }: { children: ReactNode; pal
   return <Text accessibilityRole="header" style={[type.section, { color: palette.ink }]}>{children}</Text>;
 }
 
-export function ActionCard({ title, fill, tint, artwork, onPress }: {
+export function ActionCard({ title, fill, tint, artwork, illustration, onPress }: {
   title: string;
   fill: Stops;
   tint: string;
   artwork: keyof typeof actionArtwork;
+  illustration?: ReactNode;
   onPress: () => void;
 }) {
   const slot = actionArtwork[artwork];
@@ -80,10 +96,19 @@ export function ActionCard({ title, fill, tint, artwork, onPress }: {
     <Pressable accessibilityRole="button" accessibilityLabel={title} onPress={onPress}
       style={({ pressed }) => [s.actionCard, { paddingTop: slot.top + slot.height + space.tight }, pressed && s.pressed]}>
       <Shape path={actionContour} stops={fill} width={actionCard.width} height={actionCard.height} />
-      <View style={[s.placeholder, s.actionArtwork, slot, { borderColor: tint }]} accessibilityElementsHidden aria-hidden>
-        <Text style={[type.caption, s.center, { color: tint }]}>Placeholder ilustrasi</Text>
+      <View style={[s.actionArtwork, slot, !illustration && [s.placeholder, { borderColor: tint }]]}
+        accessibilityElementsHidden aria-hidden pointerEvents="none">
+        {illustration ?? <Text style={[type.caption, s.center, { color: tint }]}>Placeholder ilustrasi</Text>}
       </View>
-      <Text style={[type.action, { color: tint }]}>{title}</Text>
+      {illustration ? (
+        <View style={s.actionLabel}>
+          <Text style={[type.action, wrap, title === 'Pengeluaran' && { fontSize: 14 }, { color: tint }]}>{title}</Text>
+          <Svg width={14} height={14} viewBox="0 0 16 16" accessible={false} aria-hidden>
+            <Path d="M2 8h11m-4-4 4 4-4 4" fill="none" stroke={tint} strokeWidth={1.4}
+              strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+        </View>
+      ) : <Text style={[type.action, { color: tint }]}>{title}</Text>}
     </Pressable>
   );
 }
@@ -110,7 +135,7 @@ export function ConcaveNavigation({ palette, selected, onSelect, onAdd, width, b
   const center = width / 2;
   const itemWidth = Math.max(minimumTarget, Math.min(72, width * 0.15));
   return (
-    <View role="navigation" aria-label="Navigasi contoh Violet" style={{ height: height + dock.overhang }} testID="violet-dock">
+    <View role="navigation" aria-label="Navigasi contoh Violet" pointerEvents="box-none" style={{ height: height + dock.overhang }} testID="violet-dock">
       <Svg width="100%" height="100%" viewBox={`0 0 ${width} ${height + dock.overhang}`}
         preserveAspectRatio="none" aria-hidden accessible={false} pointerEvents="none" style={StyleSheet.absoluteFill}>
         <Defs>
@@ -164,6 +189,9 @@ const s = StyleSheet.create({
   actionCard: { width: actionCard.width, minHeight: actionCard.height, padding: space.pair,
     justifyContent: 'flex-end' },
   actionArtwork: { position: 'absolute' },
+  actionLabel: { flexDirection: 'row', alignItems: 'center', gap: space.tight },
+  summaryTrend: { paddingTop: 10, paddingBottom: 8, gap: 1, justifyContent: 'flex-start' },
+  trend: { alignSelf: 'flex-end', marginTop: 'auto' },
   destination: { position: 'absolute', top: 61, minHeight: minimumTarget, alignItems: 'center',
     justifyContent: 'flex-start', gap: space.tight },
   fab: { position: 'absolute', top: 0, width: dock.fab, height: dock.fab, borderRadius: dock.fab / 2,

@@ -13,6 +13,7 @@ Handoff mendokumentasikan **14 SVG** berukuran **390 × 844**, mencakup tujuh la
 | [Kriteria penerimaan](visual-acceptance.md) | Pemeriksaan kesetaraan visual dan temuan kontras |
 | [Register referensi](references/README.md) | Arsip sumber, daftar file dan checksum untuk mencocokkan salinan offline |
 | [V1 · Fondasi showcase](foundation-v1.md) | Implementasi terisolasi, kandidat kontras, dan tangkapan 390 × 844 |
+| [V1.1 · Beranda Violet](home-v1.1.md) | Artwork baru, perbandingan Page 2, dan empat tangkapan kontras |
 
 Pemetaan menghubungkan enam keluarga layar ke rute langsung. **Rencana keuangan** belum memiliki rute tunggal. **Dompet** tercantum di dock dan belum mempunyai SVG layar sendiri. SVG mendokumentasikan komposisi statis. Keadaan interaksi lanjutan, aturan responsif, dan treatment kontras yang perlu penyesuaian dicatat untuk validasi desain. [Pemetaan layar](screen-route-map.md) · [Kriteria penerimaan](visual-acceptance.md)
 

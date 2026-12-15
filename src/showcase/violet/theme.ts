@@ -4,12 +4,14 @@ const light = {
   canvas: '#FFFFFF', ink: '#171532', muted: '#747384', summaryMuted: '#77768C',
   surface: '#F7F7FA', summary: '#F7F7FA', control: '#EDECF5', primary: '#261863',
   eyebrow: '#A03E82', greeting: '#D974BB', balanceLabel: '#D974BB', link: '#7056B2', dock: '#261863',
+  homeControl: '#EDECF5', homeAccent: '#7056B2', homeDockSelected: '#D974BB',
   dockSelected: '#D975BB', income: '#7056B2', expense: '#D975BB', grid: '#E8E6F0',
 };
 const dark: typeof light = {
   canvas: '#14102A', ink: '#FAF6FF', muted: '#A8A3C1', summaryMuted: '#B9B0D4',
   surface: '#221B40', summary: '#251D42', control: '#302653', primary: '#7056B2',
   eyebrow: '#E885CD', greeting: '#E885CD', balanceLabel: '#E885CD', link: '#BBA7F5', dock: '#211347',
+  homeControl: '#2B2245', homeAccent: '#8E72D6', homeDockSelected: '#E885CD',
   dockSelected: '#E885CD', income: '#7056B2', expense: '#E885CD', grid: '#393052',
 };
 const shared = {
@@ -25,9 +27,23 @@ export const contrastCandidate = {
   muted: '#69687E', expense: '#BA519D',
 } as const;
 
+export function violetTreatment(scheme: Scheme, candidate: boolean) {
+  const baseline = palettes[scheme];
+  const palette = candidate && scheme === 'light' ? {
+    ...baseline,
+    greeting: contrastCandidate.greeting,
+    balanceLabel: contrastCandidate.balanceLabel,
+    summaryMuted: contrastCandidate.summaryMuted,
+    muted: contrastCandidate.muted,
+    expense: contrastCandidate.expense,
+  } : baseline;
+  return { palette, incomeActionInk: candidate ? contrastCandidate.actionInk : baseline.onHero };
+}
+
 export const gradients = {
   hero: { light: ['#362477', '#261863'], dark: ['#362477', '#32216E'] },
   fab: ['#946FE7', '#392170'],
+  balanceAction: ['#EFC6EC', '#A4448B'],
   transfer: ['#E6D9FD', '#AD91E1'],
 } as const;
 
@@ -47,6 +63,7 @@ export const type = {
   hero: { fontFamily: bold, fontSize: 29, ...money },
   entry: { fontFamily: bold, fontSize: 37, ...money },
   metric: { fontFamily: black, fontSize: 17, ...money },
+  compactMetric: { fontSize: 15 },
   amount: { fontFamily: bold, fontSize: 15, ...money },
   body: { fontFamily: regular, fontSize: 14 },
   action: { fontFamily: bold, fontSize: 15 },

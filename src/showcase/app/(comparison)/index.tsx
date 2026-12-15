@@ -18,6 +18,7 @@ export default function Index() {
         Financuy — Hybrid Premium Fintech
       </Link>
       <Link href="/violet-foundation" style={common.text}>Violet Fintech V2.0</Link>
+      <Link href="/violet-home" style={common.text}>Beranda Violet Fintech</Link>
       <Link href="/diagnostics">Buka diagnostik visual · 390 × 844</Link>
       <Pair
         title="Saldo dan tipografi"

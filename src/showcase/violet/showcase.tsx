@@ -1,29 +1,19 @@
-import { useFonts } from 'expo-font';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { formatRupiah } from '../../utils/rupiah';
 import { useShowcaseTheme } from '../appearance';
 import { ActionCard, ConcaveNavigation, OrganicCard, SectionHeading, SummaryCard, type Destination } from './components';
 import { organic } from './geometry';
-import { contrastCandidate, gradients, minimumTarget, palettes, radii, space, type, type Palette } from './theme';
+import { gradients, minimumTarget, radii, space, type, violetTreatment, type Palette } from './theme';
+import { maxWidth, safe, useVioletFonts, web, wrap } from './runtime';
 import './insets';
-
-const fonts = {
-  Lato400: require('./fonts/Lato-Regular.ttf'),
-  Lato700: require('./fonts/Lato-Bold.ttf'),
-  Lato900: require('./fonts/Lato-Black.ttf'),
-};
-const maxWidth = 520;
-const wrap = { flexShrink: 1, ...Platform.select({ web: { overflowWrap: 'anywhere' as const } }) };
-const web = Platform.OS === 'web';
-const safe = (zone: 'frame' | 'bottom') => web ? { dataSet: { violetSafe: zone } } : {};
 
 export function VioletShowcase() {
   const { scheme, select } = useShowcaseTheme();
   const { teks, nominal } = useLocalSearchParams<{ teks?: string; nominal?: string }>();
-  const [loaded, error] = useFonts(fonts);
+  const [loaded, error] = useVioletFonts();
   const [candidate, setCandidate] = useState(false);
   const [selected, setSelected] = useState<Destination>('Beranda');
   const [feedback, setFeedback] = useState('');
@@ -32,9 +22,7 @@ export function VioletShowcase() {
   const [width, setWidth] = useState(0);
   const scale = Math.max(fontScale, teks === 'besar' ? 1.5 : 1);
   const long = nominal === 'panjang';
-  const baseline = palettes[scheme];
-  const preview = candidate && scheme === 'light';
-  const palette = preview ? { ...baseline, ...contrastCandidate } : baseline;
+  const { palette, incomeActionInk } = violetTreatment(scheme, candidate);
   const stacked = scale > 1.25 || long;
   const balance = long ? 9_007_199_254_740_991 : 27_349_500;
   const income = long ? 987_654_321_012_345 : 22_700_000;
@@ -57,6 +45,9 @@ export function VioletShowcase() {
               <Control palette={palette} onPress={() => setCandidate(!candidate)} selected={candidate}>
                 Uji kontras
               </Control>
+              <Control palette={palette} onPress={() => router.push({
+                pathname: '/violet-home', params: candidate ? { kontras: 'kandidat' } : {},
+              })}>Buka Beranda</Control>
               <Control palette={palette} onPress={() => router.dismissTo('/')}>Showcase</Control>
             </View>
             {candidate && <Text style={[type.caption, { color: palette.muted }]}>
@@ -83,8 +74,8 @@ export function VioletShowcase() {
                 <SectionHeading palette={palette}>Aksi cepat</SectionHeading>
               </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.actions}>
-                <ActionCard title="Pemasukan" artwork="income" fill={[baseline.incomeAction, baseline.incomeAction]}
-                  tint={candidate ? contrastCandidate.actionInk : palette.onHero}
+                <ActionCard title="Pemasukan" artwork="income" fill={[palette.incomeAction, palette.incomeAction]}
+                  tint={incomeActionInk}
                   onPress={() => setFeedback('Pemasukan dipilih dalam contoh.')} />
                 <ActionCard title="Pengeluaran" artwork="expense" fill={[palette.expenseAction, palette.expenseAction]}
                   tint={palette.onHero} onPress={() => setFeedback('Pengeluaran dipilih dalam contoh.')} />
