@@ -9,7 +9,7 @@ export const source = {
 
 export const geometry = {
   margin: 24, homeGap: 32, statsGap: 30, walletWidth: 201, walletHeight: 256,
-  walletRadius: 24, walletGap: 24, metricHeight: 104, metricRadius: 16,
+  walletRadius: 24, walletGap: 24, metricHeight: 88, metricRadius: 16,
   metricGap: 17, rowHeight: 72, buttonWidth: 200, buttonHeight: 52, buttonRadius: 40,
 };
 
@@ -18,28 +18,32 @@ export const palettes = {
     canvas: source.white, ink: source.ink, muted: source.slate, panel: source.surface,
     divider: '#D9DBE8', primary: source.midnight, onPrimary: source.white,
     income: '#24654B', expense: '#9B3D35', transfer: '#634274',
+    incomeSurface: '#E5F3EC', expenseSurface: '#FCEAE5', transferSurface: '#EFE3F4', calendarSurface: '#E5EDF9', calendar: '#34557C',
     incomePlot: '#80618E', expensePlot: '#A5542E',
   },
   dark: {
     canvas: source.midnight, ink: '#F6F3FC', muted: '#BCC3DD', panel: '#252D48',
     divider: '#404A65', primary: source.lavender, onPrimary: source.midnight,
     income: '#A0DEC1', expense: '#FFB7A9', transfer: '#E5BDF3',
+    incomeSurface: '#243E37', expenseSurface: '#49323B', transferSurface: '#392E50', calendarSurface: '#243850', calendar: '#BBD7FA',
     incomePlot: source.purple, expensePlot: source.peach,
   },
 };
 export type Palette = typeof palettes.light;
 
 const fonts = {
-  Poppins400: require('./fonts/Poppins-Regular.ttf'),
-  Poppins600: require('./fonts/Poppins-SemiBold.ttf'),
+  Jakarta400: require('./fonts/PlusJakartaSans-Regular.ttf'),
+  Jakarta700: require('./fonts/PlusJakartaSans-Bold.ttf'),
+  Jakarta800: require('./fonts/PlusJakartaSans-ExtraBold.ttf'),
 };
-export function usePoppins() { return useFonts(fonts); }
+export function useJakarta() { return useFonts(fonts); }
 
-function text(fontSize: number, emphasized = true): TextStyle {
-  return { fontFamily: emphasized ? 'Poppins600' : 'Poppins400', fontSize, lineHeight: fontSize * 1.3 };
+function text(fontSize: number, weight: 400 | 700 | 800 = 700): TextStyle {
+  return { fontFamily: `Jakarta${weight}`, fontSize, lineHeight: fontSize * 1.3 };
 }
 
 export const type = {
+  balance: text(32, 800), walletMoney: text(22, 800),
   h1: text(32), h2: text(26), h3: text(24), h4: text(20), h5: text(16),
-  body: text(14, false), strong: text(14), small: text(12, false), nav: text(11),
+  body: text(14, 400), strong: text(14), small: text(12, 400), nav: text(11),
 };

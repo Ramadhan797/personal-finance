@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { SoftDock, type DockItem } from '../../design/soft-playful/components';
-import { Icon } from '../../design/soft-playful/icons';
+import { Icon } from './icons';
 import { useSoftInsets } from '../../design/soft-playful/insets';
 import { summarize } from '../../domain/summary';
 import { formatRupiah } from '../../utils/rupiah';
@@ -11,7 +11,7 @@ import { Breakdown, SpendingTrend } from './chart';
 import { BalanceSummary, Copy, Heading, MetricPair, PrimaryButton, QuickAction,
   Segments, TransactionRow, WalletCard, WalletCarousel } from './components';
 import { categories, entries, goal, month, report, wallets } from './fixtures';
-import { geometry as g, palettes, type, usePoppins, type Palette } from './theme';
+import { geometry as g, palettes, type, useJakarta, type Palette } from './theme';
 
 const totals = summarize(entries, wallets.map(({ id, name, opening }) =>
   ({ id, name, opening, icon: '', color: '', type: 'cash', archived: 0, created_at: 0, updated_at: 0 })));
@@ -29,7 +29,7 @@ export function StarpayStatistics() { return <App screen="Statistik" />; }
 
 function App({ screen }: { screen: 'Beranda' | 'Statistik' }) {
   const theme = useShowcaseTheme();
-  const [loaded, error] = usePoppins();
+  const [loaded, error] = useJakarta();
   const [width, setWidth] = useState(0);
   const [panel, setPanel] = useState('');
   const insets = useSoftInsets();
@@ -55,10 +55,10 @@ function App({ screen }: { screen: 'Beranda' | 'Statistik' }) {
     <View style={[s.root, { backgroundColor: palette.canvas, paddingTop: insets.top,
       paddingLeft: insets.left, paddingRight: insets.right }]}>
       <View style={s.frame} onLayout={(event) => setWidth(event.nativeEvent.layout.width)} testID="r3-frame">
-        {!loaded ? <Copy palette={palette}>{error ? 'Poppins gagal dimuat.' : 'Memuat Poppins…'}</Copy> : (
+        {!loaded ? <Copy palette={palette}>{error ? 'Plus Jakarta Sans gagal dimuat.' : 'Memuat Plus Jakarta Sans…'}</Copy> : (
           <>
             <ScrollView ref={scroll} testID="r3-scroll" style={s.root}
-              contentContainerStyle={[s.content, { gap: home ? 16 : g.statsGap }]}
+              contentContainerStyle={[s.content, { gap: home ? 14 : 24 }]}
               contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
               automaticallyAdjustsScrollIndicatorInsets={false}>
               <View style={s.header}>
@@ -80,6 +80,7 @@ function App({ screen }: { screen: 'Beranda' | 'Statistik' }) {
                     if (fokus === 'dompet') scroll.current?.scrollTo({ y: walletY.current, animated: false });
                   }}>
                     <BalanceSummary total={totals.balance} available={available} palette={palette} />
+                    <Copy palette={palette} style={[type.small, { color: palette.muted }]}>Geser untuk melihat dompet lainnya</Copy>
                     <WalletCarousel>
                       {wallets.map((wallet) => {
                         const balance = totals.balances.get(wallet.id) ?? 0;
@@ -109,6 +110,10 @@ function App({ screen }: { screen: 'Beranda' | 'Statistik' }) {
             </ScrollView>
             {width > 0 && (
               <SoftDock demo current={screen} labelStyle={type.nav}
+                renderIcon={(name, color, active) => (
+                  <Icon name={active && name === 'chart-no-axes-column' ? 'statistik-active' : name}
+                    color={color} size={name === 'plus' ? 28 : 24} />
+                )}
                 palette={{ dock: '#212946', dockSelected: '#E8D9EC', dockIdle: '#CDD2E4', white: '#FFFFFF' }}
                 width={width} safeBottom={insets.bottom} scale={fontScale}
                 onSelect={onDock} onAdd={() => setPanel('Tambah transaksi contoh')} />
@@ -235,7 +240,7 @@ const s = StyleSheet.create({
   fill: { flex: 1, minWidth: 0 },
   smallButton: { minHeight: 44, minWidth: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   homeGroup: { gap: 8 },
-  walletSection: { gap: 12 },
+  walletSection: { gap: 6 },
   section: { gap: 12 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

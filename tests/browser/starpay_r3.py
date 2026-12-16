@@ -25,7 +25,7 @@ def capture(page, args, page_name, theme, width, height):
         args.screenshots.mkdir(parents=True, exist_ok=True)
         page.evaluate("document.fonts.ready")
         page.screenshot(path=args.screenshots / f"{page_name}-{theme}-{width}.png", animations="disabled")
-        if args.private and width == 390:
+        if width == 390:
             scroll = page.get_by_test_id("r3-scroll").filter(visible=True)
             full_height = scroll.evaluate("el => Math.ceil(innerHeight + el.scrollHeight - el.clientHeight)")
             page.set_viewport_size({"width": width, "height": full_height})
@@ -43,7 +43,7 @@ def run(browser, args, theme, width, height):
         page.goto(args.url.rstrip("/") + "/r3-home")
         expect(page.get_by_role("heading", name="Beranda")).to_be_visible()
         expect(page.get_by_text("Financuy · Data demonstrasi")).to_be_visible()
-        assert page.evaluate("document.fonts.check('14px Poppins400') && document.fonts.check('24px Poppins600')")
+        assert page.evaluate("document.fonts.check('14px Jakarta400') && document.fonts.check('22px Jakarta800')")
         if width == 375:
             fonts = context.new_cdp_session(page)
             fonts.send("DOM.enable")
@@ -51,7 +51,7 @@ def run(browser, args, theme, width, height):
             root = fonts.send("DOM.getDocument")["root"]["nodeId"]
             node = fonts.send("DOM.querySelector", {"nodeId": root, "selector": "[data-testid=r3-money]"})["nodeId"]
             rendered = fonts.send("CSS.getPlatformFontsForNode", {"nodeId": node})["fonts"]
-            assert any(f["isCustomFont"] and "Poppins" in f["familyName"] for f in rendered), rendered
+            assert any(f["isCustomFont"] and "Plus Jakarta Sans" in f["familyName"] for f in rendered), rendered
         cards = page.get_by_test_id("r3-wallet")
         expect(cards).to_have_count(2)
         card = cards.first.bounding_box()
@@ -60,6 +60,9 @@ def run(browser, args, theme, width, height):
         if args.private:
             expect(cards.locator("svg[viewBox='0 0 201 256'] path")).to_have_count(2)
             expect(cards.locator("clipPath rect[rx='24']")).to_have_count(2)
+            assert page.get_by_role("button", name="Jadwal", exact=True).locator("img").evaluate(
+                "el => el.complete && el.naturalWidth === 400"
+            )
         else:
             expect(cards.locator("svg[viewBox='0 0 201 256']")).to_have_count(0)
         layout(page, 1, 0)
@@ -69,14 +72,24 @@ def run(browser, args, theme, width, height):
         capture(page, args, "beranda", theme, width, height)
         carousel = page.get_by_test_id("r3-wallets")
         carousel.evaluate("el => { el.scrollLeft = el.scrollWidth; }")
-        expect(cards.last).to_be_in_viewport(ratio=0.7)
+        expect(cards.last).to_be_in_viewport(ratio=0.99)
+        assert cards.last.get_by_test_id("r3-money").evaluate("""el => {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          const bounds = el.closest('[data-testid=r3-wallet]').getBoundingClientRect();
+          return [...r.getClientRects()].every(t => t.left >= bounds.left && t.right <= bounds.right);
+        }""")
+        expect(page.get_by_role("button", name="Pemasukan", exact=True).locator('svg[width="29"]')).to_have_count(1)
+        expect(page.get_by_test_id("soft-dock").get_by_role("button", name="Beranda")
+               .locator('svg[width="24"]')).to_have_count(1)
+        expect(page.get_by_test_id("soft-fab").locator("svg path")).to_have_count(1)
         page.get_by_role("button", name="Statistik", exact=True).click()
         expect(page.get_by_role("heading", name="Statistik")).to_be_visible()
         expect(page.get_by_text("Rp5.054.000", exact=True)).to_have_count(1)
         if width == 375:
             metrics = page.get_by_test_id("r3-metric").filter(visible=True)
             first, second = [metric.bounding_box() for metric in metrics.all()]
-            assert abs(first["width"] - 155) <= 0.55 and first["height"] == 104
+            assert abs(first["width"] - 155) <= 0.55 and first["height"] == 88
             assert abs(second["x"] - first["x"] - first["width"] - 17) <= 0.5
         layout(page, 1, 0)
         if width == 390:

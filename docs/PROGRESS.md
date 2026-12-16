@@ -483,3 +483,7 @@ Basis `63078f2a66795ce850ff5cc6da10f002ef77e4d5` di `feat/ui-redesign`. Commit i
 ### R3.1 · Integrasi aset dan penyempurnaan showcase
 
 Basis `d9320bbd1ab5ead1596006a5a69a5b3bb1b45fca`. Beranda dan Statistik R3 menampilkan ringkasan lebih awal dan memperjelas seleksi grafik. Review privat merender kembali dua vektor Starpay dan menambahkan Kalender 3dicons yang cocok dengan gambar katalog resmi. Screenshot 390 × 844 dan halaman penuh berada di Cloud untuk persetujuan visual. [Rincian perubahan dan sumber](design/starpay-r3/REFINEMENT_R3.1.md)
+
+### R3.3 · Polesan visual Beranda dan Statistik
+
+Basis `49246590c3c9e8ed64cd005fcb360719e33bed1b`. Beranda dan Statistik showcase memakai varian B, Plus Jakarta Sans 400/700/800 dan Phosphor Core 2.1.1. Aksi cepat berukuran 29 pt dengan empat palet semantik, tab 24 pt memakai Fill pada tujuan aktif, dan FAB 74 pt memakai plus Regular. Carousel mempertahankan proporsi kartu, petunjuk geser dan ornamentasi pada overlay privat. Delapan tangkapan publik memakai kartu polos dan ikon Kalender berlisensi. [Aset dan verifikasi R3.3](design/starpay-r3/POLISH_R3.3.md)

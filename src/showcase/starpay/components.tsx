@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
-import { Icon, type IconName } from '../../design/soft-playful/icons';
+import { Icon, type IconName } from './icons';
 import { wrap } from '../../design/soft-playful/runtime';
 import { formatRupiah } from '../../utils/rupiah';
 import { formatDate } from '../../localization/id';
@@ -49,7 +49,7 @@ export function WalletCard({ variant, name, balance, available }: {
         </View>
         <View style={s.walletValues}>
           <Text style={[type.small, { color: source.midnight }]}>Saldo dompet</Text>
-          <Text testID="r3-money" style={[type.h3, wrap, { color: source.midnight }]}>{formatRupiah(balance)}</Text>
+          <Text testID="r3-money" style={[type.walletMoney, wrap, { color: source.midnight }]}>{formatRupiah(balance)}</Text>
           <Text style={[type.small, wrap, { color: source.midnight }]}>Dana bebas · {formatRupiah(available)}</Text>
         </View>
       </View>
@@ -61,20 +61,26 @@ export function BalanceSummary({ total, available, palette }: { total: number; a
   return (
     <View testID="r3-balance">
       <Copy palette={palette} style={{ color: palette.muted }}>Total saldo dompet</Copy>
-      <Copy palette={palette} style={type.h1}>{formatRupiah(total)}</Copy>
+      <Copy palette={palette} style={type.balance}>{formatRupiah(total)}</Copy>
       <Copy palette={palette} style={{ color: palette.muted }}>Dana bebas alokasi · {formatRupiah(available)}</Copy>
     </View>
   );
 }
 
 export function QuickAction({ icon, label, palette, onPress, wide }: {
-  wide: boolean; icon: IconName; label: string; palette: Palette; onPress: () => void;
+  wide: boolean; icon: 'arrow-down-left' | 'arrow-up-right' | 'arrow-left-right' | 'calendar-days'; label: string; palette: Palette; onPress: () => void;
 }) {
+  const [surface, ink] = {
+    'arrow-down-left': [palette.incomeSurface, palette.income],
+    'arrow-up-right': [palette.expenseSurface, palette.expense],
+    'arrow-left-right': [palette.transferSurface, palette.transfer],
+    'calendar-days': [palette.calendarSurface, palette.calendar],
+  }[icon];
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={({ pressed }) => [s.quickAction, wide && { flexBasis: '42%' }, pressed && s.pressed]}>
-      <View style={[s.actionIcon, { backgroundColor: palette.panel }]}>
-        {(icon === 'calendar-days' && calendarArtwork()) || <Icon name={icon} color={palette.transfer} size={23} />}
+      <View style={[s.actionIcon, { backgroundColor: surface }]}>
+        {(icon === 'calendar-days' && calendarArtwork()) || <Icon name={icon} color={ink} size={29} />}
       </View>
       <Text style={[type.small, s.center, s.actionLabel, { color: palette.ink }]}>{label}</Text>
     </Pressable>
@@ -119,8 +125,10 @@ function SummaryCard({ label, value, color, icon, palette }: {
 }) {
   return (
     <View testID="r3-metric" style={[s.metric, { backgroundColor: palette.panel }]}>
-      <Icon name={icon} color={color} size={20} />
-      <Copy palette={palette} style={[type.small, { color: palette.muted }]}>{label}</Copy>
+      <View style={s.metricLabel}>
+        <Icon name={icon} color={color} size={19} />
+        <Copy palette={palette} style={[type.small, { color: palette.muted }]}>{label}</Copy>
+      </View>
       <Copy palette={palette} style={[type.h5, { color }]}>{formatRupiah(value)}</Copy>
     </View>
   );
@@ -177,6 +185,7 @@ const s = StyleSheet.create({
   rowText: { flexGrow: 1, flexBasis: 74, minWidth: 0, gap: 3 },
   rowIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   rowAmount: { textAlign: 'right', marginLeft: 'auto', maxWidth: '100%' },
+  metricLabel: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   metrics: { flexDirection: 'row', gap: g.metricGap },
   metric: { flex: 1, minWidth: 0, minHeight: g.metricHeight, borderRadius: g.metricRadius,
     justifyContent: 'center', padding: 14, gap: 4 },

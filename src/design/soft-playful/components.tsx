@@ -20,7 +20,8 @@ const dockContour = (width: number, height: number) => {
     `V${lowerCurve} Q${width} ${height} ${width - 36} ${height} H36 Q0 ${height} 0 ${lowerCurve}Z`;
 };
 
-export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd, demo = false, current = 'Beranda', labelStyle }: {
+export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd, demo = false, current = 'Beranda', labelStyle, renderIcon }: {
+  renderIcon?: (name: (typeof dockItems)[number]['icon'] | 'plus', color: string, active: boolean) => ReactNode;
   palette: { dock: string; dockSelected: string; dockIdle: string; white: string }; width: number; safeBottom: number; scale: number;
   onSelect: (destination: DockItem) => void; onAdd: () => void; demo?: boolean; current?: DockItem; labelStyle?: TextStyle;
 }) {
@@ -55,14 +56,14 @@ export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd, d
               <Pressable accessibilityRole="button" accessibilityLabel={demo ? 'Tambah transaksi contoh' : 'Tambah transaksi'}
                 testID="soft-fab" onPress={onAdd}
                 style={({ pressed }) => [s.fab, { left: center - dock.fab / 2 }, pressed && s.pressed]}>
-                <Icon name="plus" size={28} color={palette.white} />
+                {renderIcon ? renderIcon('plus', palette.white, false) : <Icon name="plus" size={28} color={palette.white} />}
               </Pressable>
             )}
             <Pressable accessibilityRole="button" accessibilityLabel={label}
               accessibilityState={{ selected: active }} aria-current={active ? 'page' : undefined}
               onPress={() => onSelect(label)}
               style={({ pressed }) => [s.tab, { left: x - itemWidth / 2, width: itemWidth }, pressed && s.pressed]}>
-              <Icon name={icon} size={21} color={tint} />
+              {renderIcon ? renderIcon(icon, tint, active) : <Icon name={icon} size={21} color={tint} />}
               <Text style={[active ? type.navActive : type.nav, s.center, wrap, labelStyle, { color: tint }]}>{label}</Text>
             </Pressable>
           </Fragment>
