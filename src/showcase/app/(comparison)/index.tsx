@@ -20,6 +20,8 @@ export default function Index() {
       <Link href="/violet-foundation" style={common.text}>Violet Fintech V2.0</Link>
       <Link href="/violet-home" style={common.text}>Beranda Violet Fintech</Link>
       <Link href="/soft-playful" style={common.text}>Financuy — Soft Playful Fintech</Link>
+      <Link href="/r3-home" style={common.text}>Financuy R3 · Beranda</Link>
+      <Link href="/r3-statistics" style={common.text}>Financuy R3 · Statistik</Link>
       <Link href="/diagnostics">Buka diagnostik visual · 390 × 844</Link>
       <Pair
         title="Saldo dan tipografi"

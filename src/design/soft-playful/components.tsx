@@ -1,5 +1,5 @@
 import { Fragment, useId, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { wrap } from './runtime';
 import { Icon } from './icons';
@@ -20,9 +20,9 @@ const dockContour = (width: number, height: number) => {
     `V${lowerCurve} Q${width} ${height} ${width - 36} ${height} H36 Q0 ${height} 0 ${lowerCurve}Z`;
 };
 
-export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd, demo = false }: {
-  palette: SoftPalette; width: number; safeBottom: number; scale: number;
-  onSelect: (destination: DockItem) => void; onAdd: () => void; demo?: boolean;
+export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd, demo = false, current = 'Beranda', labelStyle }: {
+  palette: { dock: string; dockSelected: string; dockIdle: string; white: string }; width: number; safeBottom: number; scale: number;
+  onSelect: (destination: DockItem) => void; onAdd: () => void; demo?: boolean; current?: DockItem; labelStyle?: TextStyle;
 }) {
   const id = 'soft-fab-' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const dockHeight = dock.height + Math.max(0, safeBottom - 22) + Math.max(0, scale - 1) * 55;
@@ -45,7 +45,7 @@ export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd, d
         <Circle cx={center} cy={dock.fab / 2} r={dock.fab / 2} fill={`url(#${id})`} />
       </Svg>
       {dockItems.map(({ label, icon }, index) => {
-        const active = label === 'Beranda';
+        const active = label === current;
         const tint = active ? palette.dockSelected : palette.dockIdle;
         const anchor = (dock.labelCenters[index] / dock.width) * width;
         const x = index < 2 ? Math.min(anchor, center - clearance) : Math.max(anchor, center + clearance);
@@ -63,7 +63,7 @@ export function SoftDock({ palette, width, safeBottom, scale, onSelect, onAdd, d
               onPress={() => onSelect(label)}
               style={({ pressed }) => [s.tab, { left: x - itemWidth / 2, width: itemWidth }, pressed && s.pressed]}>
               <Icon name={icon} size={21} color={tint} />
-              <Text style={[active ? type.navActive : type.nav, s.center, wrap, { color: tint }]}>{label}</Text>
+              <Text style={[active ? type.navActive : type.nav, s.center, wrap, labelStyle, { color: tint }]}>{label}</Text>
             </Pressable>
           </Fragment>
         );

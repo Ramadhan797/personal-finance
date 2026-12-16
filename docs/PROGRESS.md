@@ -475,3 +475,7 @@ Basis `cdff5531890fc1cb2103da53ee9ec54d162e6779` pada `feat/ui-redesign`. Commit
 ### P4.1 · Integrasi Beranda produksi
 
 Basis `ecb2857c804ab9265713869d23d956cbdb2d9a0f` pada `feat/ui-redesign`. Commit integrasi ini mempromosikan fondasi Soft Playful ke modul bersama, menghubungkan Beranda ke buku produksi, serta membedakan saldo dompet, dana bebas alokasi dan arus kas bulanan WIB. Aksi memakai rute produksi dan tombol mata mencakup nominal turunan. Fluent Fox tetap di showcase. TypeScript, ESLint, 107 tes, ekspor web dan ekspor JS iOS lulus. Expo Doctor 18/20 karena akses jaringan. Native dan persetujuan maskot masih terbuka. [Perbandingan dan verifikasi](design/soft-playful/PRODUCTION_P4.1.md)
+
+### R3 · Fondasi Starpay
+
+Basis `63078f2a66795ce850ff5cc6da10f002ef77e4d5` di `feat/ui-redesign`. Commit ini menambahkan Beranda dan Statistik showcase dengan Poppins berlisensi, geometri Starpay terukur dan data demonstrasi. Dua SVG kartu sumber lulus perbandingan path dan transform dan dirender dalam review privat. Rendisi WebP 3dicons belum terverifikasi. Beranda dan Statistik produksi tetap pada P4.1. TypeScript, ESLint, 107 tes, uji Chromium kedua tema dan ekspor web serta JavaScript iOS lulus. Expo Doctor 18/20 karena akses jaringan. Menunggu persetujuan visual sebelum R4. [Bukti dan pemetaan sumber](design/starpay-r3/README.md)
