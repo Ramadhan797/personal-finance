@@ -6,7 +6,7 @@ import { formatRupiah } from '../../utils/rupiah';
 import { formatDate } from '../../localization/id';
 import type { Entry } from '../../types/finance';
 import { categories } from './fixtures';
-import { cardSurface, type Surface } from './private-surfaces';
+import { calendarArtwork, cardSurface, type Surface } from './private-surfaces';
 import { geometry as g, source, type, type Palette } from './theme';
 
 export function Copy({ children, palette, style }: {
@@ -43,8 +43,10 @@ export function WalletCard({ variant, name, balance, available }: {
         {cardSurface(variant)}
       </View>
       <View style={s.walletContent}>
-        <Icon name="wallet" color={source.midnight} size={23} />
-        <Text style={[type.h5, wrap, { color: source.midnight }]}>{name}</Text>
+        <View style={s.walletTitle}>
+          <Icon name="wallet" color={source.midnight} size={20} />
+          <Text style={[type.h5, wrap, { color: source.midnight }]}>{name}</Text>
+        </View>
         <View style={s.walletValues}>
           <Text style={[type.small, { color: source.midnight }]}>Saldo dompet</Text>
           <Text testID="r3-money" style={[type.h3, wrap, { color: source.midnight }]}>{formatRupiah(balance)}</Text>
@@ -72,7 +74,7 @@ export function QuickAction({ icon, label, palette, onPress, wide }: {
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={({ pressed }) => [s.quickAction, wide && { flexBasis: '42%' }, pressed && s.pressed]}>
       <View style={[s.actionIcon, { backgroundColor: palette.panel }]}>
-        <Icon name={icon} color={palette.transfer} size={23} />
+        {(icon === 'calendar-days' && calendarArtwork()) || <Icon name={icon} color={palette.transfer} size={23} />}
       </View>
       <Text style={[type.small, s.center, s.actionLabel, { color: palette.ink }]}>{label}</Text>
     </Pressable>
@@ -163,7 +165,8 @@ const s = StyleSheet.create({
   wallet: { width: g.walletWidth, minHeight: g.walletHeight, borderRadius: g.walletRadius, overflow: 'hidden',
     padding: 20 },
   walletContent: { gap: 10, zIndex: 1 },
-  walletValues: { gap: 6, marginTop: 8 },
+  walletTitle: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  walletValues: { gap: 4, marginTop: 12 },
   quickAction: { minWidth: 44, flex: 1, gap: 8, alignItems: 'center', justifyContent: 'flex-start' },
   actionLabel: { fontSize: 11 },
   actionIcon: { width: 56, maxWidth: '100%', height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },

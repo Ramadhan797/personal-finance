@@ -58,7 +58,7 @@ function App({ screen }: { screen: 'Beranda' | 'Statistik' }) {
         {!loaded ? <Copy palette={palette}>{error ? 'Poppins gagal dimuat.' : 'Memuat Poppins…'}</Copy> : (
           <>
             <ScrollView ref={scroll} testID="r3-scroll" style={s.root}
-              contentContainerStyle={[s.content, { gap: home ? g.homeGap : g.statsGap }]}
+              contentContainerStyle={[s.content, { gap: home ? 16 : g.statsGap }]}
               contentInsetAdjustmentBehavior="never" automaticallyAdjustContentInsets={false}
               automaticallyAdjustsScrollIndicatorInsets={false}>
               <View style={s.header}>
@@ -88,17 +88,17 @@ function App({ screen }: { screen: 'Beranda' | 'Statistik' }) {
                       })}
                     </WalletCarousel>
                   </View>
-                  <View style={s.section}>
+                  <View style={[s.section, s.homeGroup]}>
+                    <Heading palette={palette}>Arus kas Desember</Heading>
+                    <MetricPair income={month.income} expense={month.expense} palette={palette} stack={stacked} />
+                  </View>
+                  <View style={[s.section, s.homeGroup]}>
                     <Heading palette={palette}>Aksi cepat</Heading>
                     <View style={s.actions}>
                       {actions.map(({ label, icon }) => (
                         <QuickAction wide={stacked} key={label} label={label} icon={icon} palette={palette} onPress={() => setPanel(label)} />
                       ))}
                     </View>
-                  </View>
-                  <View style={s.section}>
-                    <Heading palette={palette}>Arus kas Desember</Heading>
-                    <MetricPair income={month.income} expense={month.expense} palette={palette} stack={stacked} />
                   </View>
                   <View style={s.section}>
                     <Heading palette={palette}>Transaksi terbaru</Heading>
@@ -164,8 +164,8 @@ function Statistics({ palette, stack }: { palette: Palette; stack: boolean }) {
             {formatRupiah(data.net)}
           </Copy>
         </View>
-        <SpendingTrend key={[period, wallet, category].join('|')} bins={data.buckets} palette={palette} />
         <MetricPair income={data.income} expense={data.expense} palette={palette} stack={stack} />
+        <SpendingTrend key={[period, wallet, category].join('|')} bins={data.buckets} palette={palette} />
         <Copy palette={palette} style={{ color: palette.muted }}>Tingkat tabungan · {data.savingsRate === null
           ? 'Belum tersedia'
           : data.savingsRate.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%'}</Copy>
@@ -234,7 +234,8 @@ const s = StyleSheet.create({
   header: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 12 },
   fill: { flex: 1, minWidth: 0 },
   smallButton: { minHeight: 44, minWidth: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  walletSection: { gap: 16 },
+  homeGroup: { gap: 8 },
+  walletSection: { gap: 12 },
   section: { gap: 12 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

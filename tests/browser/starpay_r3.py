@@ -25,6 +25,14 @@ def capture(page, args, page_name, theme, width, height):
         args.screenshots.mkdir(parents=True, exist_ok=True)
         page.evaluate("document.fonts.ready")
         page.screenshot(path=args.screenshots / f"{page_name}-{theme}-{width}.png", animations="disabled")
+        if args.private and width == 390:
+            scroll = page.get_by_test_id("r3-scroll").filter(visible=True)
+            full_height = scroll.evaluate("el => Math.ceil(innerHeight + el.scrollHeight - el.clientHeight)")
+            page.set_viewport_size({"width": width, "height": full_height})
+            expect(page.get_by_test_id("soft-dock").filter(visible=True)).to_be_in_viewport(ratio=1)
+            assert scroll.evaluate("el => el.scrollHeight <= el.clientHeight + 1")
+            page.screenshot(path=args.screenshots / f"{page_name}-{theme}-{width}-penuh.png", animations="disabled")
+            page.set_viewport_size({"width": width, "height": height})
 
 
 def run(browser, args, theme, width, height):
@@ -55,6 +63,9 @@ def run(browser, args, theme, width, height):
         else:
             expect(cards.locator("svg[viewBox='0 0 201 256']")).to_have_count(0)
         layout(page, 1, 0)
+        if width == 390:
+            for metric in page.get_by_test_id("r3-metric").filter(visible=True).all():
+                assert metric.bounding_box()["y"] + metric.bounding_box()["height"] <= page.get_by_test_id("soft-dock").filter(visible=True).bounding_box()["y"]
         capture(page, args, "beranda", theme, width, height)
         carousel = page.get_by_test_id("r3-wallets")
         carousel.evaluate("el => { el.scrollLeft = el.scrollWidth; }")
@@ -68,6 +79,9 @@ def run(browser, args, theme, width, height):
             assert abs(first["width"] - 155) <= 0.55 and first["height"] == 104
             assert abs(second["x"] - first["x"] - first["width"] - 17) <= 0.5
         layout(page, 1, 0)
+        if width == 390:
+            for metric in page.get_by_test_id("r3-metric").filter(visible=True).all():
+                assert metric.bounding_box()["y"] + metric.bounding_box()["height"] <= page.get_by_test_id("soft-dock").filter(visible=True).bounding_box()["y"]
         capture(page, args, "statistik", theme, width, height)
         bins = page.get_by_role("group", name="Grafik arus kas per rentang tanggal WIB")
         bins.get_by_role("button").first.press("Enter")

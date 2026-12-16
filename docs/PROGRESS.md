@@ -479,3 +479,7 @@ Basis `ecb2857c804ab9265713869d23d956cbdb2d9a0f` pada `feat/ui-redesign`. Commit
 ### R3 · Fondasi Starpay
 
 Basis `63078f2a66795ce850ff5cc6da10f002ef77e4d5` di `feat/ui-redesign`. Commit ini menambahkan Beranda dan Statistik showcase dengan Poppins berlisensi, geometri Starpay terukur dan data demonstrasi. Dua SVG kartu sumber lulus perbandingan path dan transform dan dirender dalam review privat. Rendisi WebP 3dicons belum terverifikasi. Beranda dan Statistik produksi tetap pada P4.1. TypeScript, ESLint, 107 tes, uji Chromium kedua tema dan ekspor web serta JavaScript iOS lulus. Expo Doctor 18/20 karena akses jaringan. Menunggu persetujuan visual sebelum R4. [Bukti dan pemetaan sumber](design/starpay-r3/README.md)
+
+### R3.1 · Integrasi aset dan penyempurnaan showcase
+
+Basis `d9320bbd1ab5ead1596006a5a69a5b3bb1b45fca`. Beranda dan Statistik R3 menampilkan ringkasan lebih awal dan memperjelas seleksi grafik. Review privat merender kembali dua vektor Starpay dan menambahkan Kalender 3dicons yang cocok dengan gambar katalog resmi. Screenshot 390 × 844 dan halaman penuh berada di Cloud untuk persetujuan visual. [Rincian perubahan dan sumber](design/starpay-r3/REFINEMENT_R3.1.md)

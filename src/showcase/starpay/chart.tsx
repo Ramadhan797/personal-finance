@@ -5,7 +5,7 @@ import { Copy, Empty, Heading } from './components';
 import { type, type Palette } from './theme';
 
 type Bin = { label: string; income: number; expense: number };
-const plotHeight = 180;
+const plotHeight = 152;
 
 export function SpendingTrend({ bins, palette }: { bins: readonly Bin[]; palette: Palette }) {
   const [selection, select] = useState<string>();
@@ -14,6 +14,7 @@ export function SpendingTrend({ bins, palette }: { bins: readonly Bin[]; palette
   return (
     <View testID="r3-chart" style={s.chart}>
       <Heading palette={palette}>Tren arus kas</Heading>
+      <Copy palette={palette} style={[type.small, { color: palette.muted }]}>Rupiah per rentang tanggal WIB</Copy>
       <View style={s.legend}>
         <Legend color={palette.incomePlot} label="Pemasukan" palette={palette} />
         <Legend color={palette.expensePlot} label="Pengeluaran" palette={palette} />
@@ -26,7 +27,8 @@ export function SpendingTrend({ bins, palette }: { bins: readonly Bin[]; palette
               return (
                 <Pressable accessibilityRole="button" aria-pressed={active} key={label}
                   accessibilityLabel={`Tanggal ${label}, pemasukan ${formatRupiah(income)}, pengeluaran ${formatRupiah(expense)}`}
-                  onPress={() => select(label)} style={s.bin}>
+                  onPress={() => select(label)}
+                  style={[s.bin, active && { backgroundColor: palette.panel }]}>
                   <View aria-hidden style={s.bars}>
                     <View style={[s.bar, { height: income / max * plotHeight, backgroundColor: palette.incomePlot }]} />
                     <View style={[s.bar, { height: expense / max * plotHeight, backgroundColor: palette.expensePlot }]} />
@@ -89,7 +91,7 @@ const s = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   plot: { flexDirection: 'row', justifyContent: 'space-evenly', gap: 4, borderBottomWidth: StyleSheet.hairlineWidth },
-  bin: { flex: 1, minWidth: 44, minHeight: 44, alignItems: 'stretch', justifyContent: 'flex-start', gap: 6 },
+  bin: { borderRadius: 10, flex: 1, minWidth: 44, minHeight: 44, alignItems: 'stretch', justifyContent: 'flex-start', gap: 6 },
   bars: { height: plotHeight, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 4 },
   bar: { width: 20, maxWidth: '36%', borderTopLeftRadius: 8, borderTopRightRadius: 8 },
   label: { textAlign: 'center', paddingBottom: 4 },
